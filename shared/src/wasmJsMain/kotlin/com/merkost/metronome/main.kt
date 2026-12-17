@@ -1,6 +1,10 @@
 package com.merkost.metronome
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
+import com.merkost.metronome.components.LocalSessionBackup
+import com.merkost.metronome.components.SessionBackup
+import org.koin.compose.koinInject
 import androidx.compose.ui.window.ComposeViewport
 import com.merkost.metronome.di.commonModule
 import com.merkost.metronome.di.wasmJsModule
@@ -15,7 +19,8 @@ fun main() {
     ComposeViewport {
         KoinContext {
             MetronomeTheme {
-                AppNavigation()
+                val backup: SessionBackup = koinInject()
+                CompositionLocalProvider(LocalSessionBackup provides backup) { AppNavigation() }
             }
         }
     }

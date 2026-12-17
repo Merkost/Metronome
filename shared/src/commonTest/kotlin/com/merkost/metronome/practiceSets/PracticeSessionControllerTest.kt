@@ -20,8 +20,10 @@ class PracticeSessionControllerTest {
     fun targetReachedNeverStopsOrAdvances() = runTest {
         val controller = recoveredController(session(target = PracticeStepTarget.Bars(2)))
 
-        controller.onBarCompleted()
-        controller.onBarCompleted()
+        controller.resume()
+        assertEquals(PracticeSessionCommand.StartPlayback, controller.commands.receive())
+        controller.onBarCompleted("session-1", 2_000L)
+        controller.onBarCompleted("session-1", 4_000L)
 
         assertTrue(controller.state.value.session!!.targetReached)
         assertEquals(0, controller.state.value.session!!.currentStepIndex)
@@ -36,13 +38,22 @@ class PracticeSessionControllerTest {
 
         assertEquals(1, controller.state.value.session!!.pendingStepIndex)
         assertEquals(
-            PracticeSessionCommand.ApplyStep(1, atBarBoundary = true),
+            PracticeSessionCommand.ApplyStep(1, atBarBoundary = true, "session-1"),
             controller.commands.receive(),
         )
-        controller.onStepApplied(1)
+        controller.onStepApplied(1, "session-1")
         assertEquals(1, controller.state.value.session!!.currentStepIndex)
         assertEquals(0L, controller.state.value.session!!.elapsedMillis)
         assertEquals(0, controller.state.value.session!!.completedBars)
+    }
+
+    @Test
+    fun acknowledgementForAnotherRunCannotAdvanceTheCurrentSet() = runTest {
+        val controller = recoveredController(session(stepCount = 2))
+        controller.next(isPlaying = true)
+        controller.onStepApplied(1, "old-run")
+        assertEquals(0, controller.state.value.session?.currentStepIndex)
+        assertEquals(1, controller.state.value.session?.pendingStepIndex)
     }
 
     @Test
@@ -53,27 +64,32 @@ class PracticeSessionControllerTest {
         controller.next(isPlaying = false)
 
         assertEquals(1, controller.state.value.session!!.pendingStepIndex)
-        assertEquals(PracticeSessionCommand.ApplyStep(1, false), controller.commands.receive())
+        assertEquals(PracticeSessionCommand.ApplyStep(1, false, "session-1"), controller.commands.receive())
         assertTrue(controller.commands.tryReceive().isFailure)
-        controller.onStepApplied(1)
+        controller.onStepApplied(1, "session-1")
         controller.previous(isPlaying = false)
-        assertEquals(PracticeSessionCommand.ApplyStep(0, false), controller.commands.receive())
+        assertEquals(PracticeSessionCommand.ApplyStep(0, false, "session-1"), controller.commands.receive())
     }
 
     @Test
     fun durationCountsOnlyWhilePlayingAndBarsOnlyAffectBarTargets() = runTest {
         val duration = recoveredController(session(target = PracticeStepTarget.Duration(1)))
-        duration.onElapsed(30_000L, isPlaying = false)
-        duration.onElapsed(30_000L, isPlaying = true)
+        duration.onPlaybackTime(0L)
+        duration.resume()
+        duration.onPlaybackTime(30_000L)
+        duration.pause()
+        duration.onPlaybackTime(30_000L)
+        duration.resume()
         assertEquals(30_000L, duration.state.value.session!!.elapsedMillis)
         assertFalse(duration.state.value.session!!.targetReached)
-        duration.onElapsed(30_000L, isPlaying = true)
+        duration.onPlaybackTime(60_000L)
         assertTrue(duration.state.value.session!!.targetReached)
 
         val bars = recoveredController(session(target = PracticeStepTarget.Bars(1)))
-        bars.onElapsed(100_000L, isPlaying = true)
+        bars.resume()
+        bars.onPlaybackTime(100_000L)
         assertFalse(bars.state.value.session!!.targetReached)
-        bars.onBarCompleted()
+        bars.onBarCompleted("session-1", 100_000L)
         assertTrue(bars.state.value.session!!.targetReached)
     }
 
@@ -92,7 +108,7 @@ class PracticeSessionControllerTest {
         assertIs<PracticeSessionStartResult.Started>(
             controller.start(practiceSet, listOf(preset(0), preset(1))),
         )
-        assertEquals(PracticeSessionCommand.ApplyStep(0, false), controller.commands.receive())
+        assertEquals(PracticeSessionCommand.ApplyStep(0, false, "session-1"), controller.commands.receive())
         assertEquals(PracticeSessionCommand.StartPlayback, controller.commands.receive())
         assertEquals(PracticePlaybackIntent.Running, controller.state.value.session!!.playbackIntent)
     }
@@ -107,8 +123,8 @@ class PracticeSessionControllerTest {
         controller.markCurrentStepEdited()
         assertTrue(controller.state.value.session!!.currentStepEdited)
         controller.restartCurrentStep(isPlaying = true)
-        assertEquals(PracticeSessionCommand.ApplyStep(0, true), controller.commands.receive())
-        controller.onStepApplied(0)
+        assertEquals(PracticeSessionCommand.ApplyStep(0, true, "session-1"), controller.commands.receive())
+        controller.onStepApplied(0, "session-1")
         assertFalse(controller.state.value.session!!.currentStepEdited)
         controller.pause()
         assertEquals(PracticeSessionCommand.PausePlayback, controller.commands.receive())
@@ -180,6 +196,50 @@ class PracticeSessionControllerTest {
             PracticeSessionCommand.SessionFinished("set-1", PracticeSessionFinishReason.Replaced),
             controller.commands.receive(),
         )
+    }
+
+    @Test
+    fun cancelledFinishKeepsAPausedCheckpointAndDoesNotRetryTheReplacement() = runTest {
+        val repository = FakeSessionRepository(session(stepCount = 2)).apply { failClears = true }
+        val controller = PracticeSessionController(repository, nextId = { "unused" }, nowMillis = { 100L })
+        controller.recover()
+        controller.resume()
+        controller.setAutoAdvance(true)
+        controller.onBarCompleted("session-1", 2_500L)
+        controller.next(isPlaying = true)
+        controller.finish(PracticeSessionFinishReason.Replaced)
+        assertTrue(controller.state.value.finishFailed)
+        controller.cancelFailedFinish()
+        repository.failClears = false
+        assertTrue(controller.retryPersistence())
+
+        val paused = assertNotNull(repository.value.value)
+        assertEquals(PracticePlaybackIntent.Paused, paused.playbackIntent)
+        assertEquals(1, paused.completedBars)
+        assertNull(paused.pendingStepIndex)
+        assertFalse(controller.state.value.persistenceWarning)
+        controller.resume()
+        assertEquals(PracticePlaybackIntent.Running, controller.state.value.session?.playbackIntent)
+        assertFalse(controller.state.value.autoAdvance)
+        assertTrue(generateSequence { controller.commands.tryReceive().getOrNull() }.none { it is PracticeSessionCommand.SessionFinished })
+    }
+
+    @Test
+    fun delayedCheckpointCannotRecreateAFinishedSetOrOverwriteItsReplacement() = runTest {
+        val repository = FakeSessionRepository(session())
+        val controller = PracticeSessionController(repository, nextId = { "session-new" }, nowMillis = { 100L })
+        controller.recover()
+        controller.resume()
+        val first = controller.onBarCompleted("session-1", 1_500L)!!
+        controller.finish(PracticeSessionFinishReason.Completed)
+        controller.persist(first.session.id)
+        assertNull(repository.value.value)
+
+        controller.start(practiceSet(2), listOf(preset(0), preset(1)), playbackMillis = 1_500L)
+        controller.persist(first.session.id)
+        assertNull(controller.onBarCompleted(first.session.id, 9_000L))
+        assertEquals("session-new", repository.value.value?.id)
+        assertEquals(0, controller.state.value.session?.completedBars)
     }
 
     @Test

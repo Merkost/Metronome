@@ -1,5 +1,12 @@
 package com.merkost.metronome.components
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.graphics.compositeOver
+import com.merkost.metronome.ui.theme.readableAccent
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import com.merkost.metronome.ui.theme.alignContentToStart
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -10,7 +17,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,9 +26,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -46,7 +50,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.ChevronUp
@@ -61,19 +64,18 @@ import com.composables.icons.lucide.Trash2
 import com.merkost.metronome.model.asString
 import com.merkost.metronome.presets.PracticePreset
 import com.merkost.metronome.ui.AppAnimations
+import com.merkost.metronome.ui.FilledStar
 import com.merkost.metronome.ui.PressedScaleSurface
-import com.merkost.metronome.ui.pressScale
 import com.merkost.metronome.ui.cornerRadiusLarge
 import com.merkost.metronome.ui.cornerRadiusXLarge
 import com.merkost.metronome.ui.minimumTouchTargetSize
-import com.merkost.metronome.ui.spacingMedium
-import com.merkost.metronome.ui.spacingLarge
+import com.merkost.metronome.ui.pressScale
 import com.merkost.metronome.ui.sheetButtonHeight
+import com.merkost.metronome.ui.spacingMedium
 import com.merkost.metronome.ui.spacingSmall
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.active
 import metronome.shared.generated.resources.cancel
-import metronome.shared.generated.resources.count_in_off
 import metronome.shared.generated.resources.count_in_on
 import metronome.shared.generated.resources.delete
 import metronome.shared.generated.resources.duplicate
@@ -82,17 +84,19 @@ import metronome.shared.generated.resources.favourite_preset
 import metronome.shared.generated.resources.move_down
 import metronome.shared.generated.resources.move_up
 import metronome.shared.generated.resources.preset_actions
-import metronome.shared.generated.resources.preset_name
-import metronome.shared.generated.resources.preset_name_required
-import metronome.shared.generated.resources.preset_name_too_long
 import metronome.shared.generated.resources.preset_empty_body
 import metronome.shared.generated.resources.preset_empty_title
+import metronome.shared.generated.resources.preset_name
+import metronome.shared.generated.resources.tempo_with_caption
+import metronome.shared.generated.resources.preset_name_required
+import metronome.shared.generated.resources.preset_name_too_long
 import metronome.shared.generated.resources.rename
 import metronome.shared.generated.resources.save
 import metronome.shared.generated.resources.save_as_new
 import metronome.shared.generated.resources.save_current_setup
-import metronome.shared.generated.resources.update_preset
+import metronome.shared.generated.resources.session_storage_short
 import metronome.shared.generated.resources.unfavourite_preset
+import metronome.shared.generated.resources.update_preset
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -157,37 +161,50 @@ fun PracticePresetRow(
                 modifier = Modifier.weight(1f).padding(start = spacingSmall),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacingSmall),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
                         text = preset.name,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleMedium.alignContentToStart(),
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
                     )
                     AnimatedVisibility(
                         visible = isActive,
                         enter = AppAnimations.revealEnter,
                         exit = AppAnimations.concealExit,
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Spacer(Modifier.width(spacingSmall))
-                            Text(
-                                text = if (isEdited) {
-                                    "${stringResource(Res.string.active)} · ${stringResource(Res.string.edited)}"
-                                } else {
-                                    stringResource(Res.string.active)
-                                },
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
+                        Text(
+                            text = if (isEdited) {
+                                "${stringResource(Res.string.active)} · ${stringResource(Res.string.edited)}"
+                            } else {
+                                stringResource(Res.string.active)
+                            },
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = readableAccent(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f).compositeOver(surfaceColor),
+                                MaterialTheme.colorScheme.onSurface,
+                            ),
+                            maxLines = 1,
+                            modifier = Modifier.clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                                .padding(horizontal = spacingSmall, vertical = 2.dp),
+                        )
                     }
                 }
+                val meter = stringResource(Res.string.tempo_with_caption, preset.bpm, preset.timeSignature.label)
+                val detail = if (preset.name == meter || preset.name == preset.rhythmSummary.asString()) {
+                    stringResource(preset.subdivision.labelRes)
+                } else preset.rhythmSummary.asString()
                 Text(
-                    text = "${preset.rhythmSummary.asString()} · ${stringResource(if (preset.countInEnabled) Res.string.count_in_on else Res.string.count_in_off)}",
-                    style = MaterialTheme.typography.bodySmall,
+                    text = if (preset.countInEnabled) "$detail · ${stringResource(Res.string.count_in_on)}" else detail,
+                    style = MaterialTheme.typography.bodySmall.alignContentToStart(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -214,7 +231,7 @@ fun PracticePresetRow(
                         )
                     } else {
                         PresetActionIcon(
-                            icon = Lucide.Star,
+                            icon = if (preset.isFavourite) FilledStar else Lucide.Star,
                             description = stringResource(
                                 if (preset.isFavourite) Res.string.unfavourite_preset else Res.string.favourite_preset,
                                 preset.name,
@@ -287,6 +304,7 @@ fun PresetNameDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(cornerRadiusXLarge),
+        containerColor = appDialogContainerColor(),
         title = { Text(title, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(spacingMedium)) {
@@ -306,7 +324,7 @@ fun PresetNameDialog(
                     keyboardActions = KeyboardActions(onDone = { if (canSave) onConfirm(name.text) }),
                 )
                 Text(
-                    text = summary,
+                    text = if (LocalSessionBackup.current == null) summary else "$summary\n${stringResource(Res.string.session_storage_short)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -336,6 +354,7 @@ fun PresetSaveChoiceDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(cornerRadiusXLarge),
+        containerColor = appDialogContainerColor(),
         title = { Text(presetName, fontWeight = FontWeight.Bold) },
         text = { Text(message) },
         confirmButton = {

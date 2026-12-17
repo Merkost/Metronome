@@ -1,29 +1,19 @@
 package com.merkost.metronome.components
 
 import androidx.compose.runtime.Composable
+import com.merkost.metronome.model.clockText
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.duration_hours_minutes
 import metronome.shared.generated.resources.duration_minutes
+import metronome.shared.generated.resources.duration_seconds
 import org.jetbrains.compose.resources.stringResource
 
 object TimestampMillisecondsFormatter {
 
-    private const val DEFAULT_TIME = "0:00"
+    fun countdown(remaining: Long): String =
+        clockText(if (remaining > 0L) (remaining - 1L) / 1_000L + 1L else 0L)
 
-    fun format(timestamp: Long): String {
-        if (timestamp == 0L) return DEFAULT_TIME
-
-        val seconds = timestamp / 1000
-        val secondsFormatted = (seconds % 60).pad(2)
-        val minutes = seconds / 60
-        val minutesFormatted = (minutes % 60)
-        val hours = minutes / 60
-        return if (hours > 0) {
-            "$hours:${minutesFormatted.pad(2)}:$secondsFormatted"
-        } else {
-            "$minutesFormatted:$secondsFormatted"
-        }
-    }
+    fun format(timestamp: Long): String = clockText(timestamp / 1_000L)
 
     @Composable
     fun formatHuman(timestamp: Long): String {
@@ -33,9 +23,8 @@ object TimestampMillisecondsFormatter {
         return when {
             hours > 0 -> stringResource(Res.string.duration_hours_minutes, hours, minutes)
             minutes > 0 -> stringResource(Res.string.duration_minutes, minutes)
+            timestamp > 0 -> stringResource(Res.string.duration_seconds, (timestamp / 1_000).coerceAtLeast(1L))
             else -> stringResource(Res.string.duration_minutes, 0)
         }
     }
-
-    private fun Long.pad(desiredLength: Int) = this.toString().padStart(desiredLength, '0')
 }

@@ -30,6 +30,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -64,7 +66,8 @@ fun AppSegmentedControl(
     val haptics = rememberAppHaptics()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val position by animateFloatAsState(selectedIndex.toFloat(), AppAnimations.emphasized(), label = "segmentPosition")
-    val indicator by animateColorAsState(MaterialTheme.colorScheme.primaryContainer, AppAnimations.standard(), label = "segmentIndicator")
+    val indicator by animateColorAsState(MaterialTheme.colorScheme.surface, AppAnimations.standard(), label = "segmentIndicator")
+    val indicatorEdge = MaterialTheme.colorScheme.outlineVariant
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
@@ -85,15 +88,14 @@ fun AppSegmentedControl(
                 val visualPosition = if (rtl && !vertical) options.lastIndex - position else position
                 val indicatorWidth = if (vertical) width else width / options.size
                 val indicatorHeight = if (vertical) height / options.size else height
-                drawRoundRect(
-                    color = indicator,
-                    topLeft = Offset(
-                        insetPx + if (vertical) 0f else visualPosition * indicatorWidth,
-                        insetPx + if (vertical) visualPosition * indicatorHeight else 0f,
-                    ),
-                    size = Size(indicatorWidth.coerceAtLeast(0f), indicatorHeight.coerceAtLeast(0f)),
-                    cornerRadius = CornerRadius(cornerRadiusMedium.toPx()),
+                val indicatorOffset = Offset(
+                    insetPx + if (vertical) 0f else visualPosition * indicatorWidth,
+                    insetPx + if (vertical) visualPosition * indicatorHeight else 0f,
                 )
+                val indicatorSize = Size(indicatorWidth.coerceAtLeast(0f), indicatorHeight.coerceAtLeast(0f))
+                val indicatorCorner = CornerRadius(cornerRadiusMedium.toPx())
+                drawRoundRect(color = indicator, topLeft = indicatorOffset, size = indicatorSize, cornerRadius = indicatorCorner)
+                drawRoundRect(color = indicatorEdge, topLeft = indicatorOffset, size = indicatorSize, cornerRadius = indicatorCorner, style = Stroke(1.dp.toPx()))
             }
             if (vertical) {
                 Column(Modifier.fillMaxWidth().padding(inset).selectableGroup()) {
@@ -139,7 +141,7 @@ private fun AppSegmentedOption(
         label = "segmentInteraction",
     )
     val content by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         AppAnimations.standard(),
         label = "segmentContent",
     )

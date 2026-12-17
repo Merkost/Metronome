@@ -94,6 +94,49 @@ class MetronomeApplicationExitTest {
     }
 
     @Test
+    fun aSlowPauseWriteDoesNotFreezeTheNextRun() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            model.startPracticeTimer(1)
+            runCurrent()
+            advanceTimeBy(1_500L)
+            fixture.store.saveGate = CompletableDeferred()
+            model.onStopClicked()
+            runCurrent()
+            assertEquals(58_500L, model.practiceTimerRemaining.value)
+            advanceTimeBy(4_000L)
+            playFor(3_500L, fixture)
+            assertEquals(55_000L, model.practiceTimerRemaining.value)
+            assertEquals(5_000L, model.metronomeState.value.stopWatchState.elapsedTime)
+            model.onStopClicked()
+            runCurrent()
+            fixture.store.saveGate?.complete(Unit)
+            runCurrent()
+            assertEquals(5_000L, fixture.store.totalTime.first())
+        }
+    }
+
+    @Test
+    fun aSlowCheckpointNeverCountsAPauseAsPractice() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            fixture.store.saveGate = CompletableDeferred()
+            model.startPracticeTimer(1)
+            runCurrent()
+            advanceTimeBy(31_250L)
+            model.onStopClicked()
+            runCurrent()
+            advanceTimeBy(4_000L)
+            runCurrent()
+            assertEquals(28_750L, model.practiceTimerRemaining.value)
+            assertEquals(31_250L, model.metronomeState.value.stopWatchState.elapsedTime)
+            fixture.store.saveGate?.complete(Unit)
+            runCurrent()
+            assertEquals(31_250L, fixture.store.totalTime.first())
+        }
+    }
+
+    @Test
     fun resumeCannotCancelAccountingAfterThePracticeTimeHasCommitted() = runTest {
         withFixture { fixture ->
             playFor(1_000L, fixture)
@@ -325,11 +368,11 @@ class MetronomeApplicationExitTest {
         var positiveWrites = 0
         var failWrites = false
 
-        override suspend fun addTotalTime(elapsedTime: Long) {
-            if (elapsedTime > 0L) {
+        override suspend fun addPracticeTime(millisByDay: Map<Long, Long>) {
+            if (millisByDay.isNotEmpty()) {
                 saveGate?.await()
                 if (failWrites) error("practice storage unavailable")
-                delegate.addTotalTime(elapsedTime)
+                delegate.addPracticeTime(millisByDay)
                 positiveWrites++
                 afterCommitGate?.await()
             }

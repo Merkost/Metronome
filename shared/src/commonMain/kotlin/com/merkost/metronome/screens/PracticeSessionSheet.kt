@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -25,10 +25,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.ArrowRight
 import com.composables.icons.lucide.Lucide
@@ -37,7 +37,9 @@ import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.RotateCcw
 import com.merkost.metronome.components.AppBottomSheet
 import com.merkost.metronome.components.AppDialog
+import com.merkost.metronome.components.SessionProgressTrack
 import com.merkost.metronome.components.sessionProgressLabel
+import com.merkost.metronome.components.stepTargetLabel
 import com.merkost.metronome.model.asString
 import com.merkost.metronome.practiceSets.ActivePracticeSession
 import com.merkost.metronome.practiceSets.PracticePlaybackIntent
@@ -46,14 +48,12 @@ import com.merkost.metronome.practiceSets.ResolvedPracticeStep
 import com.merkost.metronome.presets.PracticePreset
 import com.merkost.metronome.ui.AppAnimations
 import com.merkost.metronome.ui.cornerRadiusLarge
-import com.merkost.metronome.ui.spacingMedium
 import com.merkost.metronome.ui.sheetButtonHeight
+import com.merkost.metronome.ui.spacingMedium
 import com.merkost.metronome.ui.spacingSmall
 import metronome.shared.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import metronome.shared.generated.resources.set_target_bars_summary
-import org.jetbrains.compose.resources.pluralStringResource
 
 @Composable
 fun PracticeSessionSheet(
@@ -65,21 +65,27 @@ fun PracticeSessionSheet(
     onRestart: () -> Unit,
     onFinish: () -> Unit,
     onDismiss: () -> Unit,
+    autoAdvance: Boolean = false,
+    onAutoAdvance: (Boolean) -> Unit = {},
+    onBack: (() -> Unit)? = null,
 ) {
     var confirmFinish by remember { mutableStateOf(false) }
     AppBottomSheet(
-        title = stringResource(Res.string.practice_session_details),
+        title = session.setName,
         onDismiss = onDismiss,
+        onBack = onBack,
     ) {
-        PracticeSessionContent(session, isRecovered, onPrevious, onTogglePlayback, onNext, onRestart, onRequestFinish = { confirmFinish = true })
+        PracticeSessionContent(
+            session, isRecovered, onPrevious, onTogglePlayback, onNext, onRestart,
+            onRequestFinish = { confirmFinish = true },
+            autoAdvance = autoAdvance,
+            onAutoAdvance = onAutoAdvance,
+        )
     }
     if (confirmFinish) {
-        AppDialog(
-            title = stringResource(Res.string.practice_session_finish_title),
-            text = stringResource(Res.string.practice_session_finish_body),
-            confirmLabel = stringResource(Res.string.practice_session_finish),
-            dismissLabel = stringResource(Res.string.cancel),
-            onConfirm = {
+        FinishSessionDialog(
+            session = session,
+            onFinish = {
                 confirmFinish = false
                 onFinish()
                 onDismiss()
@@ -87,6 +93,19 @@ fun PracticeSessionSheet(
             onDismiss = { confirmFinish = false },
         )
     }
+}
+
+@Composable
+internal fun FinishSessionDialog(session: ActivePracticeSession, onFinish: () -> Unit, onDismiss: () -> Unit) {
+    val stillPracticing = session.currentStep.target != PracticeStepTarget.None && !session.targetReached
+    AppDialog(
+        title = stringResource(Res.string.practice_session_finish_title),
+        text = stringResource(if (stillPracticing) Res.string.practice_finish_early else Res.string.practice_session_finish_body),
+        confirmLabel = stringResource(Res.string.practice_session_finish),
+        dismissLabel = stringResource(Res.string.cancel),
+        onConfirm = onFinish,
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable
@@ -98,6 +117,8 @@ internal fun PracticeSessionContent(
     onNext: () -> Unit,
     onRestart: () -> Unit,
     onRequestFinish: () -> Unit,
+    autoAdvance: Boolean = false,
+    onAutoAdvance: (Boolean) -> Unit = {},
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(spacingMedium)) {
         AnimatedVisibility(
@@ -111,7 +132,6 @@ internal fun PracticeSessionContent(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
-        Text(session.setName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Surface(
             shape = RoundedCornerShape(cornerRadiusLarge),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -144,15 +164,19 @@ internal fun PracticeSessionContent(
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                         )
-                        Text(
-                            step.preset.rhythmSummary.asString(),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        val summary = step.preset.rhythmSummary.asString()
+                        if (summary != step.preset.name) {
+                            Text(
+                                summary,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
+                SessionProgressTrack(session)
                 Text(
-                    sessionProgressLabel(session),
+                    if (session.pendingStepIndex != null) stringResource(Res.string.practice_session_pending) else sessionProgressLabel(session),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -161,13 +185,25 @@ internal fun PracticeSessionContent(
                     enter = AppAnimations.expandEnter,
                     exit = AppAnimations.shrinkExit,
                 ) {
-                    FilledTonalButton(onClick = onRestart, modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = onRestart,
+                        enabled = session.pendingStepIndex == null,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = sheetButtonHeight),
+                    ) {
                         Icon(Lucide.RotateCcw, contentDescription = null)
                         Spacer(Modifier.width(spacingSmall))
                         Text(stringResource(Res.string.practice_session_restart))
                     }
                 }
             }
+        }
+        if (session.steps.any { it.target != PracticeStepTarget.None }) {
+            SettingsSwitch(
+                title = stringResource(Res.string.practice_auto_advance),
+                checked = autoAdvance,
+                onCheckedChange = onAutoAdvance,
+                subtitle = stringResource(Res.string.practice_auto_hint),
+            )
         }
         Button(
             onClick = onTogglePlayback,
@@ -191,13 +227,15 @@ internal fun PracticeSessionContent(
                 Text(stringResource(Res.string.practice_session_previous))
             }
             TextButton(
-                onClick = onNext,
-                enabled = !session.isLastStep && session.pendingStepIndex == null,
+                onClick = if (session.isLastStep) onRequestFinish else onNext,
+                enabled = session.isLastStep || session.pendingStepIndex == null,
                 modifier = buttonModifier.heightIn(min = sheetButtonHeight),
             ) {
-                Text(stringResource(if (session.isLastStep) Res.string.practice_session_complete else Res.string.practice_session_next))
-                Spacer(Modifier.width(spacingSmall))
-                Icon(if (LocalLayoutDirection.current == LayoutDirection.Rtl) Lucide.ArrowLeft else Lucide.ArrowRight, contentDescription = null)
+                Text(stringResource(if (session.isLastStep) Res.string.practice_session_finish else Res.string.practice_session_next))
+                if (!session.isLastStep) {
+                    Spacer(Modifier.width(spacingSmall))
+                    Icon(if (LocalLayoutDirection.current == LayoutDirection.Rtl) Lucide.ArrowLeft else Lucide.ArrowRight, contentDescription = null)
+                }
             }
         }
         if (LocalDensity.current.fontScale >= 1.3f) {
@@ -219,10 +257,10 @@ internal fun PracticeSessionContent(
             session.steps.drop(session.currentStepIndex + 1).forEachIndexed { offset, step ->
                 UpcomingStep(index = session.currentStepIndex + offset + 2, step = step)
             }
-        }
-        HorizontalDivider()
-        TextButton(onClick = onRequestFinish, modifier = Modifier.fillMaxWidth().heightIn(min = sheetButtonHeight)) {
-            Text(stringResource(Res.string.practice_session_finish))
+            HorizontalDivider()
+            TextButton(onClick = onRequestFinish, modifier = Modifier.fillMaxWidth().heightIn(min = sheetButtonHeight)) {
+                Text(stringResource(Res.string.practice_session_finish))
+            }
         }
     }
 }
@@ -236,15 +274,12 @@ private fun UpcomingStep(index: Int, step: ResolvedPracticeStep) {
             color = MaterialTheme.colorScheme.primary,
         )
         Text(step.preset.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        val summary = step.preset.rhythmSummary.asString()
+        if (summary != step.preset.name) {
+            Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Text(
-            when (val target = step.target) {
-                PracticeStepTarget.None -> stringResource(Res.string.practice_target_none_summary)
-                is PracticeStepTarget.Duration -> stringResource(
-                    Res.string.practice_target_minutes_summary,
-                    target.minutes,
-                )
-                is PracticeStepTarget.Bars -> pluralStringResource(Res.plurals.set_target_bars_summary, target.count, target.count)
-            },
+            stepTargetLabel(step.target),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

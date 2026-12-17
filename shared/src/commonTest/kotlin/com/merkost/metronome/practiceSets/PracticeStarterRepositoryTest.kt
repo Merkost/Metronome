@@ -2,6 +2,7 @@ package com.merkost.metronome.practiceSets
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.merkost.metronome.model.Beat
 import com.merkost.metronome.model.Subdivision
 import com.merkost.metronome.model.TimeSignature
 import com.merkost.metronome.presets.InMemoryPreferencesDataStore
@@ -104,6 +105,46 @@ class PracticeStarterRepositoryTest {
         assertEquals(listOf(60, 72), presets.map { it.bpm })
         assertEquals("My warm-up", result.practiceSet.name)
         assertTrue(result.practiceSet.steps.all { it.target == PracticeStepTarget.Duration(3) })
+    }
+
+    @Test
+    fun matchingUsesTheEntireSetupAndCollapsesIdenticalNewSteps() = runTest {
+        val original = preset("basic", 112)
+        val accented = original.copy(id = "one", beats = listOf(Beat.HIGH, Beat.HIGH, Beat.MUTE, Beat.LOW))
+        val withCount = accented.copy(id = "two", countInEnabled = true)
+        val odd = original.copy(id = "three", timeSignature = TimeSignature.SEVEN_EIGHT, beats = TimeSignature.SEVEN_EIGHT.defaultBeats)
+        val pending = listOf(accented, withCount, odd, accented.copy(id = "four", name = "Another name"), original.copy(id = "five"))
+        val store = InMemoryPreferencesDataStore(mutablePreferencesOf(presetsKey to PracticePresetCodec.encode(listOf(original))))
+        val draft = PracticeSetDraft("Meter changes", pending.map { PracticeSetStep("step-${it.id}", it.id, PracticeStepTarget.None) })
+        val saved = assertIs<PracticeStarterResult.Saved>(repository(store).save(draft, pending))
+        val all = PracticePresetCodec.decode(store.data.first()[presetsKey])
+        assertEquals(4, all.size)
+        assertEquals(listOf("one", "two", "three", "one", "basic"), saved.practiceSet.steps.map { it.presetId })
+        assertEquals(original, all.first())
+        assertEquals(accented.beats, all[1].beats)
+        assertTrue(all[2].countInEnabled)
+        assertEquals(odd.timeSignature, all[3].timeSignature)
+    }
+
+    @Test
+    fun editingASavedSetPreservesHistoryAndRejectsStaleOrMissingSourcesAtomically() = runTest {
+        val first = preset("original", 60)
+        val set = PracticeSet("saved", "Scales", 1, 2, 3, 4, 0, listOf(PracticeSetStep("s", first.id, PracticeStepTarget.None)))
+        val store = InMemoryPreferencesDataStore(mutablePreferencesOf(
+            setsKey to PracticeSetCodec.encode(listOf(set)),
+            presetsKey to PracticePresetCodec.encode(listOf(first)),
+        ))
+        val repository = repository(store)
+        val second = preset("second", 110)
+        val edit = PracticeSetDraft("Changed", set.steps + PracticeSetStep("s2", second.id, PracticeStepTarget.Bars(4)))
+        val before = store.data.first()
+        assertEquals(PracticeStarterResult.Conflict, repository.save(edit, listOf(second), set.id, 1L))
+        assertEquals(PracticeStarterResult.Conflict, repository.save(edit, listOf(second), "gone", 2L))
+        assertEquals(before, store.data.first())
+        val result = assertIs<PracticeStarterResult.Saved>(repository.save(edit, listOf(second), set.id, 2L))
+        assertEquals(set.copy(name = edit.name, updatedAtEpochMillis = 100, steps = edit.steps), result.practiceSet)
+        assertEquals(listOf(result.practiceSet), PracticeSetCodec.decode(store.data.first()[setsKey]))
+        assertEquals(listOf(60, 110), PracticePresetCodec.decode(store.data.first()[presetsKey]).map { it.bpm })
     }
 
     private fun repository(store: InMemoryPreferencesDataStore): PracticeStarterRepository {

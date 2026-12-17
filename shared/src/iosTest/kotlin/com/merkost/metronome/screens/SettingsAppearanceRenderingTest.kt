@@ -132,7 +132,7 @@ class SettingsAppearanceRenderingTest {
 
     @Test
     fun appearanceGroupsExposeExactlyOneSelectedRadioAndEmitOneSelection(): TestResult = renderingTest { model ->
-        onAllNodes(radioRole).assertCountEquals(8)
+        onAllNodes(radioRole).assertCountEquals(10)
         listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM).forEachIndexed { index, mode ->
             onNode(hasText(mode.label)).assertHasClickAction().performClick()
             advance(32)
@@ -407,8 +407,10 @@ class SettingsAppearanceRenderingTest {
     private fun ComposeUiTest.frame(): ImageBitmap = onNodeWithTag("frame").captureToImage()
 
     private fun ComposeUiTest.assertOneSelectedChoice(mode: ThemeMode, palette: AppColorScheme) {
-        onAllNodes(radioRole).assertCountEquals(8)
-        onAllNodes(radioRole and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)).assertCountEquals(2)
+        onAllNodes(radioRole).assertCountEquals(10)
+        onAllNodes(radioRole and SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)).assertCountEquals(3)
+        onNode(hasText("Slider")).assert(radioRole).assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+        onNode(hasText("Dial")).assert(radioRole).assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
         ThemeMode.entries.forEach { choice ->
             onNode(hasText(choice.label)).assert(radioRole)
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, choice == mode))

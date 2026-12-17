@@ -36,6 +36,7 @@ class DesktopAppVersionProvider : AppVersionProvider {
 }
 
 class DesktopHapticProvider : HapticProvider {
+    override val isSupported = false
     override fun playBeatHaptic(beat: Beat) = Unit
     override fun playConfirmHaptic() = Unit
 }

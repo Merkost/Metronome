@@ -4,24 +4,24 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -31,21 +31,24 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextDirection
 import com.merkost.metronome.components.AppBottomSheet
 import com.merkost.metronome.components.AppTextField
+import com.merkost.metronome.components.ControlGrid
 import com.merkost.metronome.model.MAX_BPM
 import com.merkost.metronome.model.MIN_BPM
 import com.merkost.metronome.ui.AppAnimations
-import com.merkost.metronome.ui.minimumTouchTargetSize
-import com.merkost.metronome.ui.sheetButtonHeight
 import com.merkost.metronome.ui.PressedScaleSurface
+import com.merkost.metronome.ui.cornerRadiusMedium
+import com.merkost.metronome.ui.minimumTouchTargetSize
 import com.merkost.metronome.ui.pressScale
+import com.merkost.metronome.ui.sheetButtonHeight
 import com.merkost.metronome.ui.spacingMedium
 import com.merkost.metronome.ui.spacingSmall
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.exact_decrease_five
 import metronome.shared.generated.resources.exact_double
@@ -57,6 +60,7 @@ import metronome.shared.generated.resources.exact_range
 import metronome.shared.generated.resources.exact_set_tempo
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 @Composable
 fun ExactTempoSheet(currentBpm: Int, onApply: (Int) -> Unit, onDismiss: () -> Unit) {
@@ -73,7 +77,6 @@ internal fun tempoInputShowsError(text: String): Boolean {
     return value == null || value !in MIN_BPM..MAX_BPM
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ExactTempoContent(currentBpm: Int, onApply: (Int) -> Unit, onDismiss: () -> Unit) {
     var input by rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -86,14 +89,18 @@ internal fun ExactTempoContent(currentBpm: Int, onApply: (Int) -> Unit, onDismis
     val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     val apply: () -> Unit = {
-        if (valid && bpm != null) {
+        if (valid) {
             onApply(bpm)
             keyboard?.hide()
             onDismiss()
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(spacingMedium)) {
-        Text(stringResource(Res.string.exact_range, MIN_BPM, MAX_BPM), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(Res.string.exact_range, MIN_BPM, MAX_BPM),
+            style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.ContentOrLtr),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         AppTextField(
             value = input,
             onValueChange = { input = it.copy(text = sanitizeTempoInput(it.text)) },
@@ -103,23 +110,30 @@ internal fun ExactTempoContent(currentBpm: Int, onApply: (Int) -> Unit, onDismis
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { apply() }),
         )
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacingSmall), verticalArrangement = Arrangement.spacedBy(spacingSmall)) {
-            TempoAdjustment.entries.forEach { adjustment ->
-                val adjusted = bpm?.let(adjustment::applyTo)
-                val adjustmentDescription = stringResource(adjustment.description)
-                TextButton(
-                    onClick = {
-                        adjusted?.let { value ->
-                            val text = value.toString()
-                            input = TextFieldValue(text, selection = TextRange(text.length))
-                        }
-                    },
-                    enabled = adjusted != null,
-                    modifier = Modifier.heightIn(min = minimumTouchTargetSize).widthIn(min = minimumTouchTargetSize)
-                        .semantics { contentDescription = adjustmentDescription },
-                ) {
-                    Text(adjustment.label)
-                }
+        val style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold, textDirection = TextDirection.Ltr)
+        ControlGrid(TempoAdjustment.entries.map { it.label }, style) { index, cell ->
+            val adjustment = TempoAdjustment.entries[index]
+            val adjusted = bpm?.let(adjustment::applyTo)
+            val adjustmentDescription = stringResource(adjustment.description)
+            TextButton(
+                onClick = {
+                    adjusted?.let { value ->
+                        val text = value.toString()
+                        input = TextFieldValue(text, selection = TextRange(text.length))
+                    }
+                },
+                enabled = adjusted != null,
+                shape = RoundedCornerShape(cornerRadiusMedium),
+                contentPadding = PaddingValues(spacingSmall),
+                colors = ButtonDefaults.textButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ),
+                modifier = cell.heightIn(min = minimumTouchTargetSize)
+                    .semantics { contentDescription = adjustmentDescription },
+            ) {
+                Text(adjustment.label, style = style)
             }
         }
         AnimatedVisibility(visible = tempoInputShowsError(input.text), enter = AppAnimations.expandEnter, exit = AppAnimations.shrinkExit) {

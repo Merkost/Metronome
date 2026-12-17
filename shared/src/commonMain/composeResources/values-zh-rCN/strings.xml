@@ -34,7 +34,7 @@
     <string name="unfavourite_preset">取消收藏 %1$s</string>
     <string name="preset_actions">%1$s 的操作</string>
     <string name="preset_empty_title">保存一份配置</string>
-    <string name="preset_empty_body">留住常用的配置。把速度、节奏和音色存为预设，之后一键调出。</string>
+    <string name="preset_empty_body">保存速度、拍号、节拍模式、细分和预备拍。所有预设共用同一种节拍音。</string>
     <string name="preset_limit_reached">最多可保留 50 个预设。请先删除一个，再保存新的。</string>
     <string name="preset_migration_failed">无法导入已保存的速度，原有的已保存速度仍然安全。</string>
     <string name="retry">重试</string>
@@ -52,7 +52,6 @@
     <string name="open_practice_sets">打开练习组合</string>
     <string name="preset_count">%1$d/50 个预设</string>
     <string name="count_in_on">预备拍：开</string>
-    <string name="count_in_off">预备拍：关</string>
     <string name="current_setup">当前配置</string>
     <string name="choose_save_action">此预设已被修改。可以更新它，也可以保留原预设并另存为新预设。</string>
     <string name="practice_sets">练习组合</string>
@@ -64,7 +63,7 @@
     <string name="practice_set_name_too_long">名称请不要超过 80 个字符。</string>
     <string name="practice_set_steps_required">请至少添加一个预设。</string>
     <string name="practice_set_empty_title">分步练习</string>
-    <string name="practice_set_empty_body">把预设串联成练习流程，设定时间或小节目标，然后让它自动运行。</string>
+    <string name="practice_set_empty_body">为每一步设定时长或小节数目标。准备好后，轻点“下一步”。</string>
     <string name="practice_set_count">%1$d/30 个组合</string>
     <string name="practice_set_start">开始组合</string>
     <string name="practice_set_resume">继续组合</string>
@@ -87,9 +86,9 @@
     <string name="practice_set_unsaved_title">放弃未保存的更改？</string>
     <string name="practice_set_unsaved_body">对此组合的修改将会丢失。</string>
     <string name="discard">放弃</string>
-    <string name="add_preset_step">添加预设</string>
+    <string name="add_preset_step">添加步骤</string>
     <string name="choose_preset">选择预设</string>
-    <string name="practice_set_no_presets">请先保存一个预设，再回到这里创建组合。</string>
+    <string name="practice_set_no_presets">新预设将随练习组一起保存。已有预设不会改变。</string>
     <string name="practice_step_number">步骤 %1$d</string>
     <string name="practice_step_remove">移除 %1$s</string>
     <string name="practice_step_missing">预设不可用</string>
@@ -114,7 +113,7 @@
     <string name="practice_session_details">练习详情</string>
     <string name="practice_session_finish">结束练习</string>
     <string name="practice_session_finish_title">结束本次练习？</string>
-    <string name="practice_session_finish_body">当前的节拍器配置会保持不变。</string>
+    <string name="practice_session_finish_body">速度和节奏保持不变，预备拍恢复为平时的设置。</string>
     <string name="practice_session_up_next">接下来</string>
     <string name="practice_session_complete">组合已完成</string>
     <string name="practice_session_pending">下一小节切换</string>
@@ -128,12 +127,12 @@
     <string name="whats_new_subtitle">版本 %1$s</string>
     <string name="whats_new_dismiss">知道了</string>
     <string name="whats_new_full_notes">完整更新说明</string>
-    <string name="whats_new_presets_title">更简洁的欢迎页。</string>
-    <string name="whats_new_presets_body">一个图形化页面介绍应用，随后直接进入主界面，不会自动开始播放。</string>
-    <string name="whats_new_sets_title">更清爽的主界面。</string>
-    <string name="whats_new_sets_body">BPM 与节拍成为视觉中心，设置更清晰，并可在“设定速度”中使用速度快捷方式。</string>
-    <string name="whats_new_motion_title">更流畅的练习。</string>
-    <string name="whats_new_motion_body">控件更稳定，面板滚动更顺畅，音色与练习工具更整洁，并支持大字体和从右到左的布局。</string>
+    <string name="whats_new_languages_title">新增十种语言</string>
+    <string name="whats_new_languages_body">现已支持西班牙语、法语、德语、巴西葡萄牙语、意大利语、日语、韩语、简体中文、俄语和土耳其语。</string>
+    <string name="whats_new_accents_title">找准第一拍</string>
+    <string name="whats_new_accents_body">跟随屏幕上的预备拍，为每个乐句的第一小节加上重音。</string>
+    <string name="whats_new_timer_title">合拍收尾</string>
+    <string name="whats_new_timer_body">定时器到时后，可在当前小节结束时自动停止播放。</string>
     <string name="settings_whats_new">此版本的新功能</string>
     <string name="coach_mark_skip">跳过</string>
 
@@ -173,8 +172,8 @@
     <string name="settings_statistics_backups_description">练习时长、导出与导入</string>
     <string name="settings_help">帮助</string>
     <string name="settings_latest_updates">最新动态</string>
-    <string name="settings_help_about">帮助与关于</string>
-    <string name="settings_help_about_description">指南、支持与应用信息</string>
+    <string name="settings_help_about">关于</string>
+    <string name="settings_help_about_description">支持、评分与应用版本</string>
     <string name="settings_audio">音频</string>
     <string name="settings_preview_pause_hint">暂停播放后才能试听节拍音。</string>
     <string name="settings_click_volume">节拍音量</string>
@@ -202,7 +201,7 @@
     <plurals name="settings_streak_days">
         <item quantity="other">%1$d天</item>
     </plurals>
-    <string name="settings_statistics_note">播放期间计时，暂停时保存。统计数据仅保存在此设备上。</string>
+    <string name="settings_statistics_note">练习时间会在播放期间和暂停时保存。统计数据仅保存在此设备上。</string>
     <string name="settings_reset_description">清除练习统计。预设和练习组合会保留。</string>
     <string name="settings_reset_practice_statistics">重置练习统计</string>
     <string name="settings_reset_pause_hint">请先暂停播放，再重置统计。</string>
@@ -220,9 +219,9 @@
     <string name="about_privacy_description">我们如何处理信息</string>
 
     <string name="info_tempo_title">速度</string>
-    <string name="info_tempo_body">拖动滑块调节速度，点按打出节奏，或输入精确的 BPM。准备好后按下播放。</string>
+    <string name="info_tempo_body">轻点 BPM 输入数值，或用“点按定速”跟上歌曲节奏。在“外观”中选择滑块或旋钮。</string>
     <string name="info_rhythm_title">节奏</string>
-    <string name="info_rhythm_body">点按某一拍，可在重音、普通和静音之间切换。实心圆点会播放重音，外圈跟随当前节拍。</string>
+    <string name="info_rhythm_body">点按节拍可切换重音、轻音或静音。打开“节奏”可设置重音分组、细分节拍或突出每个乐句的第一小节。</string>
     <string name="info_saved_title">已存配置</string>
     <string name="info_saved_body">保存预设，随时回到某个速度和节奏。还可将预设编排成带时间或小节目标的练习组合。</string>
     <string name="info_training_title">训练工具</string>
@@ -269,7 +268,7 @@
     <string name="sound_studio">录音室</string>
     <string name="sound_studio_description">干净、精准的电子节拍音</string>
     <string name="sound_picker_title">节拍音色</string>
-    <string name="sound_picker_hint_preview">选择音色，以 100 BPM 试听一个小节。</string>
+    <string name="sound_picker_hint_preview">选择音色，以 100&#160;BPM 试听一个小节。</string>
     <string name="sound_picker_hint_paused">选择音色。暂停播放后可试听。</string>
     <string name="sound_tone_profile">音色特征 · 低 → 高</string>
     <string name="sound_preview_named">试听 %1$s</string>
@@ -334,7 +333,7 @@
         <item quantity="other">已练习%1$s · 连续%2$d天</item>
     </plurals>
     <string name="voice_timer_finished">计时结束</string>
-    <string name="voice_timer_steady">稳稳练了%1$d分钟</string>
+    <string name="voice_timer_steady">已练习%1$d分钟</string>
     <string name="voice_streak_day">连续练习第%1$d天</string>
     <string name="voice_timer_finished_line">%1$s。</string>
     <string name="voice_timer_finished_line_streak">%1$s。%2$s。</string>
@@ -388,7 +387,7 @@
         <item quantity="other">%1$d步</item>
     </plurals>
     <plurals name="trainer_summary_bars">
-        <item quantity="other">%1$d小节 · 约%2$d分钟</item>
+        <item quantity="other">%1$d小节 · 约%2$s</item>
     </plurals>
     <string name="trainer_summary_gap">%1$s · 每个静音周期后一步</string>
     <string name="trainer_summary_manual">%1$s · 由你决定何时</string>
@@ -414,7 +413,7 @@
     <string name="coach_shape_title">塑造你的节拍</string>
     <string name="coach_shape_body">点按任意圆圈，在重音、普通和静音之间切换。</string>
     <string name="coach_tempo_title">设定速度</string>
-    <string name="coach_tempo_body">拖动滑块或使用按钮。点按速度名称可打开预设、细分和训练。</string>
+    <string name="coach_tempo_body">拖动即可调整速度。点按数字可精确输入 BPM，点按速度名称可查看预设。</string>
     <string name="coach_play_title">准备播放</string>
     <string name="coach_play_body">按下播放即可开始。点按测速能匹配任何歌曲，计时器会记录练习时间。</string>
     <string name="coach_back">上一步</string>
@@ -439,7 +438,7 @@
     <plurals name="trainer_gap_off_fallback">
         <item quantity="other">静音训练已关闭 · 每%1$d小节推进一步，直到其开始</item>
     </plurals>
-    <string name="trainer_steps_label">步数</string>
+    <string name="trainer_steps_label">变速时机</string>
     <string name="trainer_mode_bars">小节</string>
     <string name="trainer_mode_gap_cycle">静音周期</string>
     <string name="trainer_mode_manual">点按时</string>
@@ -503,10 +502,9 @@
     <string name="trainer_subdivision_hint">在主拍之间加入较轻的节拍音</string>
     <string name="trainer_phrase">乐句</string>
     <string name="trainer_off">关闭</string>
-    <string name="trainer_config_hint">播放时自动改变速度</string>
     <string name="trainer_start">起始</string>
     <string name="trainer_target">目标</string>
-    <string name="trainer_step">步进</string>
+    <string name="trainer_step">速度变化（BPM）</string>
     <string name="trainer_every">每隔</string>
     <plurals name="trainer_bars_count">
         <item quantity="other">%1$d小节</item>
@@ -514,7 +512,7 @@
     <string name="trainer_start_button">开始训练</string>
     <string name="trainer_start_and_play">开始训练并播放</string>
     <string name="trainer_bpm">BPM</string>
-    <string name="trainer_stop_keep">停止并保持 %1$d BPM</string>
+    <string name="trainer_stop_keep">停止并保持 %1$d&#160;BPM</string>
     <string name="trainer_reset_to">重置为 %1$d</string>
     <string name="trainer_edit_settings">编辑设置</string>
     <string name="trainer_gap_hint">让节拍音静音若干小节，由你自己保持节奏</string>
@@ -527,7 +525,7 @@
     <string name="main_tempo_label">%1$s · %2$s</string>
     <string name="main_exact_tempo_description">速度 %1$d BPM。输入精确速度</string>
     <string name="main_listen">聆听</string>
-    <string name="main_count_in_caption">%1$d BPM · %2$s</string>
+    <string name="tempo_with_caption">%1$d BPM · %2$s</string>
     <string name="main_click_resting">节拍音暂停了，请保持脉动。</string>
     <string name="main_tempo_slider_description">速度，%1$d BPM</string>
     <string name="main_reset_title">重置练习统计？</string>
@@ -566,9 +564,9 @@
     <string name="preset_screen_subtitle">已保存的速度与节奏配置</string>
     <string name="set_screen_subtitle">由预设组成的练习流程</string>
     <string name="starter_card_title">试试热身</string>
-    <string name="starter_card_summary">60 → 72 → 84 BPM · 6分钟</string>
+    <string name="starter_card_summary">60 → 72 → 84&#160;BPM · 6分钟</string>
     <string name="starter_card_action">预览并编辑</string>
-    <string name="starter_editor_hint">在下方编辑步骤。保存之前不会添加任何内容。</string>
+    <string name="starter_editor_hint">用不同的速度反复练习同一个短乐句。点按步骤即可编辑。保存前不会添加任何内容。</string>
     <string name="starter_preset_easy_start">轻松起步</string>
     <string name="starter_preset_build_pulse">稳住脉动</string>
     <string name="starter_preset_find_flow">进入状态</string>
@@ -632,4 +630,55 @@
     <string name="backup_missing_preset">备份缺少某个组合所用的预设。</string>
     <string name="backup_no_room_presets">空间不足，无法添加这些预设。现有配置已保留。</string>
     <string name="backup_no_room_sets">空间不足，无法添加这些组合。现有配置已保留。</string>
+    <string name="main_error_save_setup">无法保存设置，请重试。</string>
+    <string name="session_storage_notice">刷新此标签页会清除设置、练习配置和练习时间。复制备份可保留预设和练习组合。</string>
+    <string name="session_storage_short">仅保存到下次刷新此标签页</string>
+    <string name="tempo_down_one">速度降低 1 BPM</string>
+    <string name="tempo_up_one">速度提高 1 BPM</string>
+    <string name="tempo_dial">调节速度</string>
+    <string name="tempo_options">%1$s。打开速度控制</string>
+    <string name="timer_open">打开练习定时器</string>
+    <string name="tap_to_set_tempo">轻点设定速度</string>
+    <string name="tap_tempo_label">点按定速</string>
+    <string name="rhythm_reset">重置节拍</string>
+    <string name="rhythm_grouping">重音模式</string>
+    <string name="practice_add_current">添加当前设置</string>
+    <string name="practice_step_edit_tempo">更改第 %1$d 步的速度</string>
+    <string name="practice_tempo_sequence">%1$s BPM</string>
+    <string name="practice_auto_advance">自动进入下一步</string>
+    <string name="practice_auto_hint">达到目标后从下一小节切换，达到最后一个目标时暂停。无目标的步骤需手动切换。</string>
+    <string name="practice_auto_short">自动</string>
+    <string name="practice_finish_early">此步骤尚未完成。结束后将停止播放并保留当前速度和节奏。</string>
+    <string name="practice_time_progress">%1$s / %2$s</string>
+    <string name="practice_step_next_setup">下一步：%1$d BPM · %2$s</string>
+    <string name="practice_finish_failed">无法结束练习</string>
+    <string name="practice_finish_retry">重试以结束练习，或取消以保持暂停。</string>
+    <string name="history_monday">星期一</string>
+    <string name="history_tuesday">星期二</string>
+    <string name="history_wednesday">星期三</string>
+    <string name="history_thursday">星期四</string>
+    <string name="history_friday">星期五</string>
+    <string name="history_saturday">星期六</string>
+    <string name="history_sunday">星期日</string>
+    <string name="history_previous">前一天</string>
+    <string name="history_next">后一天</string>
+    <string name="history_week">本周</string>
+    <string name="duration_seconds">%1$d 秒</string>
+    <string name="streak_explanation">每天练习满一分钟即可计入连续练习天数。</string>
+    <string name="info_shortcuts">键盘快捷键</string>
+    <string name="info_instrument_keys">节拍器获得焦点时，按空格键播放或暂停。用 ↑ 和 ↓ 调节速度。用 Page Up 和 Page Down 在练习组的步骤间切换。</string>
+    <string name="trainer_swap">交换起始速度和目标速度</string>
+    <string name="trainer_different_tempos">请选择与起始速度不同的目标速度。</string>
+    <string name="count_in_this_step">仅在此步骤开始前预备一小节。</string>
+    <string name="music_stand">谱架模式</string>
+    <string name="music_stand_description">远距离也能看清每一拍。速度控件将隐藏。</string>
+    <string name="music_stand_exit">退出谱架模式</string>
+    <string name="music_stand_time_left">剩余时间，%1$s</string>
+    <string name="music_stand_elapsed">演奏时间，%1$s</string>
+    <string name="settings_tempo_control">速度控制</string>
+    <string name="settings_tempo_slider">滑块</string>
+    <string name="settings_tempo_dial">旋钮</string>
+    <string name="settings_tempo_save_failed">无法保存速度控制方式。请重试。</string>
+    <string name="beat_display_numbers">数字</string>
+    <string name="info_auto_advance">练习时点按进度条并开启自动切换，本次练习中每达成一个目标就会进入下一步。达成最后一个目标后会暂停播放。</string>
 </resources>

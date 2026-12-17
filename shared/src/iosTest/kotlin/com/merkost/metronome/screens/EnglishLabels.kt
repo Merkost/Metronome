@@ -36,5 +36,6 @@ internal val ThemeMode.label: String
 internal val BeatDisplayStyle.label: String
     get() = when (this) {
         BeatDisplayStyle.DOTS -> "Dots"
+        BeatDisplayStyle.NUMBERS -> "Numbers"
         BeatDisplayStyle.PENDULUM -> "Pendulum"
     }

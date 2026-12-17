@@ -23,6 +23,8 @@ internal fun Modifier.desktopInstrumentKeys(
     onTogglePlayback: () -> Unit,
     onIncreaseTempo: () -> Unit,
     onDecreaseTempo: () -> Unit,
+    onPreviousStep: (() -> Unit)?,
+    onNextStep: (() -> Unit)?,
 ): Modifier = composed {
     var instrumentFocused by remember { mutableStateOf(false) }
     onFocusChanged { instrumentFocused = it.isFocused }.onKeyEvent { event ->
@@ -36,6 +38,8 @@ internal fun Modifier.desktopInstrumentKeys(
             InstrumentKeyAction.TogglePlayback -> { onTogglePlayback(); true }
             InstrumentKeyAction.IncreaseTempo -> { onIncreaseTempo(); true }
             InstrumentKeyAction.DecreaseTempo -> { onDecreaseTempo(); true }
+            InstrumentKeyAction.PreviousStep -> onPreviousStep?.invoke() != null
+            InstrumentKeyAction.NextStep -> onNextStep?.invoke() != null
             null -> false
         }
     }

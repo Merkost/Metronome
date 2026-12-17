@@ -377,11 +377,17 @@ class SoundPickerRenderingTest {
     private fun paintedColumnHeights(image: ImageBitmap): List<Int> {
         val pixels = image.toPixelMap()
         val background = pixels[0, 0]
+        fun contrast(x: Int, y: Int): Float {
+            val pixel = pixels[x, y]
+            return maxOf(
+                abs(pixel.red - background.red), abs(pixel.green - background.green),
+                abs(pixel.blue - background.blue), abs(pixel.alpha - background.alpha),
+            )
+        }
+        val peak = (0 until image.width).maxOf { x -> (0 until image.height).maxOf { y -> contrast(x, y) } }
+        assertTrue(peak > 0.1f, "The histogram must be visible against its own background")
         return List(image.width) { x ->
-            (0 until image.height).count { y ->
-                val pixel = pixels[x, y]
-                maxOf(abs(pixel.red - background.red), abs(pixel.green - background.green), abs(pixel.blue - background.blue), abs(pixel.alpha - background.alpha)) > 0.1f
-            }
+            (0 until image.height).count { y -> contrast(x, y) > peak * 0.15f }
         }
     }
 

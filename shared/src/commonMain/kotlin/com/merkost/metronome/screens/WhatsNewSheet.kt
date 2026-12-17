@@ -17,23 +17,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.composables.icons.lucide.Folder
-import com.composables.icons.lucide.Settings
+import com.composables.icons.lucide.Timer
+import com.composables.icons.lucide.AudioLines
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Sparkles
+import com.composables.icons.lucide.Languages
 import com.merkost.metronome.components.AppBottomSheet
 import com.merkost.metronome.ui.appearIn
+import com.merkost.metronome.whatsnew.RELEASE_NOTES_VERSION
 import com.merkost.metronome.ui.sheetButtonHeight
 import com.merkost.metronome.ui.spacingMedium
 import com.merkost.metronome.ui.spacingSmall
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.whats_new_dismiss
-import metronome.shared.generated.resources.whats_new_motion_body
-import metronome.shared.generated.resources.whats_new_motion_title
-import metronome.shared.generated.resources.whats_new_presets_body
-import metronome.shared.generated.resources.whats_new_presets_title
-import metronome.shared.generated.resources.whats_new_sets_body
-import metronome.shared.generated.resources.whats_new_sets_title
+import metronome.shared.generated.resources.whats_new_timer_body
+import metronome.shared.generated.resources.whats_new_timer_title
+import metronome.shared.generated.resources.whats_new_languages_body
+import metronome.shared.generated.resources.whats_new_languages_title
+import metronome.shared.generated.resources.whats_new_accents_body
+import metronome.shared.generated.resources.whats_new_accents_title
 import metronome.shared.generated.resources.whats_new_subtitle
 import metronome.shared.generated.resources.whats_new_title
 import org.jetbrains.compose.resources.StringResource
@@ -46,22 +47,19 @@ private data class ReleaseHighlight(
 )
 
 private val RELEASE_HIGHLIGHTS = listOf(
-    ReleaseHighlight(Lucide.Sparkles, Res.string.whats_new_presets_title, Res.string.whats_new_presets_body),
-    ReleaseHighlight(Lucide.Settings, Res.string.whats_new_sets_title, Res.string.whats_new_sets_body),
-    ReleaseHighlight(Lucide.Folder, Res.string.whats_new_motion_title, Res.string.whats_new_motion_body),
+    ReleaseHighlight(Lucide.Languages, Res.string.whats_new_languages_title, Res.string.whats_new_languages_body),
+    ReleaseHighlight(Lucide.AudioLines, Res.string.whats_new_accents_title, Res.string.whats_new_accents_body),
+    ReleaseHighlight(Lucide.Timer, Res.string.whats_new_timer_title, Res.string.whats_new_timer_body),
 )
 
 private const val HIGHLIGHT_STAGGER_MILLIS = 55
 
 @Composable
-fun WhatsNewSheet(
-    version: String,
-    onDismiss: () -> Unit,
-) {
-    AppBottomSheet(title = stringResource(Res.string.whats_new_title), onDismiss = onDismiss) { dismissAnimated ->
+fun WhatsNewSheet(onDismiss: () -> Unit, onBack: (() -> Unit)? = null) {
+    AppBottomSheet(title = stringResource(Res.string.whats_new_title), onDismiss = onDismiss, onBack = onBack) { dismissAnimated ->
         Column(verticalArrangement = Arrangement.spacedBy(spacingMedium)) {
             Text(
-                text = stringResource(Res.string.whats_new_subtitle, version),
+                text = stringResource(Res.string.whats_new_subtitle, RELEASE_NOTES_VERSION),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.appearIn(),

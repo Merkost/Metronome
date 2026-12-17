@@ -6,8 +6,9 @@ import com.merkost.metronome.model.TimeSignature
 import com.merkost.metronome.practiceSets.DataStorePracticeSessionRepository
 import com.merkost.metronome.practiceSets.DataStorePracticeSetRepository
 import com.merkost.metronome.practiceSets.PracticeSessionController
-import com.merkost.metronome.practiceSets.PracticeSetMutationResult
+import com.merkost.metronome.practiceSets.PracticeStarterRepository
 import com.merkost.metronome.practiceSets.PracticeStepTarget
+import com.merkost.metronome.presets.DataStorePracticePresetRepository
 import com.merkost.metronome.presets.InMemoryPreferencesDataStore
 import com.merkost.metronome.presets.MigrationResult
 import com.merkost.metronome.presets.PracticePreset
@@ -26,7 +27,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -107,6 +107,58 @@ class PracticeSetsViewModelTest {
         viewModel.cancelEditing()
         assertNull(viewModel.uiState.value.editor)
         assertTrue(viewModel.uiState.value.sets.isEmpty())
+    }
+
+    @Test
+    fun addCurrentSetupCanBeDiscardedRepeatedAndEditedWithoutModifyingAnySource() = runTest {
+        var id = 0
+        val store = InMemoryPreferencesDataStore()
+        val viewModel = PracticeSetsViewModel(
+            repository = DataStorePracticeSetRepository(store, { "set-${id++}" }, { 100L }),
+            presetRepository = DataStorePracticePresetRepository(store, { "p-${id++}" }, { 100L }),
+            sessionController = PracticeSessionController(DataStorePracticeSessionRepository(store), { "session" }, { 100L }),
+            nextStepId = { "step-${id++}" },
+            scope = immediateBackgroundScope(),
+            starterRepository = PracticeStarterRepository(store, { "added-${id++}" }, { 100L }),
+        )
+        val setup = preset("Setup").toDraft().copy(countInEnabled = true)
+        viewModel.beginCreate()
+        viewModel.addSetup(setup)
+        assertEquals(1, viewModel.uiState.value.editor!!.pendingPresets.size)
+        viewModel.cancelEditing()
+        assertTrue(store.data.first().asMap().isEmpty())
+        viewModel.beginCreate()
+        viewModel.setName("Routine")
+        viewModel.addSetup(setup)
+        viewModel.addSetup(setup)
+        val editor = viewModel.uiState.value.editor!!
+        assertEquals(2, editor.steps.size)
+        assertEquals(1, editor.pendingPresets.size)
+        assertEquals(editor.steps.first().presetId, editor.steps.last().presetId)
+        val last = editor.steps.last()
+        viewModel.setTarget(last.id, PracticeStepTarget.Bars(4))
+        viewModel.setStepTempo(last.id, 110, "Faster")
+        viewModel.save()
+        val saved = assertIs<PracticeSetUiEvent.Saved>(viewModel.events.first()).practiceSet
+        assertEquals(PracticeStepTarget.Bars(4), saved.steps.last().target)
+        assertEquals(listOf(96, 110), viewModel.uiState.value.presets.map { it.bpm })
+        assertTrue(viewModel.uiState.value.presets.all { it.countInEnabled && it.beats == setup.beats })
+        viewModel.beginEdit(saved.id)
+        viewModel.setStepTempo(last.id, 125, "Final")
+        viewModel.addSetup(setup)
+        store.failUpdates = true
+        viewModel.save()
+        assertEquals(PracticeSetUiEvent.StorageFailure, viewModel.events.first())
+        assertEquals(saved, viewModel.uiState.value.sets.single())
+        assertEquals(2, viewModel.uiState.value.presets.size)
+        store.failUpdates = false
+        viewModel.save()
+        val updated = assertIs<PracticeSetUiEvent.Updated>(viewModel.events.first()).practiceSet
+        assertEquals(saved.id, updated.id)
+        assertEquals(3, updated.steps.size)
+        assertEquals(saved.steps.first().presetId, updated.steps.last().presetId)
+        assertEquals("Final", viewModel.uiState.value.presets.last().name)
+        assertEquals(listOf(96, 110, 125), viewModel.uiState.value.presets.map { it.bpm })
     }
 
     private fun TestScope.viewModel(stepIds: List<String>): PracticeSetsViewModel =

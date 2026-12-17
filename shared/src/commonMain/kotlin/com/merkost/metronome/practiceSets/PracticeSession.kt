@@ -48,3 +48,29 @@ data class ActivePracticeSession(
             startedAtEpochMillis >= 0L &&
             lastCheckpointAtEpochMillis >= 0L
 }
+
+internal fun ActivePracticeSession.progress(deltaMillis: Long, completedBar: Boolean): ActivePracticeSession {
+    val elapsed = (elapsedMillis + deltaMillis.coerceAtLeast(0L)).coerceAtLeast(elapsedMillis)
+    val bars = if (completedBar) (completedBars + 1).coerceAtLeast(completedBars) else completedBars
+    val reached = when (val target = currentStep.target) {
+        PracticeStepTarget.None -> false
+        is PracticeStepTarget.Duration -> elapsed >= target.minutes * 60_000L
+        is PracticeStepTarget.Bars -> bars >= target.count
+    }
+    return copy(elapsedMillis = elapsed, completedBars = bars, targetReached = targetReached || reached)
+}
+
+internal fun ActivePracticeSession.atStep(index: Int) = copy(
+    currentStepIndex = index,
+    pendingStepIndex = null,
+    elapsedMillis = 0L,
+    completedBars = 0,
+    targetReached = false,
+    currentStepEdited = false,
+)
+
+internal data class PracticeBoundary(
+    val session: ActivePracticeSession,
+    val appliedStep: Boolean,
+    val pausedAtGoal: Boolean,
+)

@@ -1,9 +1,7 @@
 package com.merkost.metronome.screens
 
-import com.merkost.metronome.components.PageScaffold
-import com.merkost.metronome.components.pageContentWidth
-import com.merkost.metronome.navigation.LocalAppPresentation
-import com.merkost.metronome.navigation.AppPresentation
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,22 +10,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import com.merkost.metronome.components.AppSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,80 +29,77 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.ArrowRight
 import com.composables.icons.lucide.Plus
-import com.merkost.metronome.components.AppIconButton
 import com.merkost.metronome.components.AppDialog
+import com.merkost.metronome.components.AppSnackbarHost
+import com.merkost.metronome.components.LocalSessionBackup
+import com.merkost.metronome.components.PageScaffold
 import com.merkost.metronome.components.PracticePresetRow
 import com.merkost.metronome.components.PracticePresetsEmptyState
 import com.merkost.metronome.components.PresetNameDialog
-import com.merkost.metronome.model.MetronomeState
+import com.merkost.metronome.components.pageContentWidth
+import com.merkost.metronome.components.showPracticeMessage
 import com.merkost.metronome.presets.ActivePresetState
 import com.merkost.metronome.presets.PracticePreset
 import com.merkost.metronome.presets.PracticePresetDraft
+import com.merkost.metronome.presets.toPresetDraft
 import com.merkost.metronome.ui.AppAnimations
 import com.merkost.metronome.ui.horizontalPadding
-import com.merkost.metronome.ui.maxContentWidth
+import com.merkost.metronome.ui.sheetButtonHeight
 import com.merkost.metronome.ui.spacingLarge
 import com.merkost.metronome.ui.spacingSmall
-import com.merkost.metronome.ui.sheetButtonHeight
 import com.merkost.metronome.viewModels.MetronomeViewModel
 import com.merkost.metronome.viewModels.PracticePresetsUiState
 import com.merkost.metronome.viewModels.PracticePresetsViewModel
 import com.merkost.metronome.viewModels.PresetUiEvent
+import kotlinx.coroutines.launch
 import metronome.shared.generated.resources.Res
-import metronome.shared.generated.resources.main_preset_summary
-import metronome.shared.generated.resources.back
 import metronome.shared.generated.resources.cancel
 import metronome.shared.generated.resources.create_preset
 import metronome.shared.generated.resources.delete
 import metronome.shared.generated.resources.delete_preset
 import metronome.shared.generated.resources.delete_preset_message
-import metronome.shared.generated.resources.done
 import metronome.shared.generated.resources.duplicate_preset
+import metronome.shared.generated.resources.main_preset_summary
 import metronome.shared.generated.resources.open_practice_sets
-import metronome.shared.generated.resources.preset_count
+import metronome.shared.generated.resources.practice_presets
 import metronome.shared.generated.resources.preset_copy_name
+import metronome.shared.generated.resources.preset_count
 import metronome.shared.generated.resources.preset_deleted
 import metronome.shared.generated.resources.preset_duplicated
-import metronome.shared.generated.resources.preset_invalid
 import metronome.shared.generated.resources.preset_in_use_sets
+import metronome.shared.generated.resources.preset_in_use_sets_more_count
 import metronome.shared.generated.resources.preset_in_use_title
+import metronome.shared.generated.resources.preset_invalid
 import metronome.shared.generated.resources.preset_limit_reached
 import metronome.shared.generated.resources.preset_migration_failed
 import metronome.shared.generated.resources.preset_name_required
 import metronome.shared.generated.resources.preset_name_too_long
 import metronome.shared.generated.resources.preset_saved
+import metronome.shared.generated.resources.preset_screen_subtitle
 import metronome.shared.generated.resources.preset_storage_failed
 import metronome.shared.generated.resources.preset_updated
-import metronome.shared.generated.resources.practice_presets
 import metronome.shared.generated.resources.rename_preset
-import metronome.shared.generated.resources.reorder
 import metronome.shared.generated.resources.retry
 import metronome.shared.generated.resources.save_current_setup
+import metronome.shared.generated.resources.tempo_with_caption
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.abs
-import metronome.shared.generated.resources.preset_screen_subtitle
-import metronome.shared.generated.resources.preset_in_use_sets_more_count
-import org.jetbrains.compose.resources.pluralStringResource
 
 private sealed interface PresetEditor {
     val draft: PracticePresetDraft
@@ -126,6 +116,7 @@ private sealed interface PresetEditor {
 @Composable
 fun PracticePresetsScreen(
     upPress: () -> Unit,
+    onApplied: () -> Unit,
     onOpenPracticeSets: () -> Unit,
 ) {
     val metronomeViewModel: MetronomeViewModel = koinInject()
@@ -135,6 +126,7 @@ fun PracticePresetsScreen(
     val activeState by metronomeViewModel.activePresetState.collectAsState()
     val countInEnabled by metronomeViewModel.countInEnabled.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val sessionBackup = LocalSessionBackup.current
     var editor by remember { mutableStateOf<PresetEditor?>(null) }
     var deleteCandidate by remember { mutableStateOf<PracticePreset?>(null) }
     var editorError by remember { mutableStateOf<String?>(null) }
@@ -145,6 +137,7 @@ fun PracticePresetsScreen(
         onDispose { metronomeViewModel.setPresetManagementVisible(false) }
     }
 
+    val setupName = stringResource(Res.string.tempo_with_caption, metronomeState.rhythm, metronomeState.timeSignature.label)
     val limitMessage = stringResource(Res.string.preset_limit_reached)
     val storageMessage = stringResource(Res.string.preset_storage_failed)
     val requiredMessage = stringResource(Res.string.preset_name_required)
@@ -180,7 +173,9 @@ fun PracticePresetsScreen(
                 }
                 PresetUiEvent.StorageFailure -> storageMessage
             }
-            message?.let { snackbarHostState.showSnackbar(it) }
+            if (message != null) launch {
+                snackbarHostState.showPracticeMessage(message, sessionBackup, event is PresetUiEvent.Saved || event is PresetUiEvent.Updated || event is PresetUiEvent.Duplicated)
+            }
         }
     }
 
@@ -191,11 +186,11 @@ fun PracticePresetsScreen(
         onBack = upPress,
         onCreate = {
             editorError = null
-            editor = PresetEditor.Create(metronomeState.toPresetDraft(countInEnabled))
+            editor = PresetEditor.Create(metronomeState.toPresetDraft(countInEnabled, setupName))
         },
         onApply = {
             metronomeViewModel.applyPracticePreset(it)
-            upPress()
+            onApplied()
         },
         onToggleFavourite = presetsViewModel::toggleFavourite,
         onRename = {
@@ -314,9 +309,7 @@ internal fun PracticePresetsContent(
         snackbarHost = { AppSnackbarHost(snackbarHostState) },
         actions = {
             if (uiState.presets.isNotEmpty()) {
-                TextButton(onClick = { onReorderingChanged(!uiState.isReordering) }) {
-                    Text(stringResource(if (uiState.isReordering) Res.string.done else Res.string.reorder))
-                }
+                ReorderAction(uiState.isReordering, onReorderingChanged)
             }
         },
     ) { contentPadding ->
@@ -462,15 +455,6 @@ internal fun PracticePresetsContent(
         }
     }
 }
-
-private fun MetronomeState.toPresetDraft(countInEnabled: Boolean): PracticePresetDraft = PracticePresetDraft(
-    name = "$rhythm BPM · ${timeSignature.label}",
-    bpm = rhythm,
-    timeSignature = timeSignature,
-    subdivision = subdivision,
-    beats = beats,
-    countInEnabled = countInEnabled,
-)
 
 @Preview
 @Composable

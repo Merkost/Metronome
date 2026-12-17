@@ -34,7 +34,7 @@
     <string name="unfavourite_preset">Убрать «%1$s» из избранного</string>
     <string name="preset_actions">Действия для «%1$s»</string>
     <string name="preset_empty_title">Сохраните настройку</string>
-    <string name="preset_empty_body">Сохраняйте настройки, к которым возвращаетесь. Один раз сохраните темп, ритм и звук, а потом вызывайте одним касанием.</string>
+    <string name="preset_empty_body">Сохраняйте темп, размер, рисунок долей, дробление и предварительный отсчёт. Звук щелчка общий для всех пресетов.</string>
     <string name="preset_limit_reached">Можно хранить до 50 пресетов. Удалите один, чтобы сохранить новый.</string>
     <string name="preset_migration_failed">Не удалось импортировать сохранённые темпы. Исходные темпы в безопасности.</string>
     <string name="retry">Повторить</string>
@@ -52,7 +52,6 @@
     <string name="open_practice_sets">Открыть планы занятий</string>
     <string name="preset_count">%1$d из 50 пресетов</string>
     <string name="count_in_on">Отсчёт включён</string>
-    <string name="count_in_off">Отсчёт выключен</string>
     <string name="current_setup">Текущая настройка</string>
     <string name="choose_save_action">Этот пресет изменён. Обновите его или сохраните новый, оставив исходный.</string>
     <string name="practice_sets">Планы занятий</string>
@@ -64,7 +63,7 @@
     <string name="practice_set_name_too_long">Название должно быть не длиннее 80 символов.</string>
     <string name="practice_set_steps_required">Добавьте хотя бы один пресет.</string>
     <string name="practice_set_empty_title">Занимайтесь по шагам</string>
-    <string name="practice_set_empty_body">Соберите пресеты в программу с целью по времени или тактам и позвольте ей идти без вашего участия.</string>
+    <string name="practice_set_empty_body">Задайте время или число тактов для каждого шага. Нажмите «Следующий шаг», когда будете готовы.</string>
     <string name="practice_set_count">%1$d из 30 планов</string>
     <string name="practice_set_start">Начать план</string>
     <string name="practice_set_resume">Продолжить план</string>
@@ -87,9 +86,9 @@
     <string name="practice_set_unsaved_title">Отменить несохранённые изменения?</string>
     <string name="practice_set_unsaved_body">Ваши правки в этом плане будут потеряны.</string>
     <string name="discard">Отменить</string>
-    <string name="add_preset_step">Добавить пресет</string>
+    <string name="add_preset_step">Добавить этап</string>
     <string name="choose_preset">Выберите пресет</string>
-    <string name="practice_set_no_presets">Сначала сохраните пресет, затем вернитесь сюда, чтобы составить план.</string>
+    <string name="practice_set_no_presets">Новые пресеты сохраняются вместе с набором. Существующие не изменятся.</string>
     <string name="practice_step_number">Шаг %1$d</string>
     <string name="practice_step_remove">Убрать «%1$s»</string>
     <string name="practice_step_missing">Пресет недоступен</string>
@@ -114,7 +113,7 @@
     <string name="practice_session_details">Сведения о занятии</string>
     <string name="practice_session_finish">Завершить занятие</string>
     <string name="practice_session_finish_title">Завершить это занятие?</string>
-    <string name="practice_session_finish_body">Текущая настройка метронома сохранится.</string>
+    <string name="practice_session_finish_body">Темп и ритм останутся прежними. Вернётся ваша обычная настройка отсчёта.</string>
     <string name="practice_session_up_next">Далее</string>
     <string name="practice_session_complete">План выполнен</string>
     <string name="practice_session_pending">Изменится со следующего такта</string>
@@ -128,12 +127,12 @@
     <string name="whats_new_subtitle">Версия %1$s</string>
     <string name="whats_new_dismiss">Понятно</string>
     <string name="whats_new_full_notes">Полные заметки о выпуске</string>
-    <string name="whats_new_presets_title">Приветствие проще.</string>
-    <string name="whats_new_presets_body">Один графический экран знакомит с приложением, а затем открывает инструмент, не запуская воспроизведение.</string>
-    <string name="whats_new_sets_title">Инструмент чище.</string>
-    <string name="whats_new_sets_body">В центре внимания BPM и доля, а настройки и быстрые значения темпа стали понятнее в разделе «Задать темп».</string>
-    <string name="whats_new_motion_title">Занятия плавнее.</string>
-    <string name="whats_new_motion_body">Стабильные элементы управления, более удобная прокрутка панелей и аккуратные инструменты звука и практики, включая крупный текст и письмо справа налево.</string>
+    <string name="whats_new_languages_title">Ещё десять языков</string>
+    <string name="whats_new_languages_body">Испанский, французский, немецкий, бразильский португальский, итальянский, японский, корейский, упрощённый китайский, русский и турецкий.</string>
+    <string name="whats_new_accents_title">Легче поймать первую долю</string>
+    <string name="whats_new_accents_body">Следите за отсчётом на экране и выделяйте акцентом первый такт каждой фразы.</string>
+    <string name="whats_new_timer_title">Завершайте в такт</string>
+    <string name="whats_new_timer_body">Настройте таймер, чтобы воспроизведение останавливалось в конце такта.</string>
     <string name="settings_whats_new">Что нового в этой версии</string>
     <string name="coach_mark_skip">Пропустить</string>
 
@@ -173,8 +172,8 @@
     <string name="settings_statistics_backups_description">Время практики, экспорт и импорт</string>
     <string name="settings_help">Справка</string>
     <string name="settings_latest_updates">Последние обновления</string>
-    <string name="settings_help_about">Справка и сведения</string>
-    <string name="settings_help_about_description">Руководство, поддержка и сведения о приложении</string>
+    <string name="settings_help_about">О приложении</string>
+    <string name="settings_help_about_description">Поддержка, оценка и версия приложения</string>
     <string name="settings_audio">Звук</string>
     <string name="settings_preview_pause_hint">Приостановите воспроизведение, чтобы прослушать клик.</string>
     <string name="settings_click_volume">Громкость клика</string>
@@ -205,7 +204,7 @@
         <item quantity="many">%1$d дней</item>
         <item quantity="other">%1$d дня</item>
     </plurals>
-    <string name="settings_statistics_note">Время считается во время воспроизведения и сохраняется при паузе. Статистика хранится на этом устройстве.</string>
+    <string name="settings_statistics_note">Время занятий сохраняется во время воспроизведения и при паузе. Статистика остаётся на этом устройстве.</string>
     <string name="settings_reset_description">Сбросить статистику практики. Пресеты и планы занятий сохранятся.</string>
     <string name="settings_reset_practice_statistics">Сбросить статистику практики</string>
     <string name="settings_reset_pause_hint">Приостановите воспроизведение, прежде чем сбрасывать статистику.</string>
@@ -223,9 +222,9 @@
     <string name="about_privacy_description">Как обрабатываются ваши данные</string>
 
     <string name="info_tempo_title">Темп</string>
-    <string name="info_tempo_body">Двигайте ползунок, отстукивайте ритм касанием или введите точное значение BPM. Нажмите «Играть», когда будете готовы.</string>
+    <string name="info_tempo_body">Нажмите на BPM, чтобы ввести число, или задайте темп песни касаниями. В разделе «Внешний вид» выберите ползунок или циферблат.</string>
     <string name="info_rhythm_title">Ритм</string>
-    <string name="info_rhythm_body">Нажимайте на долю, чтобы переключать акцент, обычную долю и тишину. Закрашенная точка звучит с акцентом, внешнее кольцо следует за текущей долей.</string>
+    <string name="info_rhythm_body">Нажмите на долю, чтобы сделать её сильной, слабой или беззвучной. В разделе «Ритм» можно выбрать группировку акцентов, деление долей или выделить первый такт каждой фразы.</string>
     <string name="info_saved_title">Сохранённые настройки</string>
     <string name="info_saved_body">Сохраните пресет, чтобы вернуться к темпу и ритму. Соберите пресеты в план занятия с целями по времени или тактам.</string>
     <string name="info_training_title">Инструменты тренировки</string>
@@ -272,7 +271,7 @@
     <string name="sound_studio">Студия</string>
     <string name="sound_studio_description">Чистый, точный электронный клик</string>
     <string name="sound_picker_title">Звук клика</string>
-    <string name="sound_picker_hint_preview">Выберите звук. Прослушайте один такт на 100 BPM.</string>
+    <string name="sound_picker_hint_preview">Выберите звук. Прослушайте один такт на 100&#160;BPM.</string>
     <string name="sound_picker_hint_paused">Выберите звук. Приостановите воспроизведение, чтобы прослушать.</string>
     <string name="sound_tone_profile">Тембр · низкий → высокий</string>
     <string name="sound_preview_named">Прослушать «%1$s»</string>
@@ -340,7 +339,7 @@
         <item quantity="other">Практика: %1$s · серия %2$d дн.</item>
     </plurals>
     <string name="voice_timer_finished">Таймер завершён</string>
-    <string name="voice_timer_steady">Ровные %1$d мин</string>
+    <string name="voice_timer_steady">Готово · %1$d мин</string>
     <string name="voice_streak_day">%1$d-й день подряд</string>
     <string name="voice_timer_finished_line">%1$s.</string>
     <string name="voice_timer_finished_line_streak">%1$s. %2$s.</string>
@@ -412,10 +411,10 @@
         <item quantity="other">%1$d шага</item>
     </plurals>
     <plurals name="trainer_summary_bars">
-        <item quantity="one">%1$d такт · ≈ %2$d мин</item>
-        <item quantity="few">%1$d такта · ≈ %2$d мин</item>
-        <item quantity="many">%1$d тактов · ≈ %2$d мин</item>
-        <item quantity="other">%1$d такта · ≈ %2$d мин</item>
+        <item quantity="one">%1$d такт · ≈ %2$s</item>
+        <item quantity="few">%1$d такта · ≈ %2$s</item>
+        <item quantity="many">%1$d тактов · ≈ %2$s</item>
+        <item quantity="other">%1$d такта · ≈ %2$s</item>
     </plurals>
     <string name="trainer_summary_gap">%1$s · по шагу после каждого цикла пауз</string>
     <string name="trainer_summary_manual">%1$s · по вашему выбору</string>
@@ -441,7 +440,7 @@
     <string name="coach_shape_title">Настройте свою долю</string>
     <string name="coach_shape_body">Нажимайте на кружок, чтобы переключать доли: с акцентом, обычная, без звука.</string>
     <string name="coach_tempo_title">Задайте темп</string>
-    <string name="coach_tempo_body">Двигайте ползунок или используйте кнопки. Название темпа открывает пресеты, деления и тренажёры.</string>
+    <string name="coach_tempo_body">Перетащите регулятор, чтобы изменить темп. Нажмите на число, чтобы ввести BPM, или на название темпа, чтобы открыть пресеты.</string>
     <string name="coach_play_title">Можно играть</string>
     <string name="coach_play_body">Нажмите «Играть», чтобы начать. Тап-темп подстроится под любую песню, а таймер отслеживает вашу практику.</string>
     <string name="coach_back">Назад</string>
@@ -475,7 +474,7 @@
         <item quantity="many">Тренажёр пауз выключен · шаг каждые %1$d тактов до запуска</item>
         <item quantity="other">Тренажёр пауз выключен · шаг каждые %1$d такта до запуска</item>
     </plurals>
-    <string name="trainer_steps_label">Шаги</string>
+    <string name="trainer_steps_label">Когда менять темп</string>
     <string name="trainer_mode_bars">Такты</string>
     <string name="trainer_mode_gap_cycle">Цикл пауз</string>
     <string name="trainer_mode_manual">По касанию</string>
@@ -545,10 +544,9 @@
     <string name="trainer_subdivision_hint">Более тихие клики между основными долями</string>
     <string name="trainer_phrase">Фраза</string>
     <string name="trainer_off">Выкл.</string>
-    <string name="trainer_config_hint">Меняет темп автоматически, пока вы играете</string>
     <string name="trainer_start">Начало</string>
     <string name="trainer_target">Цель</string>
-    <string name="trainer_step">Шаг</string>
+    <string name="trainer_step">Изменение BPM</string>
     <string name="trainer_every">Каждые</string>
     <plurals name="trainer_bars_count">
         <item quantity="one">%1$d такт</item>
@@ -559,7 +557,7 @@
     <string name="trainer_start_button">Запустить тренажёр</string>
     <string name="trainer_start_and_play">Запустить тренажёр и играть</string>
     <string name="trainer_bpm">BPM</string>
-    <string name="trainer_stop_keep">Остановить на %1$d BPM</string>
+    <string name="trainer_stop_keep">Остановить на %1$d&#160;BPM</string>
     <string name="trainer_reset_to">Сбросить до %1$d</string>
     <string name="trainer_edit_settings">Изменить настройки</string>
     <string name="trainer_gap_hint">Отключает клик на несколько тактов — держите темп сами</string>
@@ -572,7 +570,7 @@
     <string name="main_tempo_label">%1$s · %2$s</string>
     <string name="main_exact_tempo_description">Темп %1$d BPM. Ввести точный темп</string>
     <string name="main_listen">Слушайте</string>
-    <string name="main_count_in_caption">%1$d BPM · %2$s</string>
+    <string name="tempo_with_caption">%1$d BPM · %2$s</string>
     <string name="main_click_resting">Клик отдыхает. Держите пульс.</string>
     <string name="main_tempo_slider_description">Темп, %1$d BPM</string>
     <string name="main_reset_title">Сбросить статистику практики?</string>
@@ -611,9 +609,9 @@
     <string name="preset_screen_subtitle">Сохранённые настройки темпа и ритма</string>
     <string name="set_screen_subtitle">Программы из ваших пресетов</string>
     <string name="starter_card_title">Попробуйте разминку</string>
-    <string name="starter_card_summary">60 → 72 → 84 BPM · 6 мин</string>
+    <string name="starter_card_summary">60 → 72 → 84&#160;BPM · 6&#160;мин</string>
     <string name="starter_card_action">Просмотр и правка</string>
-    <string name="starter_editor_hint">Измените шаги ниже. Ничего не добавится, пока вы не сохраните.</string>
+    <string name="starter_editor_hint">Повторяйте короткий отрывок в каждом темпе. Нажмите на шаг, чтобы изменить его. Ничего не добавится до сохранения.</string>
     <string name="starter_preset_easy_start">Лёгкий старт</string>
     <string name="starter_preset_build_pulse">Набираем пульс</string>
     <string name="starter_preset_find_flow">Найдите свой ход</string>
@@ -698,4 +696,55 @@
     <string name="backup_missing_preset">В копии нет пресета, который используется в плане.</string>
     <string name="backup_no_room_presets">Не хватает места для этих пресетов. Текущие настройки сохранены.</string>
     <string name="backup_no_room_sets">Не хватает места для этих планов. Текущие настройки сохранены.</string>
+    <string name="main_error_save_setup">Не удалось сохранить настройки. Попробуйте ещё раз.</string>
+    <string name="session_storage_notice">При перезагрузке вкладки настройки и время занятий сбросятся. Создайте резервную копию, чтобы сохранить пресеты и планы занятий.</string>
+    <string name="session_storage_short">Сохранено до перезагрузки вкладки</string>
+    <string name="tempo_down_one">Уменьшить темп на 1 BPM</string>
+    <string name="tempo_up_one">Увеличить темп на 1 BPM</string>
+    <string name="tempo_dial">Настроить темп</string>
+    <string name="tempo_options">%1$s. Открыть настройки темпа</string>
+    <string name="timer_open">Открыть таймер занятий</string>
+    <string name="tap_to_set_tempo">Задать темп касаниями</string>
+    <string name="tap_tempo_label">Задать темп</string>
+    <string name="rhythm_reset">Сбросить доли</string>
+    <string name="rhythm_grouping">Расстановка акцентов</string>
+    <string name="practice_add_current">Добавить текущие настройки</string>
+    <string name="practice_step_edit_tempo">Изменить темп этапа %1$d</string>
+    <string name="practice_tempo_sequence">%1$s BPM</string>
+    <string name="practice_auto_advance">Автопереход</string>
+    <string name="practice_auto_hint">После каждой цели новый этап начнётся со следующего такта. После последней — пауза. Этапы без цели переключайте вручную.</string>
+    <string name="practice_auto_short">Авто</string>
+    <string name="practice_finish_early">Этап ещё не завершён. При завершении воспроизведение остановится, темп и ритм останутся прежними.</string>
+    <string name="practice_time_progress">%1$s / %2$s</string>
+    <string name="practice_step_next_setup">Далее: %1$d BPM · %2$s</string>
+    <string name="practice_finish_failed">Не удалось завершить занятие</string>
+    <string name="practice_finish_retry">Попробуйте ещё раз или нажмите «Отмена», чтобы оставить занятие на паузе.</string>
+    <string name="history_monday">Понедельник</string>
+    <string name="history_tuesday">Вторник</string>
+    <string name="history_wednesday">Среда</string>
+    <string name="history_thursday">Четверг</string>
+    <string name="history_friday">Пятница</string>
+    <string name="history_saturday">Суббота</string>
+    <string name="history_sunday">Воскресенье</string>
+    <string name="history_previous">Предыдущий день</string>
+    <string name="history_next">Следующий день</string>
+    <string name="history_week">На этой неделе</string>
+    <string name="duration_seconds">%1$d с</string>
+    <string name="streak_explanation">День засчитывается в серию после минуты занятий.</string>
+    <string name="info_shortcuts">Сочетания клавиш</string>
+    <string name="info_instrument_keys">Когда метроном в фокусе, пробел запускает и приостанавливает его. Клавиши ↑ и ↓ меняют темп, а Page Up и Page Down переключают шаги в наборе.</string>
+    <string name="trainer_swap">Поменять местами начальный и целевой темп</string>
+    <string name="trainer_different_tempos">Выберите целевой темп, отличный от начального.</string>
+    <string name="count_in_this_step">Один такт перед началом, только для этого этапа.</string>
+    <string name="music_stand">Пюпитр</string>
+    <string name="music_stand_description">Каждая доля видна издалека. Регуляторы темпа скрыты.</string>
+    <string name="music_stand_exit">Выйти из режима пюпитра</string>
+    <string name="music_stand_time_left">Осталось %1$s</string>
+    <string name="music_stand_elapsed">Время игры, %1$s</string>
+    <string name="settings_tempo_control">Регулятор темпа</string>
+    <string name="settings_tempo_slider">Ползунок</string>
+    <string name="settings_tempo_dial">Циферблат</string>
+    <string name="settings_tempo_save_failed">Не удалось сохранить вид регулятора темпа. Попробуйте ещё раз.</string>
+    <string name="beat_display_numbers">Цифры</string>
+    <string name="info_auto_advance">Во время упражнения нажмите на индикатор прогресса. Включите автоматический переход к следующему шагу после каждой цели на время этого занятия. После последней цели воспроизведение приостановится.</string>
 </resources>

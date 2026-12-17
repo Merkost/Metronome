@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -27,9 +26,9 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
@@ -84,7 +83,27 @@ class DesktopPresentationRenderingTest {
     }
 
     @Test
-    fun compactRtlWindowKeepsEveryDestinationReachableAtLargeText() = runDesktopComposeUiTest(width = 520, height = 720, testTimeout = 20.seconds) {
+    fun compactDesktopTabsShareTheWidthWhenTooltipsAreActive() = runDesktopComposeUiTest(width = 520, height = 720, testTimeout = 20.seconds) {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f), LocalAppPresentation provides AppPresentation.Desktop) {
+                MaterialTheme {
+                    DesktopAppShell(MainDestination.Main, {}) {
+                        Box(Modifier.fillMaxSize().testTag("instrumentPane"))
+                    }
+                }
+            }
+        }
+        val tabs = listOf("Metronome", "Presets", "Practice sets", "Settings").map { label ->
+            onNode(hasContentDescription(label)).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        }
+        tabs.forEach { assertTrue(it.width >= 100f && it.height <= 80f, "Compact tab collapsed: $it") }
+        tabs.zipWithNext().forEach { (first, next) -> assertTrue(first.right <= next.left) }
+        val pane = onNodeWithTag("instrumentPane").fetchSemanticsNode().boundsInRoot
+        assertTrue(pane.top <= 100f, "Navigation is too tall: ${pane.top}")
+    }
+
+    @Test
+    fun compactRtlWindowKeepsEveryDestinationReachableAtLargeText()= runDesktopComposeUiTest(width = 520, height = 720, testTimeout = 20.seconds) {
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(1f, 1.8f), LocalLayoutDirection provides LayoutDirection.Rtl) {
                 MaterialTheme(colorScheme = AppColorScheme.MELROSE.darkColor) {
@@ -117,6 +136,7 @@ class DesktopPresentationRenderingTest {
     @Test
     fun focusedTextInputOwnsSpacesWhileInstrumentShortcutsRemainInactive() = runDesktopComposeUiTest(width = 600, height = 400, testTimeout = 20.seconds) {
         val rootFocus = FocusRequester()
+        val steps = mutableListOf<Int>()
         var playbackToggles = 0
         var increases = 0
         var decreases = 0
@@ -125,7 +145,11 @@ class DesktopPresentationRenderingTest {
             MaterialTheme {
                 Box(
                     Modifier.fillMaxSize().testTag("keyboardInstrument")
-                        .desktopInstrumentKeys(AppPresentation.Desktop, { playbackToggles++ }, { increases++ }, { decreases++ })
+                        .desktopInstrumentKeys(
+                            AppPresentation.Desktop, { playbackToggles++ }, { increases++ }, { decreases++ },
+                            onPreviousStep = { steps.add(-1) },
+                            onNextStep = { steps.add(1) },
+                        )
                         .focusRequester(rootFocus).focusable(),
                 ) {
                     AppTextField(input, { input = it }, modifier = Modifier.fillMaxWidth().testTag("presetName"), label = "Preset name")
@@ -138,14 +162,22 @@ class DesktopPresentationRenderingTest {
             pressKey(Key.Spacebar)
             pressKey(Key.DirectionUp)
             pressKey(Key.DirectionDown)
+            pressKey(Key.PageDown)
+            pressKey(Key.PageUp)
         }
         waitForIdle()
+        assertEquals(listOf(1, -1), steps)
         assertEquals(1, playbackToggles)
         assertEquals(1, increases)
         assertEquals(1, decreases)
         onNodeWithTag("presetName").performClick()
-        onNodeWithTag("presetName").performKeyInput { pressKey(Key.Spacebar) }
+        onNodeWithTag("presetName").performKeyInput {
+            pressKey(Key.Spacebar)
+            pressKey(Key.PageDown)
+            pressKey(Key.PageUp)
+        }
         waitForIdle()
+        assertEquals(listOf(1, -1), steps)
         onNodeWithTag("presetName").assertIsFocused()
         assertEquals(1, playbackToggles, "Typing a space in a preset name must not start or stop the metronome")
         assertEquals(1, increases)

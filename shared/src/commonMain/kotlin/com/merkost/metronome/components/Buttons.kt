@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import com.merkost.metronome.ui.minimumTouchTargetSize
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import com.merkost.metronome.model.BeatPulse
 import com.merkost.metronome.model.HALO_PULSE_ALPHA
 import com.merkost.metronome.model.haloPulseVisible
+import com.merkost.metronome.ui.focusRing
 import com.merkost.metronome.ui.isAppMotionReduced
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,7 +106,7 @@ fun MySecondaryButton(
         colors = CardDefaults.outlinedCardColors(),
         modifier = modifier
             .clip(shape)
-            .heightIn(min = com.merkost.metronome.ui.minimumTouchTargetSize)
+            .heightIn(min = minimumTouchTargetSize)
             .pressScale(interactionSource, PressedScaleSurface),
         onClick = onClick,
         shape = shape,
@@ -123,7 +126,8 @@ fun AppIconButton(
     val interactionSource = remember { MutableInteractionSource() }
     IconButton(
         onClick = onClick,
-        modifier = modifier.pressScale(interactionSource, PressedScaleControl).pointerHoverIcon(PointerIcon.Hand),
+        modifier = modifier.sizeIn(minWidth = minimumTouchTargetSize, minHeight = minimumTouchTargetSize)
+            .pressScale(interactionSource, PressedScaleControl).pointerHoverIcon(PointerIcon.Hand),
         enabled = enabled,
         interactionSource = interactionSource,
         content = content,
@@ -133,9 +137,11 @@ fun AppIconButton(
 @Composable
 fun MyIconButton(
     icon: ImageVector,
+    description: String,
     modifier: Modifier = Modifier,
     size: Dp = defaultIconButtonSize,
     hint: String? = null,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -145,6 +151,7 @@ fun MyIconButton(
     val containerColor by animateColorAsState(
         targetValue = MaterialTheme.colorScheme.primary.copy(
             alpha = when {
+                !enabled -> 0.04f
                 isPressed -> 0.16f
                 isHovered -> 0.12f
                 else -> 0.07f
@@ -166,8 +173,10 @@ fun MyIconButton(
                 .pressScale(interactionSource, PressedScaleControl)
                 .clip(CircleShape)
                 .background(containerColor)
-                .pointerHoverIcon(PointerIcon.Hand)
+                .focusRing(CircleShape)
+                .pointerHoverIcon(if (enabled) PointerIcon.Hand else PointerIcon.Default)
                 .clickable(
+                    enabled = enabled,
                     interactionSource = interactionSource,
                     indication = null,
                     role = Role.Button,
@@ -178,7 +187,7 @@ fun MyIconButton(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, icon.name, tint = MaterialTheme.colorScheme.primary)
+            Icon(icon, description, tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f))
         }
     }
 }
@@ -236,6 +245,7 @@ fun PlayButton(
             .size(size)
             .pressScale(interactionSource, PressedScaleControl)
             .then(glowModifier)
+            .focusRing(RoundedCornerShape(cornerRadius))
             .clip(RoundedCornerShape(cornerRadius)),
         onClick = {
             haptics.confirm()

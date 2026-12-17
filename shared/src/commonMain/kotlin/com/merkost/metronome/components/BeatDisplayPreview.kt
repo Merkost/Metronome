@@ -1,6 +1,6 @@
 package com.merkost.metronome.components
 
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,7 +29,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.merkost.metronome.model.BeatDisplayStyle
 import com.merkost.metronome.ui.AppAnimations
 import com.merkost.metronome.ui.cornerRadiusLarge
@@ -59,14 +65,28 @@ fun BeatDisplayPreview(style: BeatDisplayStyle, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         when (style) {
-            BeatDisplayStyle.DOTS -> Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            BeatDisplayStyle.DOTS, BeatDisplayStyle.NUMBERS -> Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 repeat(PreviewBeats) { index ->
-                    val color by animateColorAsState(
-                        targetValue = if (index == beat) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        animationSpec = AppAnimations.quick(),
-                        label = "previewDot",
-                    )
-                    Box(Modifier.size(22.dp).clip(CircleShape).background(color))
+                    val colors = MaterialTheme.colorScheme
+                    val restColor = beatRestColor()
+                    val ring by animateFloatAsState(if (index == beat) 1f else 0f, AppAnimations.quick(), label = "previewDot")
+                    Box(
+                        Modifier.size(36.dp)
+                            .border(2.dp, colors.primary.copy(alpha = ring.coerceIn(0f, 1f)), CircleShape)
+                            .padding(5.dp)
+                            .background(if (index == 0) colors.primary else restColor, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (style == BeatDisplayStyle.NUMBERS) {
+                            Text(
+                                (index + 1).toString(),
+                                color = if (index == 0) colors.onPrimary else colors.onPrimaryContainer,
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, lineHeight = 1.em),
+                                autoSize = TextAutoSize.StepBased(8.sp, 14.sp),
+                                maxLines = 1,
+                            )
+                        }
+                    }
                 }
             }
             BeatDisplayStyle.PENDULUM -> {

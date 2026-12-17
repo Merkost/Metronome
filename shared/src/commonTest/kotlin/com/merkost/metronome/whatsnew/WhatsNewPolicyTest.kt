@@ -87,7 +87,9 @@ class WhatsNewPolicyTest {
     }
 
     @Test
-    fun theShippedNotesVersionMatchesTheReleaseBeingShipped() {
-        assertTrue(RELEASE_NOTES_VERSION.isNotBlank())
+    fun theCurrentReleaseIsShownOnceToReturningMusicians() {
+        assertTrue(shouldShowWhatsNew("1.6.0", "1.5.0", true))
+        assertFalse(shouldShowWhatsNew("1.6.0", "1.6.0", true))
+        assertFalse(shouldShowWhatsNew("1.6.0", null, false))
     }
 }

@@ -34,7 +34,7 @@
     <string name="unfavourite_preset">Quitar %1$s de favoritos</string>
     <string name="preset_actions">Acciones de %1$s</string>
     <string name="preset_empty_title">Guarda una configuración</string>
-    <string name="preset_empty_body">Conserva las configuraciones a las que vuelves. Guarda un tempo, un ritmo y un sonido una vez y recupéralos con un toque.</string>
+    <string name="preset_empty_body">Guarda el tempo, el compás, el patrón de pulsos, la subdivisión y la cuenta de entrada. El sonido es el mismo para todos los presets.</string>
     <string name="preset_limit_reached">Puedes tener hasta 50 presets. Elimina uno antes de guardar otro.</string>
     <string name="preset_migration_failed">No se pudieron importar los tempos guardados. Los originales siguen a salvo.</string>
     <string name="retry">Reintentar</string>
@@ -52,7 +52,6 @@
     <string name="open_practice_sets">Abrir series de práctica</string>
     <string name="preset_count">%1$d de 50 presets</string>
     <string name="count_in_on">Precuenta activada</string>
-    <string name="count_in_off">Precuenta desactivada</string>
     <string name="current_setup">Configuración actual</string>
     <string name="choose_save_action">Este preset ha cambiado. Actualízalo o conserva el original y guarda uno nuevo.</string>
     <string name="practice_sets">Series de práctica</string>
@@ -64,7 +63,7 @@
     <string name="practice_set_name_too_long">El nombre debe tener 80 caracteres como máximo.</string>
     <string name="practice_set_steps_required">Añade al menos un preset.</string>
     <string name="practice_set_empty_title">Practica por pasos</string>
-    <string name="practice_set_empty_body">Encadena presets en una rutina con objetivos de tiempo o de compases y deja que avance sola.</string>
+    <string name="practice_set_empty_body">Fija un objetivo de tiempo o compases para cada paso. Pulsa Siguiente paso cuando quieras avanzar.</string>
     <string name="practice_set_count">%1$d de 30 series</string>
     <string name="practice_set_start">Iniciar serie</string>
     <string name="practice_set_resume">Reanudar serie</string>
@@ -87,9 +86,9 @@
     <string name="practice_set_unsaved_title">¿Descartar los cambios sin guardar?</string>
     <string name="practice_set_unsaved_body">Se perderán tus ediciones de esta serie.</string>
     <string name="discard">Descartar</string>
-    <string name="add_preset_step">Añadir preset</string>
+    <string name="add_preset_step">Añadir paso</string>
     <string name="choose_preset">Elige un preset</string>
-    <string name="practice_set_no_presets">Guarda primero un preset y vuelve aquí para crear una serie.</string>
+    <string name="practice_set_no_presets">Los nuevos ajustes se guardan con la serie. Los existentes no cambian.</string>
     <string name="practice_step_number">Paso %1$d</string>
     <string name="practice_step_remove">Quitar %1$s</string>
     <string name="practice_step_missing">Preset no disponible</string>
@@ -114,7 +113,7 @@
     <string name="practice_session_details">Detalles de la sesión</string>
     <string name="practice_session_finish">Terminar sesión</string>
     <string name="practice_session_finish_title">¿Terminar esta sesión de práctica?</string>
-    <string name="practice_session_finish_body">Tu configuración actual del metrónomo se mantendrá.</string>
+    <string name="practice_session_finish_body">El tempo y el ritmo se mantienen. Se recupera tu cuenta de entrada habitual.</string>
     <string name="practice_session_up_next">A continuación</string>
     <string name="practice_session_complete">Serie completada</string>
     <string name="practice_session_pending">Cambia en el próximo compás</string>
@@ -128,12 +127,12 @@
     <string name="whats_new_subtitle">Versión %1$s</string>
     <string name="whats_new_dismiss">Entendido</string>
     <string name="whats_new_full_notes">Notas completas de la versión</string>
-    <string name="whats_new_presets_title">Una bienvenida más simple.</string>
-    <string name="whats_new_presets_body">Una sola pantalla gráfica presenta la app y abre el instrumento sin iniciar la reproducción.</string>
-    <string name="whats_new_sets_title">Un instrumento más limpio.</string>
-    <string name="whats_new_sets_body">Los BPM y el pulso ocupan el centro, con Ajustes más claros y atajos de tempo en Fijar tempo.</string>
-    <string name="whats_new_motion_title">Una práctica más fluida.</string>
-    <string name="whats_new_motion_body">Controles estables, mejor desplazamiento en los paneles y herramientas de sonido y práctica más limpias, también con texto grande y diseños de derecha a izquierda.</string>
+    <string name="whats_new_languages_title">Diez idiomas más</string>
+    <string name="whats_new_languages_body">Español, francés, alemán, portugués de Brasil, italiano, japonés, coreano, chino simplificado, ruso y turco.</string>
+    <string name="whats_new_accents_title">Identifica el primer tiempo</string>
+    <string name="whats_new_accents_body">Sigue la cuenta de entrada en pantalla y acentúa el primer compás de cada frase.</string>
+    <string name="whats_new_timer_title">Termina a tiempo</string>
+    <string name="whats_new_timer_body">Configura el temporizador para detener la reproducción al final del compás.</string>
     <string name="settings_whats_new">Novedades de esta versión</string>
     <string name="coach_mark_skip">Omitir</string>
 
@@ -173,8 +172,8 @@
     <string name="settings_statistics_backups_description">Tiempo de práctica, exportar e importar</string>
     <string name="settings_help">Ayuda</string>
     <string name="settings_latest_updates">Últimas novedades</string>
-    <string name="settings_help_about">Ayuda e información</string>
-    <string name="settings_help_about_description">Guía, soporte e información de la app</string>
+    <string name="settings_help_about">Información</string>
+    <string name="settings_help_about_description">Soporte, valoraciones y versión de la app</string>
     <string name="settings_audio">Audio</string>
     <string name="settings_preview_pause_hint">Pausa la reproducción para probar un clic.</string>
     <string name="settings_click_volume">Volumen del clic</string>
@@ -203,7 +202,7 @@
         <item quantity="one">%1$d día</item>
         <item quantity="other">%1$d días</item>
     </plurals>
-    <string name="settings_statistics_note">El tiempo se cuenta durante la reproducción y se guarda al pausar. Las estadísticas se quedan en este dispositivo.</string>
+    <string name="settings_statistics_note">El tiempo de práctica se guarda durante la reproducción y al pausarla. Las estadísticas se quedan en este dispositivo.</string>
     <string name="settings_reset_description">Borra las estadísticas de práctica. Tus presets y series de práctica se conservan.</string>
     <string name="settings_reset_practice_statistics">Restablecer estadísticas de práctica</string>
     <string name="settings_reset_pause_hint">Pausa la reproducción antes de restablecer tus estadísticas.</string>
@@ -221,9 +220,9 @@
     <string name="about_privacy_description">Cómo se trata tu información</string>
 
     <string name="info_tempo_title">Tempo</string>
-    <string name="info_tempo_body">Desliza el tempo, marca un ritmo o escribe un BPM exacto. Pulsa Reproducir cuando quieras.</string>
+    <string name="info_tempo_body">Toca los BPM para introducir un número o usa Marcar tempo para seguir una canción. En Apariencia, elige el deslizador o el dial.</string>
     <string name="info_rhythm_title">Ritmo</string>
-    <string name="info_rhythm_body">Toca un pulso para alternar entre acento, normal y silencio. Un punto lleno suena con acento; el anillo exterior sigue el pulso activo.</string>
+    <string name="info_rhythm_body">Toca un pulso para acentuarlo, suavizarlo o silenciarlo. En Ritmo puedes agrupar acentos, elegir subdivisiones o marcar el primer compás de cada frase.</string>
     <string name="info_saved_title">Configuraciones guardadas</string>
     <string name="info_saved_body">Guarda un preset para volver a un tempo y un ritmo. Ordena presets en una serie de práctica con objetivos de tiempo o de compases.</string>
     <string name="info_training_title">Herramientas de entrenamiento</string>
@@ -270,7 +269,7 @@
     <string name="sound_studio">Estudio</string>
     <string name="sound_studio_description">Clic electrónico limpio y preciso</string>
     <string name="sound_picker_title">Sonido del clic</string>
-    <string name="sound_picker_hint_preview">Elige un sonido. Prueba un compás a 100 BPM.</string>
+    <string name="sound_picker_hint_preview">Elige un sonido. Prueba un compás a 100&#160;BPM.</string>
     <string name="sound_picker_hint_paused">Elige un sonido. Pausa la reproducción para probarlo.</string>
     <string name="sound_tone_profile">Perfil tonal · grave → agudo</string>
     <string name="sound_preview_named">Probar %1$s</string>
@@ -336,7 +335,7 @@
         <item quantity="other">%1$s de práctica · racha de %2$d días</item>
     </plurals>
     <string name="voice_timer_finished">Temporizador terminado</string>
-    <string name="voice_timer_steady">%1$d min constantes</string>
+    <string name="voice_timer_steady">%1$d min de práctica</string>
     <string name="voice_streak_day">Día %1$d seguido</string>
     <string name="voice_timer_finished_line">%1$s.</string>
     <string name="voice_timer_finished_line_streak">%1$s. %2$s.</string>
@@ -396,8 +395,8 @@
         <item quantity="other">%1$d pasos</item>
     </plurals>
     <plurals name="trainer_summary_bars">
-        <item quantity="one">%1$d compás · ≈ %2$d min</item>
-        <item quantity="other">%1$d compases · ≈ %2$d min</item>
+        <item quantity="one">%1$d compás · ≈ %2$s</item>
+        <item quantity="other">%1$d compases · ≈ %2$s</item>
     </plurals>
     <string name="trainer_summary_gap">%1$s · uno tras cada ciclo de silencios</string>
     <string name="trainer_summary_manual">%1$s · tú eliges cuándo</string>
@@ -423,7 +422,7 @@
     <string name="coach_shape_title">Da forma a tu pulso</string>
     <string name="coach_shape_body">Toca cualquier círculo para alternar entre pulsos acentuados, normales y silenciados.</string>
     <string name="coach_tempo_title">Fija tu tempo</string>
-    <string name="coach_tempo_body">Arrastra el control deslizante o usa los botones. El nombre del tempo abre presets, subdivisiones y entrenadores.</string>
+    <string name="coach_tempo_body">Arrastra para ajustar el tempo. Toca el número para introducir los BPM o el nombre del tempo para ver los preajustes.</string>
     <string name="coach_play_title">Listo para tocar</string>
     <string name="coach_play_body">Pulsa reproducir para empezar. Marcar tempo se adapta a cualquier canción y el temporizador registra tu práctica.</string>
     <string name="coach_back">Atrás</string>
@@ -451,7 +450,7 @@
         <item quantity="one">Entrenador de silencios desactivado · avanza cada compás hasta que empiece</item>
         <item quantity="other">Entrenador de silencios desactivado · avanza cada %1$d compases hasta que empiece</item>
     </plurals>
-    <string name="trainer_steps_label">Pasos</string>
+    <string name="trainer_steps_label">Cuándo cambiar el tempo</string>
     <string name="trainer_mode_bars">Compases</string>
     <string name="trainer_mode_gap_cycle">Ciclo de silencios</string>
     <string name="trainer_mode_manual">Al tocar</string>
@@ -517,10 +516,9 @@
     <string name="trainer_subdivision_hint">Clics más suaves entre los pulsos principales</string>
     <string name="trainer_phrase">Frase</string>
     <string name="trainer_off">No</string>
-    <string name="trainer_config_hint">Cambia el tempo automáticamente mientras tocas</string>
     <string name="trainer_start">Inicio</string>
     <string name="trainer_target">Objetivo</string>
-    <string name="trainer_step">Incremento</string>
+    <string name="trainer_step">Cambio de BPM</string>
     <string name="trainer_every">Cada</string>
     <plurals name="trainer_bars_count">
         <item quantity="one">%1$d compás</item>
@@ -529,7 +527,7 @@
     <string name="trainer_start_button">Iniciar entrenador</string>
     <string name="trainer_start_and_play">Iniciar entrenador y reproducir</string>
     <string name="trainer_bpm">BPM</string>
-    <string name="trainer_stop_keep">Detener y quedarse en %1$d BPM</string>
+    <string name="trainer_stop_keep">Detener y quedarse en %1$d&#160;BPM</string>
     <string name="trainer_reset_to">Volver a %1$d</string>
     <string name="trainer_edit_settings">Editar ajustes</string>
     <string name="trainer_gap_hint">Silencia el clic durante algunos compases — mantén el pulso por tu cuenta</string>
@@ -542,7 +540,7 @@
     <string name="main_tempo_label">%1$s · %2$s</string>
     <string name="main_exact_tempo_description">Tempo %1$d BPM. Escribir tempo exacto</string>
     <string name="main_listen">Escucha</string>
-    <string name="main_count_in_caption">%1$d BPM · %2$s</string>
+    <string name="tempo_with_caption">%1$d BPM · %2$s</string>
     <string name="main_click_resting">El clic descansa. Mantén el pulso.</string>
     <string name="main_tempo_slider_description">Tempo, %1$d BPM</string>
     <string name="main_reset_title">¿Restablecer las estadísticas de práctica?</string>
@@ -581,9 +579,9 @@
     <string name="preset_screen_subtitle">Configuraciones de tempo y ritmo guardadas</string>
     <string name="set_screen_subtitle">Rutinas hechas con tus presets</string>
     <string name="starter_card_title">Prueba un calentamiento</string>
-    <string name="starter_card_summary">60 → 72 → 84 BPM · 6 min</string>
+    <string name="starter_card_summary">60 → 72 → 84&#160;BPM · 6&#160;min</string>
     <string name="starter_card_action">Ver y editar</string>
-    <string name="starter_editor_hint">Edita los pasos de abajo. No se añade nada hasta que guardes.</string>
+    <string name="starter_editor_hint">Repite un pasaje corto a cada tempo. Toca un paso para editarlo. No se añade nada hasta que guardes.</string>
     <string name="starter_preset_easy_start">Inicio suave</string>
     <string name="starter_preset_build_pulse">Construye el pulso</string>
     <string name="starter_preset_find_flow">Encuentra tu fluidez</string>
@@ -654,4 +652,55 @@
     <string name="backup_missing_preset">A la copia le falta un preset que usa una serie.</string>
     <string name="backup_no_room_presets">No hay espacio suficiente para estos presets. Tus configuraciones actuales se conservan.</string>
     <string name="backup_no_room_sets">No hay espacio suficiente para estas series. Tus configuraciones actuales se conservan.</string>
+    <string name="main_error_save_setup">No se pudo guardar tu configuración. Vuelve a intentarlo.</string>
+    <string name="session_storage_notice">Al recargar la pestaña se borran tus ajustes y tu tiempo de práctica. Guarda una copia de seguridad de tus presets y series.</string>
+    <string name="session_storage_short">Se guarda hasta que recargues la pestaña</string>
+    <string name="tempo_down_one">Bajar el tempo 1 BPM</string>
+    <string name="tempo_up_one">Subir el tempo 1 BPM</string>
+    <string name="tempo_dial">Ajustar el tempo</string>
+    <string name="tempo_options">%1$s. Abrir controles de tempo</string>
+    <string name="timer_open">Abrir temporizador de práctica</string>
+    <string name="tap_to_set_tempo">Toca para marcar el tempo</string>
+    <string name="tap_tempo_label">Marcar tempo</string>
+    <string name="rhythm_reset">Restablecer pulsos</string>
+    <string name="rhythm_grouping">Patrón de acentos</string>
+    <string name="practice_add_current">Añadir configuración actual</string>
+    <string name="practice_step_edit_tempo">Cambiar el tempo del paso %1$d</string>
+    <string name="practice_tempo_sequence">%1$s BPM</string>
+    <string name="practice_auto_advance">Avanzar automáticamente</string>
+    <string name="practice_auto_hint">Cambia en el siguiente compás al alcanzar cada meta. Se pausa al llegar a la última. Los pasos sin meta esperan a que avances.</string>
+    <string name="practice_auto_short">Auto</string>
+    <string name="practice_finish_early">Este paso sigue en curso. Al finalizar, se detendrá la reproducción y se mantendrán el tempo y el ritmo actuales.</string>
+    <string name="practice_time_progress">%1$s / %2$s</string>
+    <string name="practice_step_next_setup">Sigue: %1$d BPM · %2$s</string>
+    <string name="practice_finish_failed">No se pudo finalizar la sesión</string>
+    <string name="practice_finish_retry">Vuelve a intentarlo para terminar o cancela para dejar la sesión en pausa.</string>
+    <string name="history_monday">Lunes</string>
+    <string name="history_tuesday">Martes</string>
+    <string name="history_wednesday">Miércoles</string>
+    <string name="history_thursday">Jueves</string>
+    <string name="history_friday">Viernes</string>
+    <string name="history_saturday">Sábado</string>
+    <string name="history_sunday">Domingo</string>
+    <string name="history_previous">Día anterior</string>
+    <string name="history_next">Día siguiente</string>
+    <string name="history_week">Esta semana</string>
+    <string name="duration_seconds">%1$d s</string>
+    <string name="streak_explanation">Un día cuenta para tu racha tras un minuto de práctica.</string>
+    <string name="info_shortcuts">Atajos de teclado</string>
+    <string name="info_instrument_keys">Con el metrónomo activo, pulsa Espacio para reproducir o pausar. Usa ↑ y ↓ para el tempo y Re Pág y Av Pág para cambiar de paso en una serie.</string>
+    <string name="trainer_swap">Intercambiar los tempos inicial y final</string>
+    <string name="trainer_different_tempos">Elige un objetivo distinto del tempo inicial.</string>
+    <string name="count_in_this_step">Un compás antes de empezar, solo para este paso.</string>
+    <string name="music_stand">Atril</string>
+    <string name="music_stand_description">Ve cada pulso desde lejos. Los controles de tempo se ocultan.</string>
+    <string name="music_stand_exit">Salir del atril</string>
+    <string name="music_stand_time_left">Tiempo restante, %1$s</string>
+    <string name="music_stand_elapsed">Tiempo de práctica, %1$s</string>
+    <string name="settings_tempo_control">Control de tempo</string>
+    <string name="settings_tempo_slider">Deslizador</string>
+    <string name="settings_tempo_dial">Dial</string>
+    <string name="settings_tempo_save_failed">No se pudo guardar el control de tempo. Inténtalo de nuevo.</string>
+    <string name="beat_display_numbers">Números</string>
+    <string name="info_auto_advance">Toca la barra de progreso durante una serie. Activa el avance automático para pasar al siguiente paso al cumplir cada objetivo en esta sesión. Al alcanzar el último, la reproducción se pausa.</string>
 </resources>

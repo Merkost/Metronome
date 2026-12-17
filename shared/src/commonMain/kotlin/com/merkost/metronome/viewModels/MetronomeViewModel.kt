@@ -1,5 +1,9 @@
 package com.merkost.metronome.viewModels
 
+import com.merkost.metronome.engine.PracticeClock
+import com.merkost.metronome.engine.PracticeTimer
+import com.merkost.metronome.engine.monotonicMillis
+import com.merkost.metronome.model.PracticeTimeRecorder
 import com.merkost.metronome.model.PracticeWeek
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -27,7 +31,8 @@ import com.merkost.metronome.platform.HapticProvider
 import com.merkost.metronome.platform.UnknownAudioOutputStatus
 import com.merkost.metronome.model.NoSoundHint
 import com.merkost.metronome.model.noSoundHint
-import com.merkost.metronome.platform.currentTimeMillis
+import com.merkost.metronome.model.ManualSetup
+import com.merkost.metronome.model.ManualSetupStore
 import com.merkost.metronome.presets.ActivePresetTracker
 import com.merkost.metronome.presets.PracticePreset
 import com.merkost.metronome.presets.PracticePresetRepository
@@ -47,8 +52,9 @@ import com.merkost.metronome.whatsnew.WhatsNewCoordinator
 import com.merkost.metronome.review.ReviewPromptSnapshot
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -61,9 +67,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -72,7 +76,7 @@ import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.seconds
 import metronome.shared.generated.resources.Res
@@ -80,6 +84,8 @@ import metronome.shared.generated.resources.main_error_load_setup
 import metronome.shared.generated.resources.main_error_pause_before_preview
 import metronome.shared.generated.resources.main_error_pause_failed
 import metronome.shared.generated.resources.main_error_reset_statistics
+import metronome.shared.generated.resources.main_error_save_setup
+import metronome.shared.generated.resources.settings_tempo_save_failed
 import metronome.shared.generated.resources.main_error_save_click
 import metronome.shared.generated.resources.main_error_save_count_in
 import metronome.shared.generated.resources.main_error_save_practice_time
@@ -96,7 +102,7 @@ class MetronomeViewModel(
     private val practiceSessionController: PracticeSessionController? = null,
     private val practiceSetRepository: PracticeSetRepository? = null,
     private val whatsNewCoordinator: WhatsNewCoordinator? = null,
-    private val nowMillis: () -> Long = ::currentTimeMillis,
+    private val nowMillis: () -> Long = ::monotonicMillis,
     private val audioOutputStatus: AudioOutputStatus = UnknownAudioOutputStatus,
 ) : ViewModel() {
     val colorFlash = appDatastore.colorFlash
@@ -104,7 +110,7 @@ class MetronomeViewModel(
     val stereoPan = appDatastore.stereoSettings
         .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
     val currentStereo = appDatastore.stereo
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), Pair(1f, 1f))
+        .stateIn(viewModelScope, SharingStarted.Eagerly, Pair(1f, 1f))
     val clickVolume = appDatastore.clickVolume
         .stateIn(viewModelScope, SharingStarted.Eagerly, 1f)
     val selectedSound = appDatastore.selectedSound
@@ -117,6 +123,11 @@ class MetronomeViewModel(
     private val _countInEnabled = MutableStateFlow(false)
     val countInEnabled: StateFlow<Boolean> = _countInEnabled.asStateFlow()
 
+    val tempoDialEnabled = appDatastore.tempoDialEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    private val mutableTempoControlError = MutableStateFlow<UiText?>(null)
+    val tempoControlError = mutableTempoControlError.asStateFlow()
+
     val beatDisplayStyle = appDatastore.beatDisplayStyle
         .stateIn(viewModelScope, SharingStarted.Eagerly, BeatDisplayStyle.DOTS)
 
@@ -125,9 +136,9 @@ class MetronomeViewModel(
     private var suppressReviewForCurrentPause = false
     private var applicationExitRequested = false
     private val applicationExitMutex = Mutex()
-    private val practiceTimeMutex = Mutex()
+    private val practiceTime = PracticeTimeRecorder(appDatastore::addPracticeTime)
     private val timerPaused = MutableStateFlow(false)
-    private var sessionBaseMillis = 0L
+    private val clock = PracticeClock(nowMillis)
     private var quietPauseReviewJob: Job? = null
 
     private val activePresetTracker = ActivePresetTracker()
@@ -160,15 +171,11 @@ class MetronomeViewModel(
         _countInRemaining.value = remaining
     }
 
-    private val metronomeMinimum = MIN_BPM
-    private val metronomeMaximum = MAX_BPM
+    private val manualSetup = ManualSetupStore(appDatastore)
 
     private val tapIntervals = mutableListOf<Long>()
     private var lastTapMillis: Long? = null
-    private val timeoutThreshold = 2.seconds
-
-    val metronomeRange = (metronomeMinimum.toFloat()..metronomeMaximum.toFloat())
-    val steps = metronomeMaximum - metronomeMinimum
+    private val tapTimeoutMillis = maxOf(2_000L, 90_000L / MIN_BPM)
 
     private val _metronomeState = MutableStateFlow<MetronomeState>(MetronomeState())
     val metronomeState = _metronomeState.asStateFlow()
@@ -222,10 +229,13 @@ class MetronomeViewModel(
         viewModelScope.launch {
             try {
                 if (sound != mutableOnboardingInitialSound.value) appDatastore.saveSelectedSound(sound)
+                val tempo = bpm.coerceIn(MIN_BPM, MAX_BPM)
+                manualSetup.change { it.copy(bpm = tempo) }
+                manualSetup.flush()
                 appDatastore.saveOnboardingComplete(true)
                 _metronomeState.update {
                     it.copy(
-                        rhythm = bpm.coerceIn(metronomeMinimum, metronomeMaximum),
+                        rhythm = tempo,
                         playing = startPlaying && allowPlaybackAfterOnboarding && !applicationExitRequested,
                     )
                 }
@@ -260,10 +270,28 @@ class MetronomeViewModel(
         }
     }
 
-    fun onCountInChanged(enabled: Boolean) {
+    fun onTempoDialChanged(enabled: Boolean) {
+        mutableTempoControlError.value = null
         viewModelScope.launch {
             try {
-                _countInEnabled.value = enabled
+                appDatastore.saveTempoDialEnabled(enabled)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                mutableTempoControlError.value = UiText.of(Res.string.settings_tempo_save_failed)
+            }
+        }
+    }
+
+    fun onCountInChanged(enabled: Boolean) {
+        val changed = _countInEnabled.value != enabled
+        _countInEnabled.value = enabled
+        if (practiceSessionState.value.session != null) {
+            if (changed) markConfigurationEdited()
+            return
+        }
+        viewModelScope.launch {
+            try {
                 appDatastore.saveCountInEnabled(enabled)
             } catch (error: CancellationException) {
                 throw error
@@ -277,7 +305,7 @@ class MetronomeViewModel(
         if (metronomeState.value.playing) return
         viewModelScope.launch {
             try {
-                appDatastore.resetTime()
+                practiceTime.reset(appDatastore::resetTime)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -288,10 +316,6 @@ class MetronomeViewModel(
 
     val isPlaying = _metronomeState.map { it.playing }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
-
-    val timerCoroutine = flow<Nothing> {
-        startTimerCoroutine()
-    }.launchIn(viewModelScope)
 
     fun onStopClicked() {
         if (practiceSessionState.value.session != null) {
@@ -318,7 +342,8 @@ class MetronomeViewModel(
             }
             metronomeState.first { !it.playing }
             timerPaused.first { it }
-            persistPracticeTime()
+            practiceTime.persist(metronomeState.value.stopWatchState.elapsedTime)
+            manualSetup.flush()
         }
     }
 
@@ -355,13 +380,15 @@ class MetronomeViewModel(
         }
     }
 
-    private suspend fun persistPracticeTime(): Long = practiceTimeMutex.withLock {
-        withContext(NonCancellable) {
-            val elapsed = metronomeState.value.stopWatchState.elapsedTime.coerceAtLeast(sessionBaseMillis)
-            val delta = elapsed - sessionBaseMillis
-            if (delta > 0L) appDatastore.addTotalTime(delta)
-            sessionBaseMillis = elapsed
-            elapsed
+    private fun savePracticeTime(elapsed: Long) = viewModelScope.async(start = CoroutineStart.UNDISPATCHED) {
+        try {
+            practiceTime.persist(elapsed)
+            true
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            mutableSoundSelectionError.value = UiText.of(Res.string.main_error_save_practice_time)
+            false
         }
     }
 
@@ -371,45 +398,40 @@ class MetronomeViewModel(
         return true
     }
 
+    private suspend fun samplePlayback(): Long {
+        val elapsed = clock.elapsed()
+        val start = clock.changes.value.startedAt ?: metronomeState.value.stopWatchState.startTime
+        _metronomeState.update { it.copy(stopWatchState = StopWatchState(start, elapsed)) }
+        practiceSessionController?.onPlaybackTime(elapsed)
+        return elapsed
+    }
+
     private suspend fun startTimerCoroutine() {
+        var checkpoint: Job? = null
         isPlaying.collectLatest { isPlaying ->
             quietPauseReviewJob?.cancel()
             quietPauseReviewJob = null
             val shouldPlay = isPlaying && !applicationExitRequested
-            timerPaused.value = !shouldPlay
+            clock.setPlaying(shouldPlay)
             if (shouldPlay) {
-                val beginTimeMillis = nowMillis()
-                val resumedElapsedMillis = metronomeState.value.stopWatchState.elapsedTime.coerceAtLeast(sessionBaseMillis)
-                var lastProgressMillis = beginTimeMillis
+                timerPaused.value = false
                 while (true) {
-                    val now = nowMillis()
-                    _metronomeState.update {
-                        it.copy(
-                            stopWatchState = StopWatchState(
-                                beginTimeMillis, resumedElapsedMillis + now - beginTimeMillis
-                            )
-                        )
+                    val elapsed = samplePlayback()
+                    if (practiceTime.checkpointDue(elapsed) && checkpoint?.isActive != true) {
+                        checkpoint = savePracticeTime(elapsed)
                     }
-                    practiceSessionController?.onElapsed(
-                        deltaMillis = (now - lastProgressMillis).coerceAtLeast(0L),
-                        isPlaying = true,
-                    )
-                    lastProgressMillis = now
-                    delay(1000)
+                    delay(1000L - clock.elapsed() % 1000L)
                 }
             } else {
-                val elapsed = try {
-                    persistPracticeTime()
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    mutableSoundSelectionError.value = UiText.of(Res.string.main_error_save_practice_time)
-                    return@collectLatest
-                }
+                practiceTimer.onPaused()
+                val elapsed = samplePlayback()
+                val saved = savePracticeTime(elapsed)
+                timerPaused.value = true
                 if (suppressReviewForCurrentPause || applicationExitRequested) {
                     suppressReviewForCurrentPause = false
                 } else {
                     quietPauseReviewJob = viewModelScope.launch {
+                        if (!saved.await()) return@launch
                         reviewPromptCoordinator.requestAfterQuietPause {
                             ReviewPromptSnapshot(
                                 totalPracticeMillis = appDatastore.totalTime.first(),
@@ -419,7 +441,7 @@ class MetronomeViewModel(
                                 hasActiveTempoTrainer = gradualTempoConfig.value != null,
                                 hasActiveGapTrainer = gapTrainerConfig.value != null,
                                 hasActivePracticeSession = practiceSessionState.value.session != null,
-                                isTimerSheetVisible = timerSheetVisible,
+                                isTimerSheetVisible = practiceTimer.sheetVisible,
                                 isTempoSheetVisible = tempoSheetVisible || companionSheetVisible,
                                 isOnboardingVisible = !onboardingLoaded.value || onboardingVisible.value,
                                 isPresetManagementVisible = presetManagementVisible,
@@ -446,62 +468,44 @@ class MetronomeViewModel(
     }
 
     fun onSliderValueChanged(newSliderValue: Float) {
-        markConfigurationEdited()
-        _metronomeState.update {
-            it.updateRhythm(newSliderValue.toInt())
-        }
+        if (!newSliderValue.isFinite()) return
+        changeTempo(newSliderValue.roundToInt())
     }
 
-    fun onSliderValueDecreased() {
+    private fun changeTempo(value: Int) {
+        val bpm = value.coerceIn(MIN_BPM, MAX_BPM)
+        if (_metronomeState.value.rhythm == bpm) return
         markConfigurationEdited()
-        _metronomeState.update { it.updateRhythm(if (it.rhythm - 1 >= metronomeMinimum) it.rhythm - 1 else it.rhythm) }
+        _metronomeState.update { it.copy(rhythm = bpm) }
+        rememberManual { it.copy(bpm = bpm) }
     }
 
-    fun onSliderValueIncreased() {
-        markConfigurationEdited()
-        _metronomeState.update { it.updateRhythm(if (it.rhythm + 1 <= metronomeMaximum) it.rhythm + 1 else it.rhythm) }
-    }
+    fun onSliderValueDecreased() = changeTempo(_metronomeState.value.rhythm - 1)
 
-    fun onMinusFive() {
-        markConfigurationEdited()
-        _metronomeState.update { it.updateRhythm(if (it.rhythm - 5 >= metronomeMinimum) it.rhythm - 5 else it.rhythm) }
-    }
+    fun onSliderValueIncreased() = changeTempo(_metronomeState.value.rhythm + 1)
 
-    fun onPlusFive() {
-        markConfigurationEdited()
-        _metronomeState.update { it.updateRhythm(if (it.rhythm + 5 <= metronomeMaximum) it.rhythm + 5 else it.rhythm) }
-    }
+    fun onMinusFive() = changeTempo(_metronomeState.value.rhythm - 5)
 
-    fun divideByTwo() {
-        markConfigurationEdited()
-        _metronomeState.update { it.updateRhythm(if (it.rhythm / 2 >= metronomeMinimum) it.rhythm / 2 else it.rhythm) }
-    }
+    fun onPlusFive() = changeTempo(_metronomeState.value.rhythm + 5)
 
-    fun multiplyByTwo() {
-        markConfigurationEdited()
-        _metronomeState.update { it.updateRhythm(if (it.rhythm * 2 <= metronomeMaximum) it.rhythm * 2 else it.rhythm) }
-    }
+    fun divideByTwo() = changeTempo((_metronomeState.value.rhythm / 2f).roundToInt())
+
+    fun multiplyByTwo() = changeTempo(_metronomeState.value.rhythm * 2)
 
     fun onTempoTap() {
-        val now = currentTimeMillis()
-        lastTapMillis?.let { lastTap ->
-            val difference = now - lastTap
-            if (difference > timeoutThreshold.inWholeMilliseconds) {
-                tapIntervals.clear()
-            } else {
-                tapIntervals.add(difference)
-                if (tapIntervals.size >= 2) {
-                    updateBpmFromMedian()
-                }
-            }
-        }
+        val now = nowMillis()
+        val previous = lastTapMillis
         lastTapMillis = now
-    }
-
-    private fun updateBpmFromMedian() {
-        val medianBpm = bpmFromTapIntervals(tapIntervals) ?: return
-        markConfigurationEdited()
-        _metronomeState.update { it.copy(rhythm = medianBpm) }
+        if (previous == null) return
+        val interval = now - previous
+        if (interval > tapTimeoutMillis) {
+            tapIntervals.clear()
+            return
+        }
+        if (interval <= 0L) return
+        if (tapIntervals.size == 8) tapIntervals.removeAt(0)
+        tapIntervals.add(interval)
+        if (tapIntervals.size >= 2) bpmFromTapIntervals(tapIntervals)?.let(::changeTempo)
     }
 
     fun onBallClicked(index: Int, beat: Beat) {
@@ -509,22 +513,51 @@ class MetronomeViewModel(
     }
 
     fun setBeat(index: Int, beat: Beat) {
-        if (_metronomeState.value.beats.getOrNull(index) == beat) return
+        val current = _metronomeState.value.beats
+        if (index !in current.indices || current[index] == beat) return
+        setBeatPattern(current.toMutableList().apply { set(index, beat) })
+    }
+
+    fun setBeatPattern(beats: List<Beat>) {
+        val state = _metronomeState.value
+        if (beats.size != state.timeSignature.defaultBeats.size || beats == state.beats) return
+        val pattern = beats.toList()
         markConfigurationEdited()
-        _metronomeState.update { it.copy(beats = it.beats.toMutableList().apply { set(index, beat) }) }
+        _metronomeState.update { if (it.timeSignature == state.timeSignature) it.copy(beats = pattern) else it }
+        rememberManual { it.withPattern(state.timeSignature, pattern) }
     }
 
     fun onTimeSignatureChanged(ts: TimeSignature) {
+        if (_metronomeState.value.timeSignature == ts) return
         markConfigurationEdited()
-        _metronomeState.update { it.copy(timeSignature = ts, beats = ts.defaultBeats) }
+        _metronomeState.update { it.copy(timeSignature = ts, beats = manualSetup.beatsFor(ts)) }
         index.value = -1
-        viewModelScope.launch { appDatastore.saveTimeSignature(ts) }
+        rememberManual { it.copy(timeSignature = ts) }
     }
 
     fun onSubdivisionChanged(subdivision: Subdivision) {
+        if (_metronomeState.value.subdivision == subdivision) return
         markConfigurationEdited()
         _metronomeState.update { it.copy(subdivision = subdivision) }
-        viewModelScope.launch { appDatastore.saveSubdivision(subdivision) }
+        rememberManual { it.copy(subdivision = subdivision) }
+    }
+
+    private fun rememberManual(change: (ManualSetup) -> ManualSetup) {
+        if (practiceSessionState.value.session == null) manualSetup.change(change)
+    }
+
+    private suspend fun saveManualSetup() {
+        try {
+            manualSetup.flush()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            mutableSoundSelectionError.value = UiText.of(Res.string.main_error_save_setup)
+        }
+    }
+
+    fun flushManualSetup() {
+        viewModelScope.launch { saveManualSetup() }
     }
 
     val totalPracticeTime = appDatastore.totalTime
@@ -550,22 +583,20 @@ class MetronomeViewModel(
     }
 
     fun applySavedTempo(tempo: SavedTempo) {
+        markConfigurationEdited()
         val tsChanged = _metronomeState.value.timeSignature != tempo.timeSignature
         _metronomeState.update {
             it.copy(
                 rhythm = tempo.bpm,
                 timeSignature = tempo.timeSignature,
-                beats = if (tsChanged) tempo.timeSignature.defaultBeats else it.beats,
+                beats = if (tsChanged) manualSetup.beatsFor(tempo.timeSignature) else it.beats,
                 subdivision = tempo.subdivision,
             )
         }
         if (tsChanged) {
             index.value = -1
         }
-        viewModelScope.launch {
-            appDatastore.saveTimeSignature(tempo.timeSignature)
-            appDatastore.saveSubdivision(tempo.subdivision)
-        }
+        rememberManual { it.copy(bpm = tempo.bpm, timeSignature = tempo.timeSignature, subdivision = tempo.subdivision) }
     }
 
     fun deleteSavedTempo(tempo: SavedTempo) {
@@ -573,12 +604,19 @@ class MetronomeViewModel(
     }
 
     fun applyPracticePreset(preset: PracticePreset) {
-        viewModelScope.launch { practiceSessionController?.markCurrentStepEdited() }
-        activePresetTracker.request(preset, _metronomeState.value.playing)?.let(::commitPracticePreset)
+        val sessionId = practiceSessionState.value.session?.id
+        if (sessionId != null) {
+            viewModelScope.launch {
+                if (practiceSessionState.value.session?.id == sessionId) {
+                    practiceSessionController?.markCurrentStepEdited(cancelPendingStep = true)
+                }
+            }
+        }
+        activePresetTracker.request(preset, _metronomeState.value.playing, sessionId)?.let(::commitPracticePreset)
     }
 
     fun onPresetStored(preset: PracticePreset) {
-        activePresetTracker.applied(preset)
+        activePresetTracker.stored(preset)
     }
 
     fun onPresetDeleted(id: String) {
@@ -635,12 +673,13 @@ class MetronomeViewModel(
         if (hadTempoTrainer) showTempoTrainerStoppedNotice()
         index.value = -1
         _countInEnabled.value = preset.countInEnabled
-        viewModelScope.launch {
-            appDatastore.saveTimeSignature(preset.timeSignature)
-            appDatastore.saveSubdivision(preset.subdivision)
-            appDatastore.saveCountInEnabled(preset.countInEnabled)
-            practicePresetRepository.markUsed(preset.id)
+        if (practiceSessionState.value.session == null) {
+            manualSetup.change {
+                it.withPattern(preset.timeSignature, preset.beats).copy(bpm = preset.bpm, subdivision = preset.subdivision)
+            }
+            onCountInChanged(preset.countInEnabled)
         }
+        viewModelScope.launch { practicePresetRepository.markUsed(preset.id) }
     }
 
     val lastTimerMinutes = appDatastore.lastTimerMinutes
@@ -663,12 +702,15 @@ class MetronomeViewModel(
     val lastTrainerConfig = appDatastore.lastTrainerConfig
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    private val _practiceTimerGoal = MutableStateFlow<Long?>(null)
-    private val _practiceTimerRemaining = MutableStateFlow(0L)
-    val practiceTimerGoal: StateFlow<Long?> = _practiceTimerGoal
-    val practiceTimerRemaining: StateFlow<Long> = _practiceTimerRemaining
-    private var practiceTimerJob: Job? = null
-    private var practiceTimerDoneJob: Job? = null
+    private val practiceTimer = PracticeTimer(
+        scope = viewModelScope,
+        clock = clock,
+        stopEnabled = { stopWhenTimerEnds.value && practiceSessionState.value.session == null },
+        onFinished = { if (hapticEnabled.value) hapticProvider.playConfirmHaptic() },
+    )
+    val practiceTimerGoal = practiceTimer.goal
+    val practiceTimerRemaining = practiceTimer.timeLeft
+    val practiceTimerStoppedPlayback = practiceTimer.stoppedPlayback
 
     fun startPracticeTimer(minutes: Int) {
         if (!acceptPlaybackRequest()) return
@@ -678,84 +720,25 @@ class MetronomeViewModel(
 
     private fun beginPracticeTimer(minutes: Int) {
         if (!acceptPlaybackRequest()) return
-        pendingStopAtBarEnd = false
-        _practiceTimerStoppedPlayback.value = false
-        practiceTimerJob?.cancel()
-        practiceTimerDoneJob?.cancel()
-        val goalMs = minutes * 60_000L
-        _practiceTimerGoal.value = goalMs
-        _practiceTimerRemaining.value = goalMs
+        practiceTimer.start(minutes)
         _metronomeState.update { it.copy(playing = true) }
-        practiceTimerJob = viewModelScope.launch {
-            while (_practiceTimerRemaining.value > 0 && _practiceTimerGoal.value != null) {
-                delay(1000L)
-                if (metronomeState.value.playing) {
-                    _practiceTimerRemaining.update { (it - 1000L).coerceAtLeast(0L) }
-                }
-            }
-            if (_practiceTimerRemaining.value <= 0 && _practiceTimerGoal.value != null) {
-                if (hapticEnabled.value) {
-                    hapticProvider.playConfirmHaptic()
-                }
-                if (stopWhenTimerEnds.value && practiceSessionState.value.session == null) {
-                    pendingStopAtBarEnd = true
-                }
-                practiceTimerDoneJob = viewModelScope.launch {
-                    delay(8000L)
-                    if (timerSheetVisible) {
-                        timerAutoDismissPending = true
-                    } else {
-                        dismissPracticeTimer(cancelPendingStop = false)
-                    }
-                }
-            }
-        }
     }
 
-    private var pendingStopAtBarEnd = false
-
-    private val _practiceTimerStoppedPlayback = MutableStateFlow(false)
-    val practiceTimerStoppedPlayback: StateFlow<Boolean> = _practiceTimerStoppedPlayback.asStateFlow()
-
-    private var timerSheetVisible = false
-    private var timerAutoDismissPending = false
-
     fun setTimerSheetVisible(visible: Boolean) {
-        timerSheetVisible = visible
-        if (!visible && timerAutoDismissPending) {
-            timerAutoDismissPending = false
-            dismissPracticeTimer(cancelPendingStop = false)
-        }
+        practiceTimer.sheetVisible = visible
     }
 
     fun extendPracticeTimer(minutes: Int) {
-        val goal = _practiceTimerGoal.value ?: return
-        val extension = minutes * 60_000L
-        practiceTimerDoneJob?.cancel()
-        if (_practiceTimerRemaining.value <= 0L) {
-            beginPracticeTimer(minutes)
-        } else {
-            _practiceTimerGoal.value = goal + extension
-            _practiceTimerRemaining.update { it + extension }
-        }
+        if (practiceTimerGoal.value == null) return
+        if (practiceTimerRemaining.value == 0L) beginPracticeTimer(minutes) else practiceTimer.extend(minutes)
     }
 
     fun restartPracticeTimer() {
-        val goal = _practiceTimerGoal.value ?: return
-        beginPracticeTimer((goal / 60_000L).toInt().coerceAtLeast(1))
+        val goal = practiceTimerGoal.value ?: return
+        beginPracticeTimer((goal / 60_000L).toInt())
     }
 
-    fun dismissPracticeTimer(cancelPendingStop: Boolean = true) {
-        if (cancelPendingStop) pendingStopAtBarEnd = false
-        _practiceTimerStoppedPlayback.value = false
-        practiceTimerJob?.cancel()
-        practiceTimerJob = null
-        practiceTimerDoneJob?.cancel()
-        practiceTimerDoneJob = null
-        timerAutoDismissPending = false
-        _practiceTimerGoal.value = null
-        _practiceTimerRemaining.value = 0L
-    }
+    fun dismissPracticeTimer() = practiceTimer.dismiss()
 
     private val _gradualTempoConfig = MutableStateFlow<GradualTempoConfig?>(null)
     val gradualTempoConfig: StateFlow<GradualTempoConfig?> = _gradualTempoConfig
@@ -769,6 +752,7 @@ class MetronomeViewModel(
         clearTempoTrainerStoppedNotice()
         gradualTempoDismissJob?.cancel()
         gradualTempoDismissJob = null
+        trainerAutoDismissPending = false
         _gradualTempoConfig.value = config
         _gradualTempoCurrentBar.value = 0
         _metronomeState.update { it.copy(rhythm = config.startBpm, playing = true) }
@@ -928,19 +912,27 @@ class MetronomeViewModel(
     }
 
     fun onBarCompleted(barNumber: Int) {
-        if (pendingStopAtBarEnd) {
-            pendingStopAtBarEnd = false
-            _practiceTimerStoppedPlayback.value = true
+        if (practiceTimer.consumeStop()) {
             onStopClicked()
+            return
         }
-        val pendingSessionIndex = practiceSessionState.value.session?.pendingStepIndex
-        val appliedPreset = activePresetTracker.consumePendingAtBarBoundary()
-        appliedPreset?.let(::commitPracticePreset)
-        practiceSessionController?.let { controller ->
-            viewModelScope.launch {
-                controller.onBarCompleted()
-                if (appliedPreset != null) pendingSessionIndex?.let { controller.onStepApplied(it) }
+        val session = practiceSessionState.value.session
+        val controller = practiceSessionController
+        if (session != null && controller != null) {
+            val override = activePresetState.value.queued?.let { it.sessionId == session.id && it.stepIndex == null } == true
+            val boundary = controller.onBarCompleted(session.id, clock.elapsed(), override) ?: return
+            when {
+                boundary.appliedStep -> {
+                    val preset = boundary.session.currentStep.preset
+                    activePresetTracker.applied(preset)
+                    commitPracticePreset(preset)
+                }
+                boundary.pausedAtGoal -> _metronomeState.update { it.copy(playing = false) }
+                override -> activePresetTracker.takePending(session.id, null)?.let { commitPracticePreset(it.preset) }
             }
+            viewModelScope.launch { controller.persist(session.id) }
+        } else {
+            activePresetTracker.consumePendingAtBarBoundary()?.let(::commitPracticePreset)
         }
         if (_gradualTempoConfig.value != null) {
             incrementGradualTempo(barNumber)
@@ -965,6 +957,7 @@ class MetronomeViewModel(
             return
         }
         if (controller.state.value.session != null) {
+            activePresetTracker.discardPending()
             pendingAfterSessionFinish = { startPracticeSet(practiceSet) }
             viewModelScope.launch { controller.finish(PracticeSessionFinishReason.Replaced) }
             return
@@ -975,7 +968,14 @@ class MetronomeViewModel(
         viewModelScope.launch {
             val presets = practicePresetRepository.presets.first()
             if (applicationExitRequested) return@launch
-            val result = controller.start(practiceSet, presets)
+            if (_metronomeState.value.playing) {
+                suppressReviewForCurrentPause = true
+                _metronomeState.update { it.copy(playing = false) }
+                isPlaying.first { !it }
+                timerPaused.first { it }
+            }
+            if (applicationExitRequested) return@launch
+            val result = controller.start(practiceSet, presets, clock.elapsed())
             when (result) {
                 is PracticeSessionStartResult.Started -> practiceSetRepository?.markStarted(practiceSet.id)
                 else -> Unit
@@ -984,10 +984,20 @@ class MetronomeViewModel(
         }
     }
 
+    fun setAutoAdvance(enabled: Boolean) {
+        practiceSessionController?.setAutoAdvance(enabled)
+    }
+
     fun resumePracticeSession() {
         if (!acceptPlaybackRequest()) return
         viewModelScope.launch {
             if (!applicationExitRequested) practiceSessionController?.resume()
+        }
+    }
+
+    fun cancelFailedFinish() {
+        viewModelScope.launch {
+            if (practiceSessionController?.cancelFailedFinish() == true) pendingAfterSessionFinish = null
         }
     }
 
@@ -1021,6 +1031,7 @@ class MetronomeViewModel(
     }
 
     fun finishPracticeSession() {
+        activePresetTracker.discardPending()
         viewModelScope.launch {
             practiceSessionController?.finish(PracticeSessionFinishReason.Completed)
         }
@@ -1044,6 +1055,7 @@ class MetronomeViewModel(
             action()
             return
         }
+        activePresetTracker.discardPending()
         pendingAfterSessionFinish = action
         viewModelScope.launch { controller.finish(PracticeSessionFinishReason.Replaced) }
     }
@@ -1054,13 +1066,16 @@ class MetronomeViewModel(
     ) {
         when (command) {
             is PracticeSessionCommand.ApplyStep -> {
-                val preset = controller.state.value.session?.steps?.getOrNull(command.index)?.preset ?: return
-                if (command.atBarBoundary) {
-                    activePresetTracker.pending(preset)
+                val session = controller.state.value.session ?: return
+                if (session.id != command.sessionId) return
+                if (command.atBarBoundary && session.pendingStepIndex != command.index) return
+                val preset = session.steps.getOrNull(command.index)?.preset ?: return
+                if (command.atBarBoundary && _metronomeState.value.playing) {
+                    activePresetTracker.pending(preset, session.id, command.index)
                 } else {
                     activePresetTracker.applied(preset)
                     commitPracticePreset(preset)
-                    controller.onStepApplied(command.index)
+                    controller.onStepApplied(command.index, session.id, clock.elapsed())
                 }
             }
             PracticeSessionCommand.StartPlayback -> {
@@ -1071,18 +1086,21 @@ class MetronomeViewModel(
                 val session = controller.state.value.session
                 if (!applicationExitRequested && session?.playbackIntent == PracticePlaybackIntent.Paused) {
                     session.pendingStepIndex?.let { pendingIndex ->
-                        activePresetTracker.consumePendingAtBarBoundary()?.let { preset ->
-                            commitPracticePreset(preset)
-                            controller.onStepApplied(pendingIndex)
-                        }
+                        val preset = session.steps[pendingIndex].preset
+                        activePresetTracker.applied(preset)
+                        commitPracticePreset(preset)
+                        controller.onStepApplied(pendingIndex, session.id, clock.elapsed())
                     }
                 }
             }
             is PracticeSessionCommand.SessionFinished -> {
+                activePresetTracker.discardPending()
                 if (!recordPracticeCompletion(command, practiceSetRepository)) {
                     mutablePracticeCompletionEvents.emit(PracticeCompletionEvent.StorageFailure)
                 }
-                pendingAfterSessionFinish?.also { pendingAfterSessionFinish = null }?.invoke()
+                val replacement = pendingAfterSessionFinish
+                pendingAfterSessionFinish = null
+                if (command.reason == PracticeSessionFinishReason.Replaced) replacement?.invoke()
             }
         }
     }
@@ -1097,12 +1115,17 @@ class MetronomeViewModel(
         mutableOnboardingLoadError.value = null
         onboardingLoadJob = viewModelScope.launch {
             try {
-                val ts = appDatastore.timeSignature.first()
-                val subdivision = appDatastore.subdivision.first()
+                val setup = appDatastore.manualSetup.first()
                 val complete = appDatastore.onboardingComplete.first()
                 mutableOnboardingInitialSound.value = appDatastore.selectedSound.first()
+                manualSetup.restore(setup)
                 _metronomeState.update {
-                    it.copy(timeSignature = ts, beats = ts.defaultBeats, subdivision = subdivision)
+                    it.copy(
+                        rhythm = setup.bpm,
+                        timeSignature = setup.timeSignature,
+                        beats = setup.beatsFor(setup.timeSignature),
+                        subdivision = setup.subdivision,
+                    )
                 }
                 mutableOnboardingVisible.value = !complete
                 mutableOnboardingLoaded.value = true
@@ -1148,19 +1171,18 @@ class MetronomeViewModel(
                 }
             }
         }
+        viewModelScope.launch { manualSetup.collect(::saveManualSetup) }
+        viewModelScope.launch { startTimerCoroutine() }
         viewModelScope.launch {
-            appDatastore.countInEnabled.distinctUntilChanged().collect { _countInEnabled.value = it }
-        }
-        viewModelScope.launch {
-            _metronomeState.map { it.playing }.distinctUntilChanged().collect { playing ->
-                if (!playing) pendingStopAtBarEnd = false
-            }
-        }
-        viewModelScope.launch {
-            appDatastore.countInEnabled.collect { enabled ->
+            combine(
+                appDatastore.countInEnabled.distinctUntilChanged(),
+                practiceSessionState.map { it.session != null }.distinctUntilChanged(),
+            ) { enabled, inSession -> enabled.takeUnless { inSession } }.collect { enabled ->
+                if (enabled == null || practiceSessionState.value.session != null) return@collect
+                _countInEnabled.value = enabled
                 val active = activePresetState.value.active
                 if (active != null && active.countInEnabled != enabled) {
-                    markConfigurationEdited()
+                    activePresetTracker.changed()
                 }
             }
         }
@@ -1182,5 +1204,3 @@ class MetronomeViewModel(
 sealed interface PracticeCompletionEvent {
     data object StorageFailure : PracticeCompletionEvent
 }
-
-fun <T> Sequence<T>.repeat() = sequence { while (true) yieldAll(this@repeat) }

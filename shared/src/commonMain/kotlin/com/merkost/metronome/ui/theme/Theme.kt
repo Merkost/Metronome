@@ -6,6 +6,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.compositeOver
 import com.merkost.metronome.ui.AppAnimations
 import androidx.compose.runtime.Composable
@@ -43,7 +44,11 @@ fun MetronomeTheme(
         else -> if (darkTheme) selectedColorScheme.darkColor else selectedColorScheme.lightColor
     }
 
+    val oppositeScheme = if (darkTheme) selectedColorScheme.lightColor else selectedColorScheme.darkColor
     val brandedScheme = if (selectedColorScheme == AppColorScheme.MATERIAL3) colorScheme else colorScheme.copy(
+        onBackground = colorScheme.onSurface,
+        inverseSurface = if (darkTheme) oppositeScheme.surfaceContainerHighest else oppositeScheme.surfaceContainerHigh,
+        inversePrimary = oppositeScheme.primary,
         secondary = if (darkTheme) Melrose else MelroseDark,
         onSecondary = if (darkTheme) colorScheme.surface else colorScheme.inverseOnSurface,
         secondaryContainer = if (darkTheme) MelroseDark.copy(alpha = 0.5f) else Melrose,
@@ -146,6 +151,21 @@ internal fun readableThemeColor(foreground: Color, background: Color, first: Col
     val preferred = if (contrast(first) >= contrast(second)) first else second
     if (contrast(preferred) >= 4.5f) return preferred
     return if (contrast(ContrastForegroundDark) >= contrast(ContrastForegroundLight)) ContrastForegroundDark else ContrastForegroundLight
+}
+
+internal fun readableAccent(accent: Color, background: Color, ink: Color): Color {
+    val surface = background.luminance()
+    fun contrast(color: Color): Float {
+        val luminance = color.luminance()
+        return (maxOf(luminance, surface) + 0.05f) / (minOf(luminance, surface) + 0.05f)
+    }
+    var step = 0f
+    var candidate = accent
+    while (contrast(candidate) < 4.5f && step < 1f) {
+        step += 0.05f
+        candidate = lerp(accent, ink, step)
+    }
+    return candidate
 }
 
 @Composable

@@ -18,6 +18,7 @@ internal class BeatTimeline(
 
     fun advance(interval: Duration) {
         require(interval > Duration.ZERO)
+        lastInterval = Duration.ZERO
         val scheduled = deadline + interval
         deadline = if (scheduled.elapsedNow() >= interval) timeSource.markNow() else scheduled
     }

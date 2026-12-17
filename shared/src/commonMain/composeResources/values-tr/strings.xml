@@ -34,7 +34,7 @@
     <string name="unfavourite_preset">%1$s öğesini favorilerden çıkar</string>
     <string name="preset_actions">%1$s için eylemler</string>
     <string name="preset_empty_title">Bir düzen kaydedin</string>
-    <string name="preset_empty_body">Sık döndüğünüz düzenleri saklayın. Tempo, ritim ve sesi bir kez kaydedin, tek dokunuşla geri getirin.</string>
+    <string name="preset_empty_body">Tempoyu, ölçüyü, vuruş düzenini, alt bölümü ve ön sayımı kaydet. Tüm ön ayarlarda aynı tıklama sesi kullanılır.</string>
     <string name="preset_limit_reached">En fazla 50 ön ayar saklayabilirsiniz. Yenisini kaydetmeden önce birini silin.</string>
     <string name="preset_migration_failed">Kayıtlı tempolar içe aktarılamadı. Özgün kayıtlı tempolarınız güvende.</string>
     <string name="retry">Yeniden dene</string>
@@ -52,7 +52,6 @@
     <string name="open_practice_sets">Çalışma setlerini aç</string>
     <string name="preset_count">%1$d / 50 ön ayar</string>
     <string name="count_in_on">Hazırlık ölçüsü açık</string>
-    <string name="count_in_off">Hazırlık ölçüsü kapalı</string>
     <string name="current_setup">Geçerli düzen</string>
     <string name="choose_save_action">Bu ön ayar değişti. Güncelleyin ya da özgününü koruyup yeni bir ön ayar olarak kaydedin.</string>
     <string name="practice_sets">Çalışma setleri</string>
@@ -64,7 +63,7 @@
     <string name="practice_set_name_too_long">Adı en fazla 80 karakter olacak şekilde kısaltın.</string>
     <string name="practice_set_steps_required">En az bir ön ayar ekleyin.</string>
     <string name="practice_set_empty_title">Adım adım çalışın</string>
-    <string name="practice_set_empty_body">Ön ayarları süre veya ölçü hedefleriyle bir rutine bağlayın, sonra kendi kendine ilerlesin.</string>
+    <string name="practice_set_empty_body">Her adım için süre veya ölçü hedefi belirle. Hazır olduğunda «Sonraki adım»a dokun.</string>
     <string name="practice_set_count">%1$d / 30 set</string>
     <string name="practice_set_start">Seti başlat</string>
     <string name="practice_set_resume">Seti sürdür</string>
@@ -87,9 +86,9 @@
     <string name="practice_set_unsaved_title">Kaydedilmemiş değişiklikler atılsın mı?</string>
     <string name="practice_set_unsaved_body">Bu sette yaptığınız düzenlemeler kaybolacak.</string>
     <string name="discard">At</string>
-    <string name="add_preset_step">Ön ayar ekle</string>
+    <string name="add_preset_step">Adım ekle</string>
     <string name="choose_preset">Bir ön ayar seçin</string>
-    <string name="practice_set_no_presets">Önce bir ön ayar kaydedin, sonra set oluşturmak için buraya dönün.</string>
+    <string name="practice_set_no_presets">Yeni ön ayarlar setle birlikte kaydedilir. Mevcut ön ayarlar değişmez.</string>
     <string name="practice_step_number">Adım %1$d</string>
     <string name="practice_step_remove">%1$s öğesini kaldır</string>
     <string name="practice_step_missing">Ön ayar kullanılamıyor</string>
@@ -114,7 +113,7 @@
     <string name="practice_session_details">Oturum ayrıntıları</string>
     <string name="practice_session_finish">Oturumu bitir</string>
     <string name="practice_session_finish_title">Bu çalışma oturumu bitirilsin mi?</string>
-    <string name="practice_session_finish_body">Geçerli metronom düzeniniz olduğu gibi kalır.</string>
+    <string name="practice_session_finish_body">Tempo ve ritim değişmez. Ön sayım önceki ayarına döner.</string>
     <string name="practice_session_up_next">Sırada</string>
     <string name="practice_session_complete">Set tamamlandı</string>
     <string name="practice_session_pending">Sonraki ölçüde değişiyor</string>
@@ -128,12 +127,12 @@
     <string name="whats_new_subtitle">Sürüm %1$s</string>
     <string name="whats_new_dismiss">Anladım</string>
     <string name="whats_new_full_notes">Tüm sürüm notları</string>
-    <string name="whats_new_presets_title">Daha sade bir karşılama.</string>
-    <string name="whats_new_presets_body">Tek bir görsel ekran uygulamayı tanıtır, ardından çalmayı başlatmadan metronomu açar.</string>
-    <string name="whats_new_sets_title">Daha sade bir metronom.</string>
-    <string name="whats_new_sets_body">BPM ve vuruş ön planda; Ayarlar daha anlaşılır, tempo kısayolları Tempo ayarla içinde.</string>
-    <string name="whats_new_motion_title">Daha akıcı çalışma.</string>
-    <string name="whats_new_motion_body">Kararlı kontroller, daha iyi sayfa kaydırma, daha temiz ses ve çalışma araçları; büyük yazı ve sağdan sola düzenler dahil.</string>
+    <string name="whats_new_languages_title">On yeni dil</string>
+    <string name="whats_new_languages_body">İspanyolca, Fransızca, Almanca, Brezilya Portekizcesi, İtalyanca, Japonca, Korece, Basitleştirilmiş Çince, Rusça ve Türkçe.</string>
+    <string name="whats_new_accents_title">İlk vuruşu yakala</string>
+    <string name="whats_new_accents_body">Ekrandaki ön sayımı takip et ve her müzik cümlesinin ilk ölçüsünü vurgula.</string>
+    <string name="whats_new_timer_title">Ritimle bitir</string>
+    <string name="whats_new_timer_body">Zamanlayıcıyı çalmanın ölçü sonunda duracağı şekilde ayarla.</string>
     <string name="settings_whats_new">Bu sürümdeki yenilikler</string>
     <string name="coach_mark_skip">Atla</string>
 
@@ -173,8 +172,8 @@
     <string name="settings_statistics_backups_description">Çalışma süresi, dışa ve içe aktarma</string>
     <string name="settings_help">Yardım</string>
     <string name="settings_latest_updates">Son güncellemeler</string>
-    <string name="settings_help_about">Yardım ve hakkında</string>
-    <string name="settings_help_about_description">Kılavuz, destek ve uygulama bilgileri</string>
+    <string name="settings_help_about">Hakkında</string>
+    <string name="settings_help_about_description">Destek, değerlendirme ve uygulama sürümü</string>
     <string name="settings_audio">Ses</string>
     <string name="settings_preview_pause_hint">Tık sesini dinlemek için çalmayı duraklatın.</string>
     <string name="settings_click_volume">Tık ses düzeyi</string>
@@ -203,7 +202,7 @@
         <item quantity="one">%1$d gün</item>
         <item quantity="other">%1$d gün</item>
     </plurals>
-    <string name="settings_statistics_note">Süre çalma sırasında sayılır ve duraklattığınızda kaydedilir. İstatistikler bu cihazda kalır.</string>
+    <string name="settings_statistics_note">Çalışma süresi çalma sırasında ve duraklattığında kaydedilir. İstatistikler bu cihazda kalır.</string>
     <string name="settings_reset_description">Çalışma istatistiklerini temizleyin. Ön ayarlarınız ve çalışma setleriniz korunur.</string>
     <string name="settings_reset_practice_statistics">Çalışma istatistiklerini sıfırla</string>
     <string name="settings_reset_pause_hint">İstatistiklerinizi sıfırlamadan önce çalmayı duraklatın.</string>
@@ -221,9 +220,9 @@
     <string name="about_privacy_description">Bilgilerinizin nasıl ele alındığı</string>
 
     <string name="info_tempo_title">Tempo</string>
-    <string name="info_tempo_body">Tempoyu kaydırın, dokunarak belirleyin ya da tam BPM değerini girin. Hazır olduğunuzda Çal’a basın.</string>
+    <string name="info_tempo_body">Sayı girmek için BPM değerine dokun veya parçaya ayak uydurmak için Tempo tut’u kullan. Görünüm bölümünde kaydırıcıyı ya da kadranı seç.</string>
     <string name="info_rhythm_title">Ritim</string>
-    <string name="info_rhythm_body">Vurgu, normal ve sessiz arasında geçiş yapmak için bir vuruşa dokunun. Dolu nokta vurgu sesini çalar; dış halka etkin vuruşu izler.</string>
+    <string name="info_rhythm_body">Vurgulamak, hafifletmek veya sessize almak için bir vuruşa dokunun. Ritim bölümünde vurguları gruplayın, alt bölümleri seçin veya her cümlenin ilk ölçüsünü vurgulayın.</string>
     <string name="info_saved_title">Kayıtlı düzenler</string>
     <string name="info_saved_body">Bir tempo ve ritme geri dönmek için ön ayar kaydedin. Ön ayarları süre veya ölçü hedefli bir çalışma setinde sıralayın.</string>
     <string name="info_training_title">Antrenman araçları</string>
@@ -270,7 +269,7 @@
     <string name="sound_studio">Stüdyo</string>
     <string name="sound_studio_description">Temiz, kesin elektronik tık</string>
     <string name="sound_picker_title">Tık sesi</string>
-    <string name="sound_picker_hint_preview">Bir ses seçin. 100 BPM’de bir ölçü dinleyin.</string>
+    <string name="sound_picker_hint_preview">Bir ses seçin. 100&#160;BPM’de bir ölçü dinleyin.</string>
     <string name="sound_picker_hint_paused">Bir ses seçin. Dinlemek için çalmayı duraklatın.</string>
     <string name="sound_tone_profile">Ton profili · alçak → yüksek</string>
     <string name="sound_preview_named">Önizle: %1$s</string>
@@ -336,7 +335,7 @@
         <item quantity="other">%1$s çalışıldı · %2$d günlük seri</item>
     </plurals>
     <string name="voice_timer_finished">Zamanlayıcı bitti</string>
-    <string name="voice_timer_steady">Sabit %1$d</string>
+    <string name="voice_timer_steady">%1$d dk tamamlandı</string>
     <string name="voice_streak_day">Üst üste %1$d. gün</string>
     <string name="voice_timer_finished_line">%1$s.</string>
     <string name="voice_timer_finished_line_streak">%1$s. %2$s.</string>
@@ -396,8 +395,8 @@
         <item quantity="other">%1$d adım</item>
     </plurals>
     <plurals name="trainer_summary_bars">
-        <item quantity="one">%1$d ölçü · ≈ %2$d dk</item>
-        <item quantity="other">%1$d ölçü · ≈ %2$d dk</item>
+        <item quantity="one">%1$d ölçü · ≈ %2$s</item>
+        <item quantity="other">%1$d ölçü · ≈ %2$s</item>
     </plurals>
     <string name="trainer_summary_gap">%1$s · her boşluk döngüsünden sonra bir adım</string>
     <string name="trainer_summary_manual">%1$s · zamanı siz seçersiniz</string>
@@ -423,7 +422,7 @@
     <string name="coach_shape_title">Vuruşunuzu şekillendirin</string>
     <string name="coach_shape_body">Vurgulu, normal ve sessiz vuruşlar arasında geçiş yapmak için herhangi bir daireye dokunun.</string>
     <string name="coach_tempo_title">Temponuzu ayarlayın</string>
-    <string name="coach_tempo_body">Kaydırıcıyı sürükleyin ya da düğmeleri kullanın. Tempo adı ön ayarları, bölünmeleri ve antrenörleri açar.</string>
+    <string name="coach_tempo_body">Tempoyu ayarlamak için sürükleyin. BPM girmek için sayıya, hazır ayarlar için tempo adına dokunun.</string>
     <string name="coach_play_title">Çalmaya hazır</string>
     <string name="coach_play_body">Başlamak için Çal’a basın. Dokunarak tempo herhangi bir şarkıyı yakalar, zamanlayıcı da çalışmanızı izler.</string>
     <string name="coach_back">Geri</string>
@@ -451,7 +450,7 @@
         <item quantity="one">Boşluk antrenörü kapalı · başlayana kadar her %1$d ölçüde bir adım atar</item>
         <item quantity="other">Boşluk antrenörü kapalı · başlayana kadar her %1$d ölçüde bir adım atar</item>
     </plurals>
-    <string name="trainer_steps_label">Adımlar</string>
+    <string name="trainer_steps_label">Tempo ne zaman değişsin?</string>
     <string name="trainer_mode_bars">Ölçü</string>
     <string name="trainer_mode_gap_cycle">Boşluk döngüsü</string>
     <string name="trainer_mode_manual">Dokunduğumda</string>
@@ -517,10 +516,9 @@
     <string name="trainer_subdivision_hint">Ana vuruşlar arasında daha yumuşak tıklar</string>
     <string name="trainer_phrase">Cümle</string>
     <string name="trainer_off">Kapalı</string>
-    <string name="trainer_config_hint">Çalarken tempoyu otomatik değiştirir</string>
     <string name="trainer_start">Başlangıç</string>
     <string name="trainer_target">Hedef</string>
-    <string name="trainer_step">Adım</string>
+    <string name="trainer_step">BPM değişimi</string>
     <string name="trainer_every">Her</string>
     <plurals name="trainer_bars_count">
         <item quantity="one">%1$d ölçü</item>
@@ -529,7 +527,7 @@
     <string name="trainer_start_button">Antrenörü başlat</string>
     <string name="trainer_start_and_play">Antrenörü başlat ve çal</string>
     <string name="trainer_bpm">BPM</string>
-    <string name="trainer_stop_keep">Durdur ve koru: %1$d BPM</string>
+    <string name="trainer_stop_keep">Durdur ve koru: %1$d&#160;BPM</string>
     <string name="trainer_reset_to">Sıfırla: %1$d</string>
     <string name="trainer_edit_settings">Ayarları düzenle</string>
     <string name="trainer_gap_hint">Bazı ölçülerde tıkı susturur — zamanı kendiniz tutun</string>
@@ -542,7 +540,7 @@
     <string name="main_tempo_label">%1$s · %2$s</string>
     <string name="main_exact_tempo_description">Tempo %1$d BPM. Tam tempo girin</string>
     <string name="main_listen">Dinle</string>
-    <string name="main_count_in_caption">%1$d BPM · %2$s</string>
+    <string name="tempo_with_caption">%1$d BPM · %2$s</string>
     <string name="main_click_resting">Tık dinleniyor. Nabzı siz tutun.</string>
     <string name="main_tempo_slider_description">Tempo, %1$d BPM</string>
     <string name="main_reset_title">Çalışma istatistikleri sıfırlansın mı?</string>
@@ -581,9 +579,9 @@
     <string name="preset_screen_subtitle">Kayıtlı tempo ve ritim düzenleri</string>
     <string name="set_screen_subtitle">Ön ayarlarınızdan oluşan rutinler</string>
     <string name="starter_card_title">Bir ısınma deneyin</string>
-    <string name="starter_card_summary">60 → 72 → 84 BPM · 6 dk</string>
+    <string name="starter_card_summary">60 → 72 → 84&#160;BPM · 6&#160;dk</string>
     <string name="starter_card_action">Önizle ve düzenle</string>
-    <string name="starter_editor_hint">Aşağıdaki adımları düzenleyin. Siz kaydedene kadar hiçbir şey eklenmez.</string>
+    <string name="starter_editor_hint">Kısa bir bölümü her tempoda tekrarlayın. Düzenlemek için bir adıma dokunun. Kaydedene kadar hiçbir şey eklenmez.</string>
     <string name="starter_preset_easy_start">Kolay başlangıç</string>
     <string name="starter_preset_build_pulse">Nabzı oluştur</string>
     <string name="starter_preset_find_flow">Akışınızı bulun</string>
@@ -654,4 +652,55 @@
     <string name="backup_missing_preset">Yedekte, bir setin kullandığı ön ayar eksik.</string>
     <string name="backup_no_room_presets">Bu ön ayarlar için yeterli yer yok. Mevcut düzenleriniz korundu.</string>
     <string name="backup_no_room_sets">Bu setler için yeterli yer yok. Mevcut düzenleriniz korundu.</string>
+    <string name="main_error_save_setup">Ayarların kaydedilemedi. Tekrar dene.</string>
+    <string name="session_storage_notice">Sekmeyi yenilediğinde ayarlar, çalışmalar ve çalışma süresi silinir. Ön ayarları ve setleri saklamak için yedeğini kopyala.</string>
+    <string name="session_storage_short">Bu sekmeyi yenileyene kadar kayıtlı</string>
+    <string name="tempo_down_one">Tempoyu 1 BPM azalt</string>
+    <string name="tempo_up_one">Tempoyu 1 BPM artır</string>
+    <string name="tempo_dial">Tempoyu ayarla</string>
+    <string name="tempo_options">%1$s. Tempo ayarlarını aç</string>
+    <string name="timer_open">Çalışma zamanlayıcısını aç</string>
+    <string name="tap_to_set_tempo">Dokunarak tempoyu ayarla</string>
+    <string name="tap_tempo_label">Tempo tut</string>
+    <string name="rhythm_reset">Vuruşları sıfırla</string>
+    <string name="rhythm_grouping">Vurgu düzeni</string>
+    <string name="practice_add_current">Geçerli ayarları ekle</string>
+    <string name="practice_step_edit_tempo">%1$d. adımın temposunu değiştir</string>
+    <string name="practice_tempo_sequence">%1$s BPM</string>
+    <string name="practice_auto_advance">Otomatik ilerle</string>
+    <string name="practice_auto_hint">Her hedeften sonraki ölçüde ilerler, son hedefte duraklar. Hedefsiz adımları kendin değiştirirsin.</string>
+    <string name="practice_auto_short">Otomatik</string>
+    <string name="practice_finish_early">Bu adım hâlâ sürüyor. Bitirince çalma durur, tempo ve ritim değişmez.</string>
+    <string name="practice_time_progress">%1$s / %2$s</string>
+    <string name="practice_step_next_setup">Sırada: %1$d BPM · %2$s</string>
+    <string name="practice_finish_failed">Oturum sonlandırılamadı</string>
+    <string name="practice_finish_retry">Bitirmek için tekrar deneyin veya oturumu duraklatılmış hâlde tutmak için iptal edin.</string>
+    <string name="history_monday">Pazartesi</string>
+    <string name="history_tuesday">Salı</string>
+    <string name="history_wednesday">Çarşamba</string>
+    <string name="history_thursday">Perşembe</string>
+    <string name="history_friday">Cuma</string>
+    <string name="history_saturday">Cumartesi</string>
+    <string name="history_sunday">Pazar</string>
+    <string name="history_previous">Önceki gün</string>
+    <string name="history_next">Sonraki gün</string>
+    <string name="history_week">Bu hafta</string>
+    <string name="duration_seconds">%1$d sn</string>
+    <string name="streak_explanation">Bir dakika pratik yaptığınızda o gün serinize eklenir.</string>
+    <string name="info_shortcuts">Klavye kısayolları</string>
+    <string name="info_instrument_keys">Metronom odaktayken çalmak veya duraklatmak için boşluk tuşuna basın. ↑ ve ↓ ile tempoyu değiştirin. Setteki adımlar arasında Page Up ve Page Down ile geçiş yapın.</string>
+    <string name="trainer_swap">Başlangıç ve hedef tempoları değiştir</string>
+    <string name="trainer_different_tempos">Başlangıçtan farklı bir hedef tempo seçin.</string>
+    <string name="count_in_this_step">Yalnızca bu adımda çalmadan önce bir ölçü sayar.</string>
+    <string name="music_stand">Nota sehpası</string>
+    <string name="music_stand_description">Her vuruşu uzaktan görün. Tempo denetimleri gizlenir.</string>
+    <string name="music_stand_exit">Nota sehpasından çık</string>
+    <string name="music_stand_time_left">Kalan süre, %1$s</string>
+    <string name="music_stand_elapsed">Çalma süresi, %1$s</string>
+    <string name="settings_tempo_control">Tempo kontrolü</string>
+    <string name="settings_tempo_slider">Kaydırıcı</string>
+    <string name="settings_tempo_dial">Kadran</string>
+    <string name="settings_tempo_save_failed">Tempo kontrolü kaydedilemedi. Tekrar deneyin.</string>
+    <string name="beat_display_numbers">Sayılar</string>
+    <string name="info_auto_advance">Set sırasında ilerleme çubuğuna dokunun. Bu oturumda her hedefe ulaştığınızda sonraki adıma geçmek için otomatik ilerlemeyi açın. Son hedefe ulaştığınızda çalma duraklar.</string>
 </resources>

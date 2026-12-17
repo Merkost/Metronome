@@ -1,24 +1,22 @@
 package com.merkost.metronome.components
 
-import androidx.compose.ui.input.pointer.pointerHoverIcon
-import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,7 +29,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.composables.icons.lucide.Lucide
@@ -39,15 +44,28 @@ import com.composables.icons.lucide.Minus
 import com.composables.icons.lucide.Plus
 import com.merkost.metronome.ui.AnimatedNumberText
 import com.merkost.metronome.ui.PressedScaleControl
+import com.merkost.metronome.ui.cornerRadiusMedium
+import com.merkost.metronome.ui.focusRing
 import com.merkost.metronome.ui.pressScale
+import com.merkost.metronome.ui.pressableSurface
 import com.merkost.metronome.ui.rememberAppHaptics
 import com.merkost.metronome.ui.spacingSmall
 import com.merkost.metronome.ui.stepperButtonSize
 import kotlinx.coroutines.delay
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.main_decrease
+import metronome.shared.generated.resources.main_exact_tempo_description
 import metronome.shared.generated.resources.main_increase
 import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun valueStepperWidth(): Dp {
+    val style = MaterialTheme.typography.titleLarge
+    val valueWidth = with(LocalDensity.current) {
+        (style.fontSize.toDp() * 2 + spacingSmall * 2).coerceIn(60.dp, 104.dp)
+    }
+    return valueWidth + (stepperButtonSize + spacingSmall) * 2
+}
 
 @Composable
 fun ValueStepper(
@@ -56,6 +74,8 @@ fun ValueStepper(
     range: IntRange,
     modifier: Modifier = Modifier,
     label: String? = null,
+    controlName: String? = label,
+    onEnterTempo: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier,
@@ -70,22 +90,39 @@ fun ValueStepper(
             )
         }
         Row(
+            modifier = Modifier.width(valueStepperWidth()),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacingSmall)
         ) {
             RepeatingStepButton(
                 icon = Lucide.Minus,
+                controlName = controlName,
                 enabled = value > range.first,
                 onStep = { step -> onValueChange((value - step).coerceIn(range)) }
             )
-            AnimatedNumberText(
-                value = value,
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
-                modifier = Modifier.width(60.dp),
-                autoSize = TextAutoSize.StepBased(12.sp, 24.sp),
-            )
+            val entry = if (onEnterTempo == null) Modifier else {
+                val shape = RoundedCornerShape(cornerRadiusMedium)
+                val action = stringResource(Res.string.main_exact_tempo_description, value)
+                Modifier.heightIn(min = stepperButtonSize)
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .pressableSurface(onClick = onEnterTempo, hoverShape = shape)
+                    .clearAndSetSemantics { contentDescription = listOfNotNull(controlName, action).joinToString(", ") }
+            }
+            val numberStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold)
+            Box(
+                Modifier.weight(1f).then(entry).padding(horizontal = spacingSmall / 2),
+                contentAlignment = Alignment.Center,
+            ) {
+                AnimatedNumberText(
+                    value = value,
+                    style = numberStyle,
+                    autoSize = TextAutoSize.StepBased(12.sp, 24.sp),
+                )
+            }
             RepeatingStepButton(
                 icon = Lucide.Plus,
+                controlName = controlName,
                 enabled = value < range.last,
                 onStep = { step -> onValueChange((value + step).coerceIn(range)) }
             )
@@ -96,6 +133,7 @@ fun ValueStepper(
 @Composable
 private fun RepeatingStepButton(
     icon: ImageVector,
+    controlName: String?,
     enabled: Boolean,
     onStep: (Int) -> Unit,
 ) {
@@ -136,6 +174,7 @@ private fun RepeatingStepButton(
             .pressScale(interactionSource, pressedScale = PressedScaleControl)
             .clip(CircleShape)
             .background(container)
+            .focusRing(CircleShape)
             .pointerHoverIcon(PointerIcon.Hand)
             .clickable(
                 interactionSource = interactionSource,
@@ -153,7 +192,8 @@ private fun RepeatingStepButton(
             ),
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = stringResource(if (icon == Lucide.Minus) Res.string.main_decrease else Res.string.main_increase), modifier = Modifier.size(20.dp))
+            val verb = stringResource(if (icon == Lucide.Minus) Res.string.main_decrease else Res.string.main_increase)
+            Icon(icon, contentDescription = listOfNotNull(controlName, verb).joinToString(", "), modifier = Modifier.size(20.dp))
         }
     }
 }

@@ -1,18 +1,7 @@
 package com.merkost.metronome.screens
 
-import com.merkost.metronome.components.PageScaffold
-import com.merkost.metronome.components.pageContentWidth
-import com.merkost.metronome.components.EmptyState
-import com.merkost.metronome.components.EmptyStateArt
-import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.backhandler.BackHandler
-import com.merkost.metronome.model.asString
-import com.merkost.metronome.navigation.LocalAppPresentation
-import com.merkost.metronome.navigation.AppPresentation
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,35 +10,32 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import com.merkost.metronome.components.AppSnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -57,23 +43,35 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.backhandler.BackHandler
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
-import com.composables.icons.lucide.ArrowLeft
+import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.ArrowRight
 import com.composables.icons.lucide.Plus
-import com.merkost.metronome.components.AppIconButton
-import com.merkost.metronome.components.AppTextField
 import com.merkost.metronome.components.AppBottomSheet
 import com.merkost.metronome.components.AppDialog
+import com.merkost.metronome.components.AppSnackbarHost
+import com.merkost.metronome.components.AppTextField
+import com.merkost.metronome.components.EmptyState
+import com.merkost.metronome.components.EmptyStateArt
+import com.merkost.metronome.components.LocalSessionBackup
+import com.merkost.metronome.components.PageScaffold
+import com.merkost.metronome.components.PageTextAction
+import com.merkost.metronome.components.PageTopBar
 import com.merkost.metronome.components.PracticeSetRow
 import com.merkost.metronome.components.PracticeSetStepRow
+import com.merkost.metronome.components.pageContentWidth
+import com.merkost.metronome.components.showPracticeMessage
+import com.merkost.metronome.model.MetronomeState
+import com.merkost.metronome.model.asString
 import com.merkost.metronome.navigation.LocalDesktopNavigationGuard
 import com.merkost.metronome.navigation.MainDestination
 import com.merkost.metronome.practiceSets.PracticeSessionStartResult
@@ -81,35 +79,40 @@ import com.merkost.metronome.practiceSets.PracticeSet
 import com.merkost.metronome.practiceSets.PracticeSetValidationError
 import com.merkost.metronome.practiceSets.StarterNames
 import com.merkost.metronome.presets.PracticePreset
+import com.merkost.metronome.presets.PracticePresetDraft
+import com.merkost.metronome.presets.toPresetDraft
 import com.merkost.metronome.ui.AppAnimations
 import com.merkost.metronome.ui.cornerRadiusLarge
 import com.merkost.metronome.ui.horizontalPadding
+import com.merkost.metronome.ui.isAppMotionReduced
 import com.merkost.metronome.ui.maxContentWidth
+import com.merkost.metronome.ui.minimumTouchTargetSize
+import com.merkost.metronome.ui.pressableSurface
+import com.merkost.metronome.ui.sheetButtonHeight
 import com.merkost.metronome.ui.spacingLarge
 import com.merkost.metronome.ui.spacingMedium
-import com.merkost.metronome.ui.emptyStateBadgeSize
-import com.merkost.metronome.ui.sheetButtonHeight
 import com.merkost.metronome.ui.spacingSmall
+import com.merkost.metronome.viewModels.MetronomeViewModel
 import com.merkost.metronome.viewModels.PracticeSetEditorState
 import com.merkost.metronome.viewModels.PracticeSetUiEvent
 import com.merkost.metronome.viewModels.PracticeSetsUiState
 import com.merkost.metronome.viewModels.PracticeSetsViewModel
-import com.merkost.metronome.viewModels.MetronomeViewModel
+import kotlinx.coroutines.launch
 import metronome.shared.generated.resources.*
-import org.jetbrains.compose.resources.getString
-import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.compose.koinInject
 import metronome.shared.generated.resources.Res
+import metronome.shared.generated.resources.set_screen_subtitle
+import metronome.shared.generated.resources.set_step_count
+import metronome.shared.generated.resources.starter_editor_hint
 import metronome.shared.generated.resources.starter_preset_build_pulse
 import metronome.shared.generated.resources.starter_preset_easy_start
 import metronome.shared.generated.resources.starter_preset_find_flow
 import metronome.shared.generated.resources.starter_set_name
-import metronome.shared.generated.resources.set_screen_subtitle
-import metronome.shared.generated.resources.starter_editor_hint
-import metronome.shared.generated.resources.set_step_count
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -117,13 +120,21 @@ fun PracticeSetsScreen(
     upPress: () -> Unit,
     onStart: () -> Unit,
     onOpenPresets: () -> Unit,
+    previewStarter: Boolean = false,
+    onPreviewHandled: () -> Unit = {},
 ) {
     val viewModel: PracticeSetsViewModel = koinViewModel()
     val metronomeViewModel: MetronomeViewModel = koinInject()
     val uiState by viewModel.uiState.collectAsState()
+    val currentState by metronomeViewModel.metronomeState.collectAsState()
+    val countIn by metronomeViewModel.countInEnabled.collectAsState()
+    val setup = currentState.toPresetDraft(
+        countIn, stringResource(Res.string.tempo_with_caption, currentState.rhythm, currentState.timeSignature.label),
+    )
     PracticeSetNavigationGuard({ viewModel.uiState.value.editor }, viewModel::cancelEditing)
     val practiceSessionState by metronomeViewModel.practiceSessionState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val sessionBackup = LocalSessionBackup.current
     var deleteCandidate by remember { mutableStateOf<PracticeSet?>(null) }
     var showDiscardDialog by remember { mutableStateOf(false) }
     var showPresetPicker by remember { mutableStateOf(false) }
@@ -156,7 +167,9 @@ fun PracticeSetsScreen(
                 PracticeSetUiEvent.Conflict -> getString(Res.string.practice_set_conflict)
                 PracticeSetUiEvent.StorageFailure -> getString(Res.string.practice_set_storage_failed)
             }
-            snackbarHostState.showSnackbar(message)
+            launch {
+                snackbarHostState.showPracticeMessage(message, sessionBackup, event is PracticeSetUiEvent.Saved || event is PracticeSetUiEvent.Updated)
+            }
         }
     }
 
@@ -185,6 +198,12 @@ fun PracticeSetsScreen(
         ),
         setName = stringResource(Res.string.starter_set_name),
     )
+    LaunchedEffect(previewStarter) {
+        if (previewStarter) {
+            if (viewModel.uiState.value.editor == null) viewModel.beginStarter(starterNames)
+            onPreviewHandled()
+        }
+    }
     val editor = uiState.editor
     val handleBack: () -> Unit = {
         when {
@@ -198,7 +217,7 @@ fun PracticeSetsScreen(
     BackHandler(enabled = editor != null || uiState.isReordering, onBack = handleBack)
     PracticeSetsContent(
         uiState = uiState,
-        persistenceWarning = practiceSessionState.persistenceWarning,
+        persistenceWarning = practiceSessionState.persistenceWarning && !practiceSessionState.finishing,
         snackbarHostState = snackbarHostState,
         onBack = handleBack,
         onCreate = viewModel::beginCreate,
@@ -221,6 +240,9 @@ fun PracticeSetsScreen(
         onReorderingChanged = viewModel::setReordering,
         onNameChanged = viewModel::setName,
         onSave = viewModel::save,
+        setup = setup,
+        onAddCurrent = { viewModel.addSetup(setup) },
+        onSetStepTempo = viewModel::setStepTempo,
         onAddPreset = { showPresetPicker = true },
         onRemoveStep = viewModel::removeStep,
         onMoveStep = viewModel::moveStep,
@@ -258,9 +280,14 @@ fun PracticeSetsScreen(
         )
     }
 
-    if (showPresetPicker) {
+    if (showPresetPicker && editor != null) {
         PresetPickerSheet(
-            presets = uiState.presets + editor?.pendingPresets.orEmpty(),
+            setup = setup,
+            onAddCurrent = {
+                viewModel.addSetup(setup)
+                showPresetPicker = false
+            },
+            presets = uiState.presets + editor.pendingPresets,
             onSelect = {
                 viewModel.addPreset(it)
                 showPresetPicker = false
@@ -342,6 +369,9 @@ private fun PracticeSetsContent(
     onReorderingChanged: (Boolean) -> Unit,
     onNameChanged: (String) -> Unit,
     onSave: () -> Unit,
+    setup: PracticePresetDraft,
+    onAddCurrent: () -> Unit,
+    onSetStepTempo: (String, Int, String) -> Unit,
     onAddPreset: () -> Unit,
     onRemoveStep: (String) -> Unit,
     onMoveStep: (String, Int) -> Unit,
@@ -381,6 +411,9 @@ private fun PracticeSetsContent(
                 onBack = onBack,
                 onNameChanged = onNameChanged,
                 onSave = onSave,
+                setup = setup,
+                onAddCurrent = onAddCurrent,
+                onSetStepTempo = onSetStepTempo,
                 onAddPreset = onAddPreset,
                 onRemoveStep = onRemoveStep,
                 onMoveStep = onMoveStep,
@@ -416,9 +449,7 @@ internal fun PracticeSetsLibrary(
         snackbarHost = { AppSnackbarHost(snackbarHostState) },
         actions = {
             if (uiState.sets.isNotEmpty()) {
-                TextButton(onClick = { onReorderingChanged(!uiState.isReordering) }) {
-                    Text(stringResource(if (uiState.isReordering) Res.string.done else Res.string.reorder))
-                }
+                ReorderAction(uiState.isReordering, onReorderingChanged)
             }
         },
     ) { contentPadding ->
@@ -434,10 +465,11 @@ internal fun PracticeSetsLibrary(
                 if (isEmpty) {
                     Column(
                         Modifier.widthIn(max = pageContentWidth()).fillMaxWidth()
-                            .verticalScroll(rememberScrollState()).navigationBarsPadding()
+                            .verticalScroll(rememberScrollState())
                             .padding(start = horizontalPadding, end = horizontalPadding, bottom = spacingLarge),
                         verticalArrangement = Arrangement.spacedBy(spacingMedium),
                     ) {
+                        if (persistenceWarning) SessionStorageWarning(onRetry = onRetryPersistence)
                         PracticeSetsEmptyState(onCreate = onCreate)
                         HorizontalDivider()
                         PracticeStarterCard(onPreview = onPreviewStarter)
@@ -455,28 +487,10 @@ internal fun PracticeSetsLibrary(
                     ) {
                         if (persistenceWarning) {
                             item(key = "persistence-warning") {
-                                Surface(
+                                SessionStorageWarning(
+                                    onRetry = onRetryPersistence,
                                     modifier = Modifier.animateItem(fadeInSpec = AppAnimations.quick(), placementSpec = AppAnimations.standard(), fadeOutSpec = AppAnimations.quick()),
-                                    shape = RoundedCornerShape(cornerRadiusLarge),
-                                    color = MaterialTheme.colorScheme.errorContainer,
-                                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                                ) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(spacingMedium),
-                                        verticalArrangement = Arrangement.spacedBy(spacingSmall),
-                                    ) {
-                                        Text(
-                                            text = stringResource(Res.string.practice_session_storage_warning),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                        )
-                                        TextButton(
-                                            onClick = onRetryPersistence,
-                                            modifier = Modifier.align(Alignment.End),
-                                        ) {
-                                            Text(stringResource(Res.string.retry))
-                                        }
-                                    }
-                                }
+                                )
                             }
                         }
                         item(key = "summary") {
@@ -512,11 +526,12 @@ internal fun PracticeSetsLibrary(
                             }
                         }
                         itemsIndexed(uiState.sets, key = { _, set -> set.id }) { index, set ->
-                            val presetIds = uiState.presets.mapTo(mutableSetOf()) { it.id }
+                            val byId = remember(uiState.presets) { uiState.presets.associateBy { it.id } }
                             PracticeSetRow(
                                 modifier = Modifier.animateItem(fadeInSpec = AppAnimations.quick(), placementSpec = AppAnimations.standard(), fadeOutSpec = AppAnimations.quick()),
                                 practiceSet = set,
-                                missingPresetCount = set.steps.count { it.presetId !in presetIds },
+                                missingPresetCount = set.steps.count { it.presetId !in byId },
+                                tempos = set.steps.mapNotNull { byId[it.presetId]?.bpm },
                                 isActive = set.id == uiState.activeSourceSetId,
                                 isReordering = uiState.isReordering,
                                 canMoveUp = index > 0,
@@ -538,39 +553,50 @@ internal fun PracticeSetsLibrary(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PracticeSetEditor(
+internal fun PracticeSetEditor(
     editor: PracticeSetEditorState,
     presets: List<PracticePreset>,
     snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
     onNameChanged: (String) -> Unit,
     onSave: () -> Unit,
+    setup: PracticePresetDraft,
+    onAddCurrent: () -> Unit,
+    onSetStepTempo: (String, Int, String) -> Unit,
     onAddPreset: () -> Unit,
     onRemoveStep: (String) -> Unit,
     onMoveStep: (String, Int) -> Unit,
     onTargetChange: (String, com.merkost.metronome.practiceSets.PracticeStepTarget) -> Unit,
     onReorderingChanged: (Boolean) -> Unit,
 ) {
+    var tempoStepId by remember { mutableStateOf<String?>(null) }
+    val tempoStep = editor.steps.firstOrNull { it.id == tempoStepId }
+    val tempoPreset = presets.firstOrNull { it.id == tempoStep?.presetId }
+    if (tempoStep != null && tempoPreset != null) {
+        val unit = stringResource(Res.string.trainer_bpm)
+        ExactTempoSheet(
+            currentBpm = tempoPreset.bpm,
+            onApply = { onSetStepTempo(tempoStep.id, it, "$it $unit · ${tempoPreset.timeSignature.label}") },
+            onDismiss = { tempoStepId = null },
+        )
+    }
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         snackbarHost = { AppSnackbarHost(snackbarHostState) },
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        stringResource(
-                            if (editor.sourceId == null) Res.string.practice_set_create else Res.string.practice_set_edit,
-                        ),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                },
-                navigationIcon = {
-                    AppIconButton(onClick = onBack, enabled = !editor.isSaving) {
-                        Icon(if (LocalLayoutDirection.current == LayoutDirection.Rtl) Lucide.ArrowRight else Lucide.ArrowLeft, contentDescription = stringResource(Res.string.back))
-                    }
-                },
+            PageTopBar(
+                title = stringResource(if (editor.sourceId == null) Res.string.practice_set_create else Res.string.practice_set_edit),
+                onBack = onBack,
+                enabled = !editor.isSaving,
+                scrolled = scrollBehavior.state.contentOffset < -0.5f,
                 actions = {
-                    TextButton(onClick = onSave, enabled = !editor.isSaving) {
+                    Button(
+                        onClick = onSave,
+                        enabled = !editor.isSaving,
+                        modifier = Modifier.heightIn(min = minimumTouchTargetSize),
+                        contentPadding = PaddingValues(horizontal = spacingMedium, vertical = spacingSmall),
+                    ) {
                         Text(stringResource(Res.string.save), fontWeight = FontWeight.Bold)
                     }
                 },
@@ -581,49 +607,75 @@ private fun PracticeSetEditor(
             modifier = Modifier.fillMaxSize().padding(contentPadding),
             contentAlignment = Alignment.TopCenter,
         ) {
+            val sessionOnly = LocalSessionBackup.current != null
+            val list = rememberLazyListState()
+            val focus = LocalFocusManager.current
+            var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
+            var previousSize by remember { mutableStateOf(editor.steps.size) }
+            val reducedMotion = isAppMotionReduced()
+            LaunchedEffect(editor.steps.size, editor.isReordering) {
+                if (editor.isReordering) expandedId = null
+                else if (editor.steps.size > previousSize) expandedId = editor.steps.last().id
+                else if (editor.steps.none { it.id == expandedId }) expandedId = null
+                previousSize = editor.steps.size
+            }
+            LaunchedEffect(expandedId) {
+                val stepIndex = editor.steps.indexOfFirst { it.id == expandedId }
+                if (stepIndex < 0) return@LaunchedEffect
+                focus.clearFocus()
+                val layout = list.layoutInfo
+                val row = layout.visibleItemsInfo.firstOrNull { it.key == expandedId }
+                if (row == null || row.offset < 0 || row.offset > layout.viewportEndOffset / 3) {
+                    if (reducedMotion) list.scrollToItem(stepIndex + 1)
+                    else list.animateScrollToItem(stepIndex + 1)
+                }
+            }
             LazyColumn(
+                state = list,
                 modifier = Modifier.widthIn(max = maxContentWidth).fillMaxWidth(),
                 contentPadding = PaddingValues(
                     start = horizontalPadding,
                     end = horizontalPadding,
-                    top = spacingMedium,
+                    top = spacingSmall,
                     bottom = spacingLarge,
                 ),
-                verticalArrangement = Arrangement.spacedBy(spacingMedium),
+                verticalArrangement = Arrangement.spacedBy(spacingSmall),
             ) {
-                if (editor.isStarter) {
-                    item(key = "starter-explanation") {
-                        Text(
-                            stringResource(Res.string.starter_editor_hint),
-                            modifier = Modifier.animateItem(fadeInSpec = AppAnimations.quick(), placementSpec = AppAnimations.standard(), fadeOutSpec = AppAnimations.quick()),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                item(key = "setup") {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacingSmall)) {
+                        AppTextField(
+                            modifier = Modifier.fillMaxWidth(),
+                            value = editor.name,
+                            onValueChange = { if (it.length <= PracticeSet.MAX_NAME_LENGTH + 1) onNameChanged(it) },
+                            label = stringResource(Res.string.practice_set_name),
+                            supportingText = if (editor.name.length >= PracticeSet.MAX_NAME_LENGTH - 10) {
+                                "${editor.name.length}/${PracticeSet.MAX_NAME_LENGTH}"
+                            } else null,
+                            isError = editor.name.length > PracticeSet.MAX_NAME_LENGTH,
                         )
-                    }
-                }
-                item(key = "name") {
-                    AppTextField(
-                        modifier = Modifier.animateItem(fadeInSpec = AppAnimations.quick(), placementSpec = AppAnimations.standard(), fadeOutSpec = AppAnimations.quick()).fillMaxWidth(),
-                        value = editor.name,
-                        onValueChange = { if (it.length <= PracticeSet.MAX_NAME_LENGTH + 1) onNameChanged(it) },
-                        label = stringResource(Res.string.practice_set_name),
-                        supportingText = "${editor.name.length}/${PracticeSet.MAX_NAME_LENGTH}",
-                    )
-                }
-                if (editor.steps.isNotEmpty()) {
-                    item(key = "step-actions") {
-                        Row(
-                            modifier = Modifier.animateItem(fadeInSpec = AppAnimations.quick(), placementSpec = AppAnimations.standard(), fadeOutSpec = AppAnimations.quick()).fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
+                        if (sessionOnly) {
+                            Text(stringResource(Res.string.session_storage_short), style = MaterialTheme.typography.bodyMedium)
+                        }
+                        if (editor.isStarter || editor.pendingPresets.isNotEmpty()) {
                             Text(
-                                pluralStringResource(Res.plurals.set_step_count, editor.steps.size, editor.steps.size),
-                                style = MaterialTheme.typography.labelLarge,
+                                stringResource(if (editor.isStarter) Res.string.starter_editor_hint else Res.string.practice_set_no_presets),
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.weight(1f),
                             )
-                            TextButton(onClick = { onReorderingChanged(!editor.isReordering) }) {
-                                Text(stringResource(if (editor.isReordering) Res.string.done else Res.string.reorder))
+                        }
+                        if (editor.steps.isNotEmpty()) {
+                            Row(
+                                Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(spacingSmall),
+                            ) {
+                                PracticeHeading(
+                                    pluralStringResource(Res.plurals.set_step_count, editor.steps.size, editor.steps.size),
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (editor.steps.size > 1) {
+                                    ReorderAction(editor.isReordering, onReorderingChanged)
+                                }
                             }
                         }
                     }
@@ -637,23 +689,35 @@ private fun PracticeSetEditor(
                         isReordering = editor.isReordering,
                         canMoveUp = index > 0,
                         canMoveDown = index < editor.steps.lastIndex,
+                        expanded = expandedId == step.id,
+                        onToggle = { expandedId = if (expandedId == step.id) null else step.id },
+                        onEditTempo = { tempoStepId = step.id },
                         onTargetChange = { onTargetChange(step.id, it) },
                         onRemove = { onRemoveStep(step.id) },
                         onMoveUp = { onMoveStep(step.id, index - 1) },
                         onMoveDown = { onMoveStep(step.id, index + 1) },
                     )
                 }
-                if (!editor.isReordering) {
+                if (editor.steps.isEmpty()) {
+                    item(key = "current-setup") {
+                        CurrentSetupAction(setup, onAddCurrent)
+                    }
+                }
+                if (!editor.isReordering && (editor.steps.isNotEmpty() || presets.isNotEmpty())) {
                     item(key = "add") {
                         FilledTonalButton(
                             onClick = onAddPreset,
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            ),
                             enabled = editor.steps.size < PracticeSet.MAX_STEPS,
                             shape = CircleShape,
                             modifier = Modifier.animateItem(fadeInSpec = AppAnimations.quick(), placementSpec = AppAnimations.standard(), fadeOutSpec = AppAnimations.quick()).fillMaxWidth().heightIn(min = sheetButtonHeight),
                         ) {
                             Icon(Lucide.Plus, contentDescription = null)
                             Spacer(Modifier.width(spacingSmall))
-                            Text(stringResource(Res.string.add_preset_step))
+                            Text(stringResource(if (editor.steps.isEmpty()) Res.string.choose_preset else Res.string.add_preset_step))
                         }
                     }
                 }
@@ -689,13 +753,51 @@ private fun CreateSetButton(enabled: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
+internal fun CurrentSetupAction(setup: PracticePresetDraft, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(cornerRadiusLarge)).pressableSurface(onClick),
+        shape = RoundedCornerShape(cornerRadiusLarge),
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(spacingMedium),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacingMedium),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacingSmall / 2)) {
+                Text(stringResource(Res.string.practice_add_current), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                val summary = stringResource(
+                    Res.string.main_preset_summary,
+                    setup.bpm, setup.timeSignature.label, stringResource(setup.subdivision.labelRes),
+                )
+                Text(
+                    if (setup.countInEnabled) listOf(summary, stringResource(Res.string.rhythm_count_in)).joinToString(" · ") else summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Icon(Lucide.Plus, contentDescription = null)
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun CurrentSetupActionPreview() {
+    MaterialTheme { CurrentSetupAction(MetronomeState().toPresetDraft(true, stringResource(Res.string.preset_name)), {}) }
+}
+
+@Composable
 private fun PresetPickerSheet(
+    setup: PracticePresetDraft,
+    onAddCurrent: () -> Unit,
     presets: List<PracticePreset>,
     onSelect: (PracticePreset) -> Unit,
     onOpenPresets: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AppBottomSheet(title = stringResource(Res.string.choose_preset), onDismiss = onDismiss) {
+    AppBottomSheet(title = stringResource(Res.string.add_preset_step), onDismiss = onDismiss) {
+        CurrentSetupAction(setup, onAddCurrent)
         if (presets.isEmpty()) {
             Text(
                 stringResource(Res.string.practice_set_no_presets),
@@ -712,13 +814,17 @@ private fun PresetPickerSheet(
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(spacingSmall)) {
+                Text(
+                    stringResource(Res.string.choose_preset),
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                )
                 presets.forEach { preset ->
                     Surface(
                         modifier = Modifier.fillMaxWidth().clickable { onSelect(preset) },
                         shape = RoundedCornerShape(cornerRadiusLarge),
                         color = MaterialTheme.colorScheme.surface,
                     ) {
-                        Column(modifier = Modifier.heightIn(min = com.merkost.metronome.ui.minimumTouchTargetSize).padding(vertical = spacingSmall)) {
+                        Column(modifier = Modifier.heightIn(min = minimumTouchTargetSize).padding(vertical = spacingSmall)) {
                             Text(preset.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(
                                 preset.rhythmSummary.asString(),
@@ -731,6 +837,20 @@ private fun PresetPickerSheet(
             }
         }
     }
+}
+
+@Composable
+internal fun ReorderAction(isReordering: Boolean, onReorderingChanged: (Boolean) -> Unit) {
+    PageTextAction(
+        label = stringResource(if (isReordering) Res.string.done else Res.string.reorder),
+        onClick = { onReorderingChanged(!isReordering) },
+    )
+}
+
+@Preview
+@Composable
+private fun ReorderActionPreview() {
+    MaterialTheme { ReorderAction(false) {} }
 }
 
 @Preview
@@ -753,6 +873,9 @@ private fun PracticeSetsScreenPreview() {
             onReorderingChanged = {},
             onNameChanged = {},
             onSave = {},
+            setup = MetronomeState().toPresetDraft(false, stringResource(Res.string.preset_name)),
+            onAddCurrent = {},
+            onSetStepTempo = { _, _, _ -> },
             onAddPreset = {},
             onRemoveStep = {},
             onMoveStep = { _, _ -> },
