@@ -113,13 +113,13 @@ fun ExpandableSection(
                 .semantics {
                     stateDescription = if (expanded) expandedText else collapsedText
                 }
-                .padding(vertical = spacingMedium, horizontal = spacingSmall / 2)
+                .padding(vertical = spacingMedium)
         ) {
             icon()
             Spacer(Modifier.width(spacingSmall))
             Text(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
             )
             Spacer(Modifier.weight(1f))
             AnimatedContent(

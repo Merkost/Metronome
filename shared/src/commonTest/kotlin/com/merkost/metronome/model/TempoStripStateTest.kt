@@ -96,8 +96,25 @@ class TempoStripStateTest {
     }
 
     @Test
+    fun barSummaryUsesTheActualTempoOfEachBarUntilTheTarget() {
+        val cases = listOf(
+            Triple(GradualTempoConfig(120, 125, 5, 1), 4, "0:02"),
+            Triple(GradualTempoConfig(120, 100, 2, 4), 4, "1:27"),
+            Triple(GradualTempoConfig(114, 154, 2, 4), 7, "4:15"),
+            Triple(GradualTempoConfig(60, 67, 5, 1), 4, "0:08"),
+            Triple(GradualTempoConfig(220, 215, 5, 1), 2, "0:01"),
+        )
+        for ((config, beats, expected) in cases) {
+            assertEquals(
+                UiText.quantity(Res.plurals.trainer_summary_bars, config.totalBars, config.totalBars, expected),
+                trainerSummaryFor(config, beats),
+            )
+        }
+    }
+
+    @Test
     fun summaryFollowsTheStepMode() {
-        assertEquals(UiText.quantity(Res.plurals.trainer_summary_bars, 40, 40, 1), trainerSummaryFor(bars, beatsPerBar = 4))
+        assertEquals(UiText.quantity(Res.plurals.trainer_summary_bars, 40, 40, "1:28"), trainerSummaryFor(bars, beatsPerBar = 4))
         assertEquals(UiText.of(Res.string.trainer_summary_gap, UiText.quantity(Res.plurals.trainer_step_count, 10)), trainerSummaryFor(gapCycle, beatsPerBar = 4))
         assertEquals(UiText.of(Res.string.trainer_summary_manual, UiText.quantity(Res.plurals.trainer_step_count, 10)), trainerSummaryFor(manual, beatsPerBar = 4))
         assertEquals(UiText.of(Res.string.trainer_summary_manual, UiText.quantity(Res.plurals.trainer_step_count, 1)), trainerSummaryFor(GradualTempoConfig(100, 102, 2, 4, TempoStepMode.MANUAL), 4))

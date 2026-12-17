@@ -15,6 +15,8 @@ import com.merkost.metronome.practiceSets.PracticeStarterResult
 import com.merkost.metronome.practiceSets.StarterNames
 import com.merkost.metronome.presets.PracticePreset
 import com.merkost.metronome.presets.PracticePresetRepository
+import com.merkost.metronome.presets.PracticePresetDraft
+import com.merkost.metronome.presets.matchesSetup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -155,12 +157,50 @@ class PracticeSetsViewModel(
         }
     }
 
+    fun addSetup(draft: PracticePresetDraft) {
+        putSetup(draft, replacing = null)
+    }
+
+    fun setStepTempo(stepId: String, bpm: Int, name: String) {
+        val state = uiState.value
+        val editor = state.editor ?: return
+        val step = editor.steps.firstOrNull { it.id == stepId } ?: return
+        val preset = (state.presets + editor.pendingPresets).firstOrNull { it.id == step.presetId } ?: return
+        if (preset.bpm == bpm) return
+        putSetup(preset.toDraft(name = name).copy(bpm = bpm), replacing = stepId)
+    }
+
+    private fun putSetup(draft: PracticePresetDraft, replacing: String?) {
+        if (draft.validationError != null) return
+        val repository = starterRepository ?: return emit(PracticeSetUiEvent.StorageFailure)
+        mutableUiState.update { state ->
+            val editor = state.editor ?: return@update state
+            if (editor.isSaving || (replacing == null && editor.steps.size >= PracticeSet.MAX_STEPS)) return@update state
+            val presets = state.presets + editor.pendingPresets
+            val existing = presets.firstOrNull { it.matchesSetup(draft) }
+            val preset = existing ?: repository.pendingPreset(draft, presets)
+            val steps = if (replacing != null) {
+                editor.steps.map { if (it.id == replacing) it.copy(presetId = preset.id) else it }
+            } else {
+                editor.steps + PracticeSetStep(uniqueStepId(editor.steps), preset.id, PracticeStepTarget.None)
+            }
+            val pending = if (existing == null) editor.pendingPresets + preset else editor.pendingPresets
+            state.copy(editor = editor.withSteps(steps, pending))
+        }
+    }
+
+    private fun PracticeSetEditorState.withSteps(
+        steps: List<PracticeSetStep>,
+        pending: List<PracticePreset> = pendingPresets,
+    ): PracticeSetEditorState = copy(
+        steps = steps,
+        pendingPresets = pending.filter { preset -> steps.any { it.presetId == preset.id } },
+        hasUnsavedChanges = true,
+    )
+
     fun removeStep(id: String) {
         updateEditor { editor ->
-            editor.copy(
-                steps = editor.steps.filterNot { it.id == id },
-                hasUnsavedChanges = true,
-            )
+            editor.withSteps(editor.steps.filterNot { it.id == id })
         }
     }
 
@@ -202,6 +242,10 @@ class PracticeSetsViewModel(
     fun save() {
         val editor = uiState.value.editor ?: return
         if (editor.isSaving) return
+        if (editor.sourceId != null && uiState.value.activeSourceSetId == editor.sourceId) {
+            emit(PracticeSetUiEvent.ActiveSetLocked)
+            return
+        }
         val draft = PracticeSetDraft(editor.name, editor.steps).normalized()
         draft.validationError?.let {
             emit(PracticeSetUiEvent.Invalid(it))
@@ -209,18 +253,23 @@ class PracticeSetsViewModel(
         }
         updateEditor { it.copy(isSaving = true) }
         workerScope.launch {
-            if (editor.isStarter) {
-                when (val result = starterRepository?.save(draft, editor.pendingPresets)) {
+            if (editor.isStarter || editor.pendingPresets.isNotEmpty()) {
+                when (val result = starterRepository?.save(
+                    draft, editor.pendingPresets, editor.sourceId, editor.expectedUpdatedAtEpochMillis,
+                )) {
                     is PracticeStarterResult.Saved -> {
                         mutableUiState.update { it.copy(editor = null) }
-                        eventChannel.send(PracticeSetUiEvent.Saved(result.practiceSet))
+                        eventChannel.send(
+                            if (editor.sourceId == null) PracticeSetUiEvent.Saved(result.practiceSet)
+                            else PracticeSetUiEvent.Updated(result.practiceSet),
+                        )
                     }
                     else -> {
                         updateEditor(allowWhileSaving = true) { it.copy(isSaving = false) }
                         eventChannel.send(when (result) {
                             PracticeStarterResult.PresetLimitReached -> PracticeSetUiEvent.PresetLimitReached
                             PracticeStarterResult.SetLimitReached -> PracticeSetUiEvent.LimitReached
-                            PracticeStarterResult.MissingPreset -> PracticeSetUiEvent.Conflict
+                            PracticeStarterResult.Conflict, PracticeStarterResult.MissingPreset -> PracticeSetUiEvent.Conflict
                             is PracticeStarterResult.Invalid -> PracticeSetUiEvent.Invalid(result.error)
                             else -> PracticeSetUiEvent.StorageFailure
                         })

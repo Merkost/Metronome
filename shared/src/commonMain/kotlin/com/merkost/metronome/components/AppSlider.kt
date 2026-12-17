@@ -96,7 +96,7 @@ fun AppSlider(
             }
         },
         track = {
-            Canvas(Modifier.fillMaxWidth().height(20.dp)) {
+            Canvas(Modifier.fillMaxWidth().height(minimumTouchTargetSize)) {
                 scale(scaleX = if (rightToLeft) -1f else 1f, scaleY = 1f, pivot = center) {
                 val height = trackHeight.dp.toPx()
                 val y = (size.height - height) / 2f

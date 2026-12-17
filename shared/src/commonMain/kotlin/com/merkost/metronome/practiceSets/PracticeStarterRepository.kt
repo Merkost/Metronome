@@ -9,7 +9,9 @@ import com.merkost.metronome.model.TimeSignature
 import com.merkost.metronome.presets.PracticePreset
 import com.merkost.metronome.presets.PracticePresetCodec
 import kotlinx.coroutines.CancellationException
-import metronome.shared.generated.resources.Res
+import com.merkost.metronome.presets.PracticePresetDraft
+import com.merkost.metronome.presets.matchesSetup
+import com.merkost.metronome.presets.toPreset
 
 private val starterPresetsKey = stringPreferencesKey("PRACTICE_PRESETS")
 private val starterSetsKey = stringPreferencesKey("PRACTICE_SETS")
@@ -26,6 +28,7 @@ sealed interface PracticeStarterResult {
     data class Saved(val practiceSet: PracticeSet) : PracticeStarterResult
     data object PresetLimitReached : PracticeStarterResult
     data object SetLimitReached : PracticeStarterResult
+    data object Conflict : PracticeStarterResult
     data object MissingPreset : PracticeStarterResult
     data class Invalid(val error: PracticeSetValidationError) : PracticeStarterResult
     data object StorageFailure : PracticeStarterResult
@@ -43,26 +46,35 @@ class PracticeStarterRepository(
         val used = existingPresets.mapTo(mutableSetOf()) { it.id }
         val steps = tempos.mapIndexed { index, bpm ->
             val subdivision = if (index == 1) Subdivision.EIGHTH else Subdivision.QUARTER
-            val preset = existingPresets.firstOrNull { it.matches(bpm, subdivision) }
-                ?: PracticePreset(
-                    id = uniqueId(used),
-                    name = names[index],
-                    createdAtEpochMillis = 0L,
-                    lastUsedAtEpochMillis = null,
-                    isFavourite = false,
-                    sortPosition = existingPresets.size + pending.size,
-                    bpm = bpm,
-                    timeSignature = TimeSignature.FOUR_FOUR,
-                    subdivision = subdivision,
-                    beats = TimeSignature.FOUR_FOUR.defaultBeats,
-                    countInEnabled = false,
-                ).also { pending += it }
+            val setup = PracticePresetDraft(
+                name = names[index],
+                bpm = bpm,
+                timeSignature = TimeSignature.FOUR_FOUR,
+                subdivision = subdivision,
+                beats = TimeSignature.FOUR_FOUR.defaultBeats,
+                countInEnabled = false,
+            )
+            val preset = existingPresets.firstOrNull { it.matchesSetup(setup) }
+                ?: setup.toPreset(uniqueId(used), 0L, sortPosition = existingPresets.size + pending.size)
+                    .also { pending += it }
             PracticeSetStep(uniqueId(used), preset.id, PracticeStepTarget.Duration(2))
         }
         return PracticeStarterDraft(starterNames.setName, steps, pending)
     }
 
-    suspend fun save(draft: PracticeSetDraft, pendingPresets: List<PracticePreset>): PracticeStarterResult {
+    fun pendingPreset(draft: PracticePresetDraft, presets: List<PracticePreset>): PracticePreset =
+        draft.normalized().toPreset(
+            id = uniqueId(presets.mapTo(mutableSetOf()) { it.id }),
+            createdAtEpochMillis = 0L,
+            sortPosition = presets.size,
+        )
+
+    suspend fun save(
+        draft: PracticeSetDraft,
+        pendingPresets: List<PracticePreset>,
+        sourceId: String? = null,
+        expectedUpdatedAtEpochMillis: Long? = null,
+    ): PracticeStarterResult {
         val normalized = draft.normalized()
         normalized.validationError?.let { return PracticeStarterResult.Invalid(it) }
         var result: PracticeStarterResult = PracticeStarterResult.StorageFailure
@@ -70,7 +82,12 @@ class PracticeStarterRepository(
             dataStore.edit { preferences ->
                 val currentPresets = PracticePresetCodec.decode(preferences[starterPresetsKey])
                 val currentSets = PracticeSetCodec.decode(preferences[starterSetsKey])
-                if (currentSets.size >= PracticeSet.MAX_SETS) {
+                val source = currentSets.firstOrNull { it.id == sourceId }
+                if (sourceId != null && (source == null || source.updatedAtEpochMillis != expectedUpdatedAtEpochMillis)) {
+                    result = PracticeStarterResult.Conflict
+                    return@edit
+                }
+                if (source == null && currentSets.size >= PracticeSet.MAX_SETS) {
                     result = PracticeStarterResult.SetLimitReached
                     return@edit
                 }
@@ -85,7 +102,8 @@ class PracticeStarterRepository(
                         result = PracticeStarterResult.StorageFailure
                         return@edit
                     }
-                    val existing = currentPresets.firstOrNull { it.matches(pending.bpm, pending.subdivision) }
+                    val setup = pending.toDraft()
+                    val existing = (currentPresets + additions).firstOrNull { it.matchesSetup(setup) }
                     if (existing != null) {
                         mappings[pending.id] = existing.id
                     } else {
@@ -104,7 +122,11 @@ class PracticeStarterRepository(
                     result = PracticeStarterResult.MissingPreset
                     return@edit
                 }
-                val created = PracticeSet(
+                val saved = source?.copy(
+                    name = normalized.name,
+                    steps = steps,
+                    updatedAtEpochMillis = maxOf(now, source.updatedAtEpochMillis + 1),
+                ) ?: PracticeSet(
                     id = uniqueId(used),
                     name = normalized.name,
                     createdAtEpochMillis = now,
@@ -115,10 +137,13 @@ class PracticeStarterRepository(
                     steps = steps,
                 )
                 val encodedPresets = PracticePresetCodec.encode(currentPresets + additions)
-                val encodedSets = PracticeSetCodec.encode(currentSets + created)
+                val updatedSets = if (source == null) currentSets + saved else currentSets.map {
+                    if (it.id == source.id) saved else it
+                }
+                val encodedSets = PracticeSetCodec.encode(updatedSets)
                 preferences[starterPresetsKey] = encodedPresets
                 preferences[starterSetsKey] = encodedSets
-                result = PracticeStarterResult.Saved(created)
+                result = PracticeStarterResult.Saved(saved)
             }
             result
         } catch (cancelled: CancellationException) {
@@ -131,7 +156,10 @@ class PracticeStarterRepository(
     private fun uniqueName(base: String, used: MutableSet<String>): String {
         var name = base
         var suffix = 2
-        while (!used.add(name)) name = "$base (${suffix++})"
+        while (!used.add(name)) {
+            val ending = " (${suffix++})"
+            name = base.take(PracticePreset.MAX_NAME_LENGTH - ending.length).trimEnd() + ending
+        }
         return name
     }
 
@@ -143,7 +171,3 @@ class PracticeStarterRepository(
         error("Couldn't create a unique starter ID")
     }
 }
-
-private fun PracticePreset.matches(bpm: Int, subdivision: Subdivision): Boolean =
-    this.bpm == bpm && timeSignature == TimeSignature.FOUR_FOUR && this.subdivision == subdivision &&
-        beats == TimeSignature.FOUR_FOUR.defaultBeats && !countInEnabled

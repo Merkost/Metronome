@@ -62,8 +62,18 @@ class AppPresentationTest {
     }
 
     @Test
+    fun desktopStepsAdvanceOnceOnRelease() {
+        assertEquals(InstrumentKeyAction.PreviousStep, instrumentKeyAction(AppPresentation.Desktop, Key.PageUp, KeyEventType.KeyUp, false))
+        assertEquals(InstrumentKeyAction.NextStep, instrumentKeyAction(AppPresentation.Desktop, Key.PageDown, KeyEventType.KeyUp, false))
+        for (key in listOf(Key.PageUp, Key.PageDown)) {
+            assertNull(instrumentKeyAction(AppPresentation.Desktop, key, KeyEventType.KeyDown, false))
+            assertNull(instrumentKeyAction(AppPresentation.Compact, key, KeyEventType.KeyUp, false))
+        }
+    }
+
+    @Test
     fun modifiedKeysRemainAvailableForTextSelectionAndNativeMenus() {
-        listOf(Key.Spacebar, Key.DirectionUp, Key.DirectionDown).forEach { key ->
+        listOf(Key.Spacebar, Key.DirectionUp, Key.DirectionDown, Key.PageUp, Key.PageDown).forEach { key ->
             listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach { type ->
                 assertNull(instrumentKeyAction(AppPresentation.Desktop, key, type, true))
             }

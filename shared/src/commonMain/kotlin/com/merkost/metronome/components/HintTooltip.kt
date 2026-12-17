@@ -23,11 +23,12 @@ fun HintTooltip(
         Box(modifier) { content() }
         return
     }
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
-        tooltip = { PlainTooltip { Text(hint) } },
-        state = rememberTooltipState(),
-        modifier = modifier,
-        content = content,
-    )
+    Box(modifier, propagateMinConstraints = true) {
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+            tooltip = { PlainTooltip { Text(hint) } },
+            state = rememberTooltipState(),
+            content = content,
+        )
+    }
 }

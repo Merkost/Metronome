@@ -3,6 +3,7 @@ package com.merkost.metronome.components
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.common_remove_named
 import org.jetbrains.compose.resources.stringResource
+import com.merkost.metronome.ui.focusRing
 import com.merkost.metronome.ui.hoverTint
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.animateColorAsState
@@ -25,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Lucide
@@ -71,7 +74,9 @@ fun AppChip(
         modifier = modifier
             .pressScale(interactionSource, pressedScale = PressedScaleControl)
             .clip(RoundedCornerShape(50))
+            .focusRing(RoundedCornerShape(50))
             .hoverTint(interactionSource, RoundedCornerShape(50))
+            .semantics { this.selected = selected }
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

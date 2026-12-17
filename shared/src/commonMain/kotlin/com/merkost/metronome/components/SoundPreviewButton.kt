@@ -11,7 +11,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.merkost.metronome.ui.onFocusVisibleChanged
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -86,7 +88,7 @@ fun SoundPreviewButton(
     val labelStyle = metrics.labelStyle
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
-    val focused by interactions.collectIsFocusedAsState()
+    var focused by remember { mutableStateOf(false) }
     val feedback by animateColorAsState(
         MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = when { !enabled -> 0f; pressed -> 0.08f; focused -> 0.12f; else -> 0f }),
         AppAnimations.press(),
@@ -100,6 +102,7 @@ fun SoundPreviewButton(
     val description = stringResource(if (previewing) Res.string.sound_preview_stop_description else Res.string.sound_preview_description)
     Surface(
         modifier = modifier.clip(CircleShape)
+            .onFocusVisibleChanged { focused = it }
             .clickable(interactionSource = interactions, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = description },
         shape = CircleShape,

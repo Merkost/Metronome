@@ -34,7 +34,7 @@
     <string name="unfavourite_preset">%1$sをお気に入りから削除</string>
     <string name="preset_actions">%1$sの操作</string>
     <string name="preset_empty_title">セットアップを保存</string>
-    <string name="preset_empty_body">よく使うセットアップを残しておけます。テンポ、リズム、サウンドを一度保存すれば、すぐに呼び出せます。</string>
+    <string name="preset_empty_body">テンポ、拍子、拍のパターン、音符の分割、カウントインを保存できます。クリック音はすべてのプリセットで共通です。</string>
     <string name="preset_limit_reached">プリセットは50件まで保存できます。新しく保存するには、先にどれかを削除してください。</string>
     <string name="preset_migration_failed">保存したテンポを読み込めませんでした。元の保存データはそのまま残っています。</string>
     <string name="retry">再試行</string>
@@ -52,7 +52,6 @@
     <string name="open_practice_sets">練習セットを開く</string>
     <string name="preset_count">プリセット %1$d/50</string>
     <string name="count_in_on">カウントイン オン</string>
-    <string name="count_in_off">カウントイン オフ</string>
     <string name="current_setup">現在のセットアップ</string>
     <string name="choose_save_action">このプリセットは変更されています。更新するか、元のプリセットを残して新しいプリセットとして保存してください。</string>
     <string name="practice_sets">練習セット</string>
@@ -64,7 +63,7 @@
     <string name="practice_set_name_too_long">名前は80文字以内にしてください。</string>
     <string name="practice_set_steps_required">プリセットを1つ以上追加してください。</string>
     <string name="practice_set_empty_title">ステップで練習</string>
-    <string name="practice_set_empty_body">プリセットをつなげて、時間や小節の目標を設定した練習メニューを作れます。あとは自動で進みます。</string>
+    <string name="practice_set_empty_body">各ステップに時間や小節数の目標を設定し、準備ができたら「次のステップ」をタップします。</string>
     <string name="practice_set_count">セット %1$d/30</string>
     <string name="practice_set_start">セットを開始</string>
     <string name="practice_set_resume">セットを再開</string>
@@ -87,9 +86,9 @@
     <string name="practice_set_unsaved_title">未保存の変更を破棄しますか？</string>
     <string name="practice_set_unsaved_body">このセットへの編集内容は失われます。</string>
     <string name="discard">破棄</string>
-    <string name="add_preset_step">プリセットを追加</string>
+    <string name="add_preset_step">ステップを追加</string>
     <string name="choose_preset">プリセットを選択</string>
-    <string name="practice_set_no_presets">先にプリセットを保存してから、ここでセットを作成してください。</string>
+    <string name="practice_set_no_presets">新しいプリセットはセットと一緒に保存されます。既存のプリセットは変更されません。</string>
     <string name="practice_step_number">ステップ %1$d</string>
     <string name="practice_step_remove">%1$sを削除</string>
     <string name="practice_step_missing">プリセットが利用できません</string>
@@ -114,7 +113,7 @@
     <string name="practice_session_details">セッションの詳細</string>
     <string name="practice_session_finish">セッションを終了</string>
     <string name="practice_session_finish_title">この練習セッションを終了しますか？</string>
-    <string name="practice_session_finish_body">現在のメトロノームの設定はそのまま残ります。</string>
+    <string name="practice_session_finish_body">テンポとリズムはそのままで、カウントインは元の設定に戻ります。</string>
     <string name="practice_session_up_next">この次</string>
     <string name="practice_session_complete">セット完了</string>
     <string name="practice_session_pending">次の小節で切り替わります</string>
@@ -128,12 +127,12 @@
     <string name="whats_new_subtitle">バージョン %1$s</string>
     <string name="whats_new_dismiss">了解</string>
     <string name="whats_new_full_notes">リリースノート全文</string>
-    <string name="whats_new_presets_title">シンプルになったウェルカム画面</string>
-    <string name="whats_new_presets_body">ビジュアル重視の1画面でアプリを紹介し、再生を始めずにメトロノーム画面へ進みます。</string>
-    <string name="whats_new_sets_title">すっきりしたメトロノーム</string>
-    <string name="whats_new_sets_body">BPMと拍を画面の主役にし、設定をわかりやすく整理しました。テンポのショートカットは「テンポを設定」にまとめています。</string>
-    <string name="whats_new_motion_title">より快適な練習</string>
-    <string name="whats_new_motion_body">安定したコントロール、スムーズなシートのスクロール、整理されたサウンドと練習ツール。大きな文字や右から左へのレイアウトにも対応しています。</string>
+    <string name="whats_new_languages_title">新たに10言語に対応</string>
+    <string name="whats_new_languages_body">スペイン語、フランス語、ドイツ語、ポルトガル語（ブラジル）、イタリア語、日本語、韓国語、簡体字中国語、ロシア語、トルコ語。</string>
+    <string name="whats_new_accents_title">フレーズの頭をつかむ</string>
+    <string name="whats_new_accents_body">画面でカウントインを確認し、各フレーズの最初の小節にアクセントを付けられます。</string>
+    <string name="whats_new_timer_title">小節の終わりで停止</string>
+    <string name="whats_new_timer_body">タイマーが切れたときに、小節の最後まで再生してから停止するように設定できます。</string>
     <string name="settings_whats_new">このバージョンの新機能</string>
     <string name="coach_mark_skip">スキップ</string>
 
@@ -173,8 +172,8 @@
     <string name="settings_statistics_backups_description">練習時間、書き出し、読み込み</string>
     <string name="settings_help">ヘルプ</string>
     <string name="settings_latest_updates">最新情報</string>
-    <string name="settings_help_about">ヘルプと情報</string>
-    <string name="settings_help_about_description">ガイド、サポート、アプリ情報</string>
+    <string name="settings_help_about">アプリについて</string>
+    <string name="settings_help_about_description">サポート、評価、バージョン</string>
     <string name="settings_audio">オーディオ</string>
     <string name="settings_preview_pause_hint">再生を一時停止すると、クリック音を試聴できます。</string>
     <string name="settings_click_volume">クリック音量</string>
@@ -202,7 +201,7 @@
     <plurals name="settings_streak_days">
         <item quantity="other">%1$d日</item>
     </plurals>
-    <string name="settings_statistics_note">時間は再生中にカウントされ、一時停止すると保存されます。統計はこのデバイスにのみ保存されます。</string>
+    <string name="settings_statistics_note">練習時間は再生中と一時停止時に保存されます。統計はこの端末にのみ保存されます。</string>
     <string name="settings_reset_description">練習統計を消去します。プリセットと練習セットは保持されます。</string>
     <string name="settings_reset_practice_statistics">練習統計をリセット</string>
     <string name="settings_reset_pause_hint">統計をリセットする前に、再生を一時停止してください。</string>
@@ -220,9 +219,9 @@
     <string name="about_privacy_description">情報の取り扱いについて</string>
 
     <string name="info_tempo_title">テンポ</string>
-    <string name="info_tempo_body">スライダーでテンポを調整するか、タップでテンポを刻むか、BPMを直接入力します。準備ができたら再生を押してください。</string>
+    <string name="info_tempo_body">BPMをタップして数値を入力するか、タップテンポで曲に合わせます。「外観」でスライダーとダイヤルを切り替えられます。</string>
     <string name="info_rhythm_title">リズム</string>
-    <string name="info_rhythm_body">拍をタップすると、アクセント、通常、ミュートの順に切り替わります。塗りつぶされた点はアクセント音で鳴り、外側のリングは現在の拍を追います。</string>
+    <string name="info_rhythm_body">拍をタップすると、強拍、弱拍、ミュートを切り替えられます。「リズム」でアクセントのグループや拍の分割を選んだり、各フレーズの最初の小節を強調したりできます。</string>
     <string name="info_saved_title">保存したセットアップ</string>
     <string name="info_saved_body">プリセットを保存すると、テンポとリズムをいつでも呼び出せます。プリセットを並べて、時間や小節の目標がある練習セットを作れます。</string>
     <string name="info_training_title">トレーニングツール</string>
@@ -269,7 +268,7 @@
     <string name="sound_studio">スタジオ</string>
     <string name="sound_studio_description">クリアで正確な電子クリック音</string>
     <string name="sound_picker_title">クリック音</string>
-    <string name="sound_picker_hint_preview">サウンドを選択します。100 BPMで1小節を試聴できます。</string>
+    <string name="sound_picker_hint_preview">サウンドを選択します。100&#160;BPMで1小節を試聴できます。</string>
     <string name="sound_picker_hint_paused">サウンドを選択します。試聴するには再生を一時停止してください。</string>
     <string name="sound_tone_profile">音色 · 低 → 高</string>
     <string name="sound_preview_named">%1$sを試聴</string>
@@ -334,7 +333,7 @@
         <item quantity="other">%1$s練習 · 連続%2$d日</item>
     </plurals>
     <string name="voice_timer_finished">タイマー終了</string>
-    <string name="voice_timer_steady">着実な%1$d分</string>
+    <string name="voice_timer_steady">%1$d分の練習を達成</string>
     <string name="voice_streak_day">連続%1$d日目</string>
     <string name="voice_timer_finished_line">%1$s。</string>
     <string name="voice_timer_finished_line_streak">%1$s。%2$s。</string>
@@ -388,7 +387,7 @@
         <item quantity="other">%1$dステップ</item>
     </plurals>
     <plurals name="trainer_summary_bars">
-        <item quantity="other">%1$d小節 · ≈ %2$d分</item>
+        <item quantity="other">%1$d小節 · ≈ %2$s</item>
     </plurals>
     <string name="trainer_summary_gap">%1$s · ギャップサイクルごとに1回</string>
     <string name="trainer_summary_manual">%1$s · 好きなタイミングで</string>
@@ -414,7 +413,7 @@
     <string name="coach_shape_title">拍を整える</string>
     <string name="coach_shape_body">円をタップすると、アクセント、通常、ミュートの順に切り替わります。</string>
     <string name="coach_tempo_title">テンポを設定</string>
-    <string name="coach_tempo_body">スライダーをドラッグするか、ボタンを使います。テンポ名をタップすると、プリセット、拍の分割、トレーナーが開きます。</string>
+    <string name="coach_tempo_body">ドラッグしてテンポを調整します。数値をタップすると BPM を入力でき、テンポ名をタップするとプリセットが開きます。</string>
     <string name="coach_play_title">再生の準備完了</string>
     <string name="coach_play_body">再生を押して開始します。タップテンポで曲に合わせることもでき、タイマーが練習時間を記録します。</string>
     <string name="coach_back">戻る</string>
@@ -439,7 +438,7 @@
     <plurals name="trainer_gap_off_fallback">
         <item quantity="other">ギャップトレーナーはオフです · 開始までは%1$d小節ごとにステップします</item>
     </plurals>
-    <string name="trainer_steps_label">ステップ</string>
+    <string name="trainer_steps_label">テンポ変更のタイミング</string>
     <string name="trainer_mode_bars">小節</string>
     <string name="trainer_mode_gap_cycle">ギャップサイクル</string>
     <string name="trainer_mode_manual">タップしたとき</string>
@@ -503,10 +502,9 @@
     <string name="trainer_subdivision_hint">主な拍の間に鳴る、やわらかなクリック</string>
     <string name="trainer_phrase">フレーズ</string>
     <string name="trainer_off">オフ</string>
-    <string name="trainer_config_hint">再生中にテンポを自動で変更します</string>
     <string name="trainer_start">開始</string>
     <string name="trainer_target">目標</string>
-    <string name="trainer_step">変化量</string>
+    <string name="trainer_step">BPMの変化量</string>
     <string name="trainer_every">間隔</string>
     <plurals name="trainer_bars_count">
         <item quantity="other">%1$d小節</item>
@@ -514,7 +512,7 @@
     <string name="trainer_start_button">トレーナーを開始</string>
     <string name="trainer_start_and_play">トレーナーを開始して再生</string>
     <string name="trainer_bpm">BPM</string>
-    <string name="trainer_stop_keep">停止して%1$d BPMを維持</string>
+    <string name="trainer_stop_keep">停止して%1$d&#160;BPMを維持</string>
     <string name="trainer_reset_to">%1$dに戻す</string>
     <string name="trainer_edit_settings">設定を編集</string>
     <string name="trainer_gap_hint">数小節クリックをミュートします。自分で拍を保ちましょう</string>
@@ -527,7 +525,7 @@
     <string name="main_tempo_label">%1$s · %2$s</string>
     <string name="main_exact_tempo_description">テンポ %1$d BPM。正確なテンポを入力</string>
     <string name="main_listen">聴く</string>
-    <string name="main_count_in_caption">%1$d BPM · %2$s</string>
+    <string name="tempo_with_caption">%1$d BPM · %2$s</string>
     <string name="main_click_resting">クリックは休んでいます。拍を保ちましょう。</string>
     <string name="main_tempo_slider_description">テンポ、%1$d BPM</string>
     <string name="main_reset_title">練習統計をリセットしますか？</string>
@@ -566,9 +564,9 @@
     <string name="preset_screen_subtitle">保存したテンポとリズムのセットアップ</string>
     <string name="set_screen_subtitle">プリセットで組む練習メニュー</string>
     <string name="starter_card_title">ウォームアップを試す</string>
-    <string name="starter_card_summary">60 → 72 → 84 BPM · 6分</string>
+    <string name="starter_card_summary">60 → 72 → 84&#160;BPM · 6分</string>
     <string name="starter_card_action">プレビューして編集</string>
-    <string name="starter_editor_hint">下のステップを編集できます。保存するまで、何も追加されません。</string>
+    <string name="starter_editor_hint">短いフレーズを各テンポで繰り返しましょう。ステップをタップすると編集できます。保存するまで何も追加されません。</string>
     <string name="starter_preset_easy_start">ゆっくり始める</string>
     <string name="starter_preset_build_pulse">拍を作る</string>
     <string name="starter_preset_find_flow">流れをつかむ</string>
@@ -632,4 +630,55 @@
     <string name="backup_missing_preset">セットで使われているプリセットが、バックアップに含まれていません。</string>
     <string name="backup_no_room_presets">これらのプリセットを追加する空きがありません。現在のセットアップはそのまま保持されます。</string>
     <string name="backup_no_room_sets">これらのセットを追加する空きがありません。現在のセットアップはそのまま保持されます。</string>
+    <string name="main_error_save_setup">設定を保存できませんでした。もう一度お試しください。</string>
+    <string name="session_storage_notice">このタブを再読み込みすると、設定、練習メニュー、練習時間が消去されます。プリセットと練習セットを残すにはバックアップをコピーしてください。</string>
+    <string name="session_storage_short">このタブを再読み込みするまで有効</string>
+    <string name="tempo_down_one">テンポを1 BPM下げる</string>
+    <string name="tempo_up_one">テンポを1 BPM上げる</string>
+    <string name="tempo_dial">テンポを調整</string>
+    <string name="tempo_options">%1$s。テンポ設定を開く</string>
+    <string name="timer_open">練習タイマーを開く</string>
+    <string name="tap_to_set_tempo">タップしてテンポを設定</string>
+    <string name="tap_tempo_label">タップテンポ</string>
+    <string name="rhythm_reset">拍をリセット</string>
+    <string name="rhythm_grouping">アクセントのパターン</string>
+    <string name="practice_add_current">現在の設定を追加</string>
+    <string name="practice_step_edit_tempo">ステップ%1$dのテンポを変更</string>
+    <string name="practice_tempo_sequence">%1$s BPM</string>
+    <string name="practice_auto_advance">自動で次へ進む</string>
+    <string name="practice_auto_hint">目標を達成すると次の小節で進み、最後の目標で一時停止します。目標なしのステップは手動で進めます。</string>
+    <string name="practice_auto_short">自動</string>
+    <string name="practice_finish_early">このステップはまだ進行中です。終了すると再生が止まり、現在のテンポとリズムは維持されます。</string>
+    <string name="practice_time_progress">%1$s / %2$s</string>
+    <string name="practice_step_next_setup">次：%1$d BPM · %2$s</string>
+    <string name="practice_finish_failed">セッションを終了できませんでした</string>
+    <string name="practice_finish_retry">終了するには再試行してください。キャンセルすると一時停止のままになります。</string>
+    <string name="history_monday">月曜日</string>
+    <string name="history_tuesday">火曜日</string>
+    <string name="history_wednesday">水曜日</string>
+    <string name="history_thursday">木曜日</string>
+    <string name="history_friday">金曜日</string>
+    <string name="history_saturday">土曜日</string>
+    <string name="history_sunday">日曜日</string>
+    <string name="history_previous">前の日</string>
+    <string name="history_next">次の日</string>
+    <string name="history_week">今週</string>
+    <string name="duration_seconds">%1$d秒</string>
+    <string name="streak_explanation">1分以上練習した日が連続記録にカウントされます。</string>
+    <string name="info_shortcuts">キーボードショートカット</string>
+    <string name="info_instrument_keys">メトロノームにフォーカスがあるとき、スペースキーで再生または一時停止します。↑ と ↓ でテンポを、Page Up と Page Down でセットのステップを変更できます。</string>
+    <string name="trainer_swap">開始テンポと目標テンポを入れ替える</string>
+    <string name="trainer_different_tempos">開始テンポと異なる目標テンポを選んでください。</string>
+    <string name="count_in_this_step">このステップのみ、再生前に1小節カウントします。</string>
+    <string name="music_stand">譜面台モード</string>
+    <string name="music_stand_description">離れた場所からも拍が見えます。テンポ操作は非表示になります。</string>
+    <string name="music_stand_exit">譜面台モードを終了</string>
+    <string name="music_stand_time_left">残り時間、%1$s</string>
+    <string name="music_stand_elapsed">演奏時間、%1$s</string>
+    <string name="settings_tempo_control">テンポ操作</string>
+    <string name="settings_tempo_slider">スライダー</string>
+    <string name="settings_tempo_dial">ダイヤル</string>
+    <string name="settings_tempo_save_failed">テンポの操作方法を保存できませんでした。もう一度お試しください。</string>
+    <string name="beat_display_numbers">数字</string>
+    <string name="info_auto_advance">セット中に進行状況バーをタップし、自動進行をオンにすると、今回の練習では目標を達成するたびに次のステップに進みます。最後の目標で再生が一時停止します。</string>
 </resources>

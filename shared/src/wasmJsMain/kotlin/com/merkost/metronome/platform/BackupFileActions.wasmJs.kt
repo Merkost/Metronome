@@ -7,7 +7,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
 import com.merkost.metronome.components.PracticeBackupActions
 import com.merkost.metronome.model.UiText
 import kotlinx.coroutines.CancellationException
@@ -34,13 +35,10 @@ actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onI
             working = true
             scope.launch {
                 try {
-                    clipboard.setText(AnnotatedString(export()))
-                    onMessage(UiText.of(Res.string.backup_copied))
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    onMessage(UiText.of(Res.string.backup_copy_failed))
-                } finally { working = false }
+                    onMessage(copyWebBackup(export))
+                } finally {
+                    working = false
+                }
             }
         },
         onImport = {
@@ -53,3 +51,21 @@ actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onI
         importDescription = stringResource(Res.string.backup_paste_description),
     )
 }
+
+internal suspend fun copyWebBackup(export: suspend () -> String): UiText {
+    return try {
+        val text = export()
+        val copied = suspendCancellableCoroutine { continuation ->
+            writeToClipboard(text) { success -> continuation.resume(success) }
+        }
+        UiText.of(if (copied) Res.string.backup_copied else Res.string.backup_copy_failed)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        UiText.of(Res.string.backup_copy_failed)
+    }
+}
+
+@OptIn(kotlin.js.ExperimentalWasmJsInterop::class)
+private fun writeToClipboard(text: String, complete: (Boolean) -> Unit): Unit =
+    js("Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => complete(true), () => complete(false))")

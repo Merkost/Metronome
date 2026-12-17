@@ -34,7 +34,7 @@
     <string name="unfavourite_preset">Unfavourite %1$s</string>
     <string name="preset_actions">Actions for %1$s</string>
     <string name="preset_empty_title">Save a setup</string>
-    <string name="preset_empty_body">Keep the setups you return to. Save a tempo, rhythm and sound once, then bring it back in one click.</string>
+    <string name="preset_empty_body">Save your tempo, meter, beat pattern, subdivision and count-in. The click sound stays the same across presets.</string>
     <string name="preset_limit_reached">You can keep up to 50 presets. Delete one before saving another.</string>
     <string name="preset_migration_failed">Saved tempos could not be imported. Your original saved tempos are still safe.</string>
     <string name="retry">Retry</string>
@@ -52,7 +52,6 @@
     <string name="open_practice_sets">Open practice sets</string>
     <string name="preset_count">%1$d of 50 presets</string>
     <string name="count_in_on">Count-in on</string>
-    <string name="count_in_off">Count-in off</string>
     <string name="current_setup">Current setup</string>
     <string name="choose_save_action">This preset has changed. Update it, or keep the original and save a new preset.</string>
     <string name="practice_sets">Practice sets</string>
@@ -64,7 +63,7 @@
     <string name="practice_set_name_too_long">Keep the name to 80 characters or fewer.</string>
     <string name="practice_set_steps_required">Add at least one preset.</string>
     <string name="practice_set_empty_title">Practice in steps</string>
-    <string name="practice_set_empty_body">Chain presets into a routine with time or bar goals, then let it run hands-free.</string>
+    <string name="practice_set_empty_body">Choose a time or bar goal for each step. Tap Next step when you’re ready.</string>
     <string name="practice_set_count">%1$d of 30 sets</string>
     <string name="practice_set_start">Start set</string>
     <string name="practice_set_resume">Resume set</string>
@@ -87,9 +86,9 @@
     <string name="practice_set_unsaved_title">Discard unsaved changes?</string>
     <string name="practice_set_unsaved_body">Your edits to this set will be lost.</string>
     <string name="discard">Discard</string>
-    <string name="add_preset_step">Add preset</string>
+    <string name="add_preset_step">Add step</string>
     <string name="choose_preset">Choose a preset</string>
-    <string name="practice_set_no_presets">Save a preset first, then return here to build a set.</string>
+    <string name="practice_set_no_presets">New presets are saved with the set. Existing presets stay unchanged.</string>
     <string name="practice_step_number">Step %1$d</string>
     <string name="practice_step_remove">Remove %1$s</string>
     <string name="practice_step_missing">Preset unavailable</string>
@@ -114,7 +113,7 @@
     <string name="practice_session_details">Session details</string>
     <string name="practice_session_finish">Finish session</string>
     <string name="practice_session_finish_title">Finish this practice session?</string>
-    <string name="practice_session_finish_body">Your current metronome setup will stay in place.</string>
+    <string name="practice_session_finish_body">Tempo and rhythm stay the same. Your usual count-in returns.</string>
     <string name="practice_session_up_next">Up next</string>
     <string name="practice_session_complete">Set complete</string>
     <string name="practice_session_pending">Changing at the next bar</string>
@@ -128,12 +127,12 @@
     <string name="whats_new_subtitle">Version %1$s</string>
     <string name="whats_new_dismiss">Got it</string>
     <string name="whats_new_full_notes">Full release notes</string>
-    <string name="whats_new_presets_title">A simpler welcome.</string>
-    <string name="whats_new_presets_body">One graphic screen introduces the app, then opens the instrument without starting playback.</string>
-    <string name="whats_new_sets_title">A cleaner instrument.</string>
-    <string name="whats_new_sets_body">BPM and the beat take centre stage, with clearer Settings and tempo shortcuts in Set tempo.</string>
-    <string name="whats_new_motion_title">Smoother practice.</string>
-    <string name="whats_new_motion_body">Stable controls, better sheet scrolling and cleaner sound and practice tools, including large-text and right-to-left layouts.</string>
+    <string name="whats_new_languages_title">Ten more languages</string>
+    <string name="whats_new_languages_body">Spanish, French, German, Brazilian Portuguese, Italian, Japanese, Korean, Simplified Chinese, Russian and Turkish.</string>
+    <string name="whats_new_accents_title">Find the downbeat</string>
+    <string name="whats_new_accents_body">Follow the count-in on screen and accent the first bar of each phrase.</string>
+    <string name="whats_new_timer_title">Finish on the beat</string>
+    <string name="whats_new_timer_body">Set your timer to stop playback at the end of the bar.</string>
     <string name="settings_whats_new">What&apos;s new in this version</string>
     <string name="coach_mark_skip">Skip</string>
 
@@ -173,8 +172,8 @@
     <string name="settings_statistics_backups_description">Practice time, export &amp; import</string>
     <string name="settings_help">Help</string>
     <string name="settings_latest_updates">Latest updates</string>
-    <string name="settings_help_about">Help &amp; about</string>
-    <string name="settings_help_about_description">Guide, support &amp; app information</string>
+    <string name="settings_help_about">About</string>
+    <string name="settings_help_about_description">Support, ratings &amp; app version</string>
     <string name="settings_audio">Audio</string>
     <string name="settings_preview_pause_hint">Pause playback to preview a click.</string>
     <string name="settings_click_volume">Click volume</string>
@@ -203,7 +202,7 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
-    <string name="settings_statistics_note">Time counts during playback and is saved when you pause. Statistics stay on this device.</string>
+    <string name="settings_statistics_note">Practice time is saved during playback and when you pause. Statistics stay on this device.</string>
     <string name="settings_reset_description">Clear practice statistics. Your presets and practice sets are kept.</string>
     <string name="settings_reset_practice_statistics">Reset practice statistics</string>
     <string name="settings_reset_pause_hint">Pause playback before resetting your statistics.</string>
@@ -221,9 +220,9 @@
     <string name="about_privacy_description">How your information is handled</string>
 
     <string name="info_tempo_title">Tempo</string>
-    <string name="info_tempo_body">Slide the tempo, tap a rhythm or enter an exact BPM. Press Play when you&apos;re ready.</string>
+    <string name="info_tempo_body">Tap the BPM to enter a number, or use Tap tempo to match a song. In Appearance, choose a slider or a dial.</string>
     <string name="info_rhythm_title">Rhythm</string>
-    <string name="info_rhythm_body">Tap a beat to cycle accent, normal and mute. A filled dot plays the accent sound; the outer ring follows the active beat.</string>
+    <string name="info_rhythm_body">Tap a beat to accent, soften or mute it. Open Rhythm to group accents, set subdivisions or mark the first bar of each phrase.</string>
     <string name="info_saved_title">Saved setups</string>
     <string name="info_saved_body">Save a preset to return to a tempo and rhythm. Arrange presets into a practice set with time or bar goals.</string>
     <string name="info_training_title">Training tools</string>
@@ -270,7 +269,7 @@
     <string name="sound_studio">Studio</string>
     <string name="sound_studio_description">Clean, precise electronic click</string>
     <string name="sound_picker_title">Click sound</string>
-    <string name="sound_picker_hint_preview">Choose a sound. Preview one bar at 100 BPM.</string>
+    <string name="sound_picker_hint_preview">Choose a sound. Preview one bar at 100&#160;BPM.</string>
     <string name="sound_picker_hint_paused">Choose a sound. Pause playback to preview.</string>
     <string name="sound_tone_profile">Tone profile · low → high</string>
     <string name="sound_preview_named">Preview %1$s</string>
@@ -336,7 +335,7 @@
         <item quantity="other">%1$s practiced · %2$d-day streak</item>
     </plurals>
     <string name="voice_timer_finished">Timer finished</string>
-    <string name="voice_timer_steady">A steady %1$d</string>
+    <string name="voice_timer_steady">%1$d min done</string>
     <string name="voice_streak_day">Day %1$d in a row</string>
     <string name="voice_timer_finished_line">%1$s.</string>
     <string name="voice_timer_finished_line_streak">%1$s. %2$s.</string>
@@ -396,8 +395,8 @@
         <item quantity="other">%1$d steps</item>
     </plurals>
     <plurals name="trainer_summary_bars">
-        <item quantity="one">%1$d bar · ≈ %2$d min</item>
-        <item quantity="other">%1$d bars · ≈ %2$d min</item>
+        <item quantity="one">%1$d bar · ≈ %2$s</item>
+        <item quantity="other">%1$d bars · ≈ %2$s</item>
     </plurals>
     <string name="trainer_summary_gap">%1$s · one after each gap cycle</string>
     <string name="trainer_summary_manual">%1$s · you choose when</string>
@@ -423,7 +422,7 @@
     <string name="coach_shape_title">Shape your beat</string>
     <string name="coach_shape_body">Tap any circle to cycle accented, normal, and muted beats.</string>
     <string name="coach_tempo_title">Set your tempo</string>
-    <string name="coach_tempo_body">Drag the slider or use the buttons. The tempo name opens presets, subdivisions, and trainers.</string>
+    <string name="coach_tempo_body">Drag to adjust the tempo. Tap the number for exact BPM or the tempo name for presets.</string>
     <string name="coach_play_title">Ready to play</string>
     <string name="coach_play_body">Hit play to start. Tap Tempo matches any song, and the timer tracks your practice.</string>
     <string name="coach_back">Back</string>
@@ -451,7 +450,7 @@
         <item quantity="one">Gap trainer is off · steps every %1$d bar until it starts</item>
         <item quantity="other">Gap trainer is off · steps every %1$d bars until it starts</item>
     </plurals>
-    <string name="trainer_steps_label">Steps</string>
+    <string name="trainer_steps_label">When to change tempo</string>
     <string name="trainer_mode_bars">Bars</string>
     <string name="trainer_mode_gap_cycle">Gap cycle</string>
     <string name="trainer_mode_manual">When I tap</string>
@@ -517,10 +516,9 @@
     <string name="trainer_subdivision_hint">Softer clicks between the main beats</string>
     <string name="trainer_phrase">Phrase</string>
     <string name="trainer_off">Off</string>
-    <string name="trainer_config_hint">Changes tempo automatically while you play</string>
     <string name="trainer_start">Start</string>
     <string name="trainer_target">Target</string>
-    <string name="trainer_step">Step</string>
+    <string name="trainer_step">BPM change</string>
     <string name="trainer_every">Every</string>
     <plurals name="trainer_bars_count">
         <item quantity="one">%1$d bar</item>
@@ -529,7 +527,7 @@
     <string name="trainer_start_button">Start trainer</string>
     <string name="trainer_start_and_play">Start trainer &amp; play</string>
     <string name="trainer_bpm">BPM</string>
-    <string name="trainer_stop_keep">Stop, keep %1$d BPM</string>
+    <string name="trainer_stop_keep">Stop, keep %1$d&#160;BPM</string>
     <string name="trainer_reset_to">Reset to %1$d</string>
     <string name="trainer_edit_settings">Edit settings</string>
     <string name="trainer_gap_hint">Mutes the click for some bars — keep time yourself</string>
@@ -542,7 +540,7 @@
     <string name="main_tempo_label">%1$s · %2$s</string>
     <string name="main_exact_tempo_description">Tempo %1$d BPM. Enter exact tempo</string>
     <string name="main_listen">Listen</string>
-    <string name="main_count_in_caption">%1$d BPM · %2$s</string>
+    <string name="tempo_with_caption">%1$d BPM · %2$s</string>
     <string name="main_click_resting">The click is resting. Keep the pulse.</string>
     <string name="main_tempo_slider_description">Tempo, %1$d BPM</string>
     <string name="main_reset_title">Reset practice statistics?</string>
@@ -581,9 +579,9 @@
     <string name="preset_screen_subtitle">Saved tempo and rhythm setups</string>
     <string name="set_screen_subtitle">Routines made of your presets</string>
     <string name="starter_card_title">Try a warm-up</string>
-    <string name="starter_card_summary">60 → 72 → 84 BPM · 6 min</string>
+    <string name="starter_card_summary">60 → 72 → 84&#160;BPM · 6&#160;min</string>
     <string name="starter_card_action">Preview &amp; edit</string>
-    <string name="starter_editor_hint">Edit the steps below. Nothing is added until you save.</string>
+    <string name="starter_editor_hint">Repeat a short passage at each tempo. Tap a step to edit it. Nothing is added until you save.</string>
     <string name="starter_preset_easy_start">Easy start</string>
     <string name="starter_preset_build_pulse">Build the pulse</string>
     <string name="starter_preset_find_flow">Find your flow</string>
@@ -654,4 +652,55 @@
     <string name="backup_missing_preset">The backup is missing a preset used by a set.</string>
     <string name="backup_no_room_presets">There isn&apos;t enough room for these presets. Your current setups are kept.</string>
     <string name="backup_no_room_sets">There isn&apos;t enough room for these sets. Your current setups are kept.</string>
+    <string name="main_error_save_setup">Couldn’t save your setup. Try again.</string>
+    <string name="session_storage_notice">Reloading this tab clears your settings, setups and practice time. Copy a backup to keep your presets and sets.</string>
+    <string name="session_storage_short">Saved until you reload this tab</string>
+    <string name="tempo_down_one">Decrease tempo by 1 BPM</string>
+    <string name="tempo_up_one">Increase tempo by 1 BPM</string>
+    <string name="tempo_dial">Adjust tempo</string>
+    <string name="tempo_options">%1$s. Open tempo controls</string>
+    <string name="timer_open">Open practice timer</string>
+    <string name="tap_to_set_tempo">Tap to set tempo</string>
+    <string name="tap_tempo_label">Tap tempo</string>
+    <string name="rhythm_reset">Reset beats</string>
+    <string name="rhythm_grouping">Accent pattern</string>
+    <string name="practice_add_current">Add current setup</string>
+    <string name="practice_step_edit_tempo">Change tempo for step %1$d</string>
+    <string name="practice_tempo_sequence">%1$s BPM</string>
+    <string name="practice_auto_advance">Advance automatically</string>
+    <string name="practice_auto_hint">Change at the next bar after each goal. Pause at the last goal. Open-ended steps wait for you.</string>
+    <string name="practice_auto_short">Auto</string>
+    <string name="practice_finish_early">This step is still in progress. Finishing stops playback and keeps the current tempo and rhythm.</string>
+    <string name="practice_time_progress">%1$s / %2$s</string>
+    <string name="practice_step_next_setup">Next: %1$d BPM · %2$s</string>
+    <string name="practice_finish_failed">Couldn’t finish the session</string>
+    <string name="practice_finish_retry">Try again to finish, or cancel to keep the session paused.</string>
+    <string name="history_monday">Monday</string>
+    <string name="history_tuesday">Tuesday</string>
+    <string name="history_wednesday">Wednesday</string>
+    <string name="history_thursday">Thursday</string>
+    <string name="history_friday">Friday</string>
+    <string name="history_saturday">Saturday</string>
+    <string name="history_sunday">Sunday</string>
+    <string name="history_previous">Previous day</string>
+    <string name="history_next">Next day</string>
+    <string name="history_week">This week</string>
+    <string name="duration_seconds">%1$d s</string>
+    <string name="streak_explanation">A day counts toward your streak after one minute of practice.</string>
+    <string name="info_shortcuts">Keyboard shortcuts</string>
+    <string name="info_instrument_keys">With the metronome focused, press Space to play or pause. Use ↑ and ↓ for tempo. Page Up and Page Down move between steps in a set.</string>
+    <string name="trainer_swap">Swap start and target tempos</string>
+    <string name="trainer_different_tempos">Choose a target different from the start.</string>
+    <string name="count_in_this_step">One bar before playback, for this step only.</string>
+    <string name="music_stand">Music stand</string>
+    <string name="music_stand_description">See each beat from a distance. Tempo controls are hidden.</string>
+    <string name="music_stand_exit">Exit music stand</string>
+    <string name="music_stand_time_left">Time left, %1$s</string>
+    <string name="music_stand_elapsed">Playing time, %1$s</string>
+    <string name="settings_tempo_control">Tempo control</string>
+    <string name="settings_tempo_slider">Slider</string>
+    <string name="settings_tempo_dial">Dial</string>
+    <string name="settings_tempo_save_failed">Couldn’t save your tempo control. Try again.</string>
+    <string name="beat_display_numbers">Numbers</string>
+    <string name="info_auto_advance">Tap the progress bar during a set. Turn on automatic changes for this session to move to the next step after each goal. The last goal pauses playback.</string>
 </resources>

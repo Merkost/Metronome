@@ -15,8 +15,8 @@ data class MetronomeState(
         Beat.LOW
     ),
     val playing: Boolean = false,
-    var rhythm: Int = 80,
-    var stopWatchState: StopWatchState = StopWatchState(),
+    val rhythm: Int = DEFAULT_BPM,
+    val stopWatchState: StopWatchState = StopWatchState(),
     val timeSignature: TimeSignature = TimeSignature.FOUR_FOUR,
     val subdivision: Subdivision = Subdivision.QUARTER,
 ) {
@@ -26,12 +26,6 @@ data class MetronomeState(
 
     val beatDuration: Duration
         get() = (60_000.0 / rhythm).milliseconds
-
-    fun updateRhythm(newRhythm: Int): MetronomeState {
-        return this.copy(
-            rhythm = newRhythm,
-        )
-    }
 
     val tempoName: String
         get() = when {

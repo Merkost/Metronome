@@ -1,41 +1,41 @@
 package com.merkost.metronome.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.merkost.metronome.components.MainShortcuts
-import com.merkost.metronome.model.ClickSound
 import com.merkost.metronome.model.Beat
+import com.merkost.metronome.model.ClickSound
 import com.merkost.metronome.model.MetronomeState
 import com.merkost.metronome.model.Subdivision
 import com.merkost.metronome.model.TimeSignature
@@ -46,6 +46,26 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class HomeRhythmLayoutTest {
+    @Test
+    fun accessibilityWordmarkDoesNotLoseItsLastLetters() = runComposeUiTest {
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(1f, 1.55f)) {
+                MaterialTheme {
+                    Box(Modifier.width(402.dp)) {
+                        InstrumentHeader(null, "7/8", false, false, {}, {}, {}, {}, {})
+                    }
+                }
+            }
+        }
+        val layouts = mutableListOf<TextLayoutResult>()
+        onNode(hasText("Metronome"), useUnmergedTree = true).assertIsDisplayed()
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val label = layouts.single()
+        assertTrue(!label.isLineEllipsized(0))
+        assertTrue(!label.multiParagraph.didExceedMaxLines)
+        assertTrue(label.multiParagraph.intrinsics.maxIntrinsicWidth <= label.size.width + 1f)
+    }
+
     @Test
     fun practiceAndSoundHaveEqualHeightWhenThePracticeCaptionWraps() = runComposeUiTest {
         mainClock.autoAdvance = false
@@ -154,7 +174,9 @@ class HomeRhythmLayoutTest {
                                 { countCalls++; countIn.value = it },
                                 { meterCalls++; state.value = state.value.copy(timeSignature = it, beats = it.defaultBeats) },
                                 { subdivisionCalls++; state.value = state.value.copy(subdivision = it) },
-                                { index, beat -> beatCalls++; state.value = state.value.copy(beats = state.value.beats.toMutableList().apply { set(index, beat.next()) }) })
+                                { index, beat -> beatCalls++; state.value = state.value.copy(beats = state.value.beats.toMutableList().apply { set(index, beat.next()) }) },
+                                { beats -> state.value = state.value.copy(beats = beats) },
+                            )
                         }
                     }
                 }
@@ -170,10 +192,19 @@ class HomeRhythmLayoutTest {
         mainClock.advanceTimeBy(2000); waitForIdle()
         assertEquals(1, meterCalls)
         assertEquals(TimeSignature.SEVEN_EIGHT, state.value.timeSignature)
-        onNode(hasContentDescription("Beat 1: accented")).performClick()
+        fun firstBeat(state: String) = hasContentDescription("Beat 1") and
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, state)
+        onNode(firstBeat("accented")).performClick()
         mainClock.advanceTimeBy(2000); waitForIdle()
         assertEquals(1, beatCalls)
         assertEquals(Beat.LOW, state.value.beats.first())
+        onNode(firstBeat("normal")).assertExists()
+        onNode(hasText("2 + 2 + 3")).performClick()
+        mainClock.advanceTimeBy(500)
+        waitForIdle()
+        assertEquals(listOf(Beat.HIGH, Beat.LOW, Beat.HIGH, Beat.LOW, Beat.HIGH, Beat.LOW, Beat.LOW), state.value.beats)
+        onNode(hasText("Reset beats")).performClick()
+        assertEquals(TimeSignature.SEVEN_EIGHT.defaultBeats, state.value.beats)
         onNode(hasText("Triplets")).performClick()
         assertEquals(1, subdivisionCalls)
         assertEquals(Subdivision.TRIPLET, state.value.subdivision)
@@ -192,7 +223,7 @@ class HomeRhythmLayoutTest {
                 MaterialTheme(colorScheme = AppColorScheme.MELROSE.darkColor) {
                     Box(Modifier.width(320.dp).height(640.dp).background(MaterialTheme.colorScheme.surface).testTag("viewport")) {
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp)) {
-                            RhythmContent(MetronomeState(timeSignature = TimeSignature.SEVEN_EIGHT, beats = TimeSignature.SEVEN_EIGHT.defaultBeats), -1, true, {}, {}, {}, { _, _ -> })
+                            RhythmContent(MetronomeState(timeSignature = TimeSignature.SEVEN_EIGHT, beats = TimeSignature.SEVEN_EIGHT.defaultBeats), -1, true, {}, {}, {}, { _, _ -> }, {})
                         }
                     }
                 }

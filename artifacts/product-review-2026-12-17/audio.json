@@ -1,0 +1,154 @@
+{
+  "method": "FFmpeg float PCM at original sample rate and channel count. Per-channel sample peaks and maximum RMS over all contiguous 10 ms windows. Channel order follows source. Static assets only.",
+  "measurements": [
+    {
+      "file": "clave.wav",
+      "rateHz": 48000,
+      "channels": 1,
+      "peakDbfs": [
+        -6.94
+      ],
+      "loudest10msRmsDbfs": [
+        -14.85
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    },
+    {
+      "file": "clave_accent.wav",
+      "rateHz": 48000,
+      "channels": 1,
+      "peakDbfs": [
+        -5.04
+      ],
+      "loudest10msRmsDbfs": [
+        -13.17
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    },
+    {
+      "file": "click.mp3",
+      "rateHz": 24000,
+      "channels": 2,
+      "peakDbfs": [
+        -4.76,
+        -6.49
+      ],
+      "loudest10msRmsDbfs": [
+        -15.0,
+        -16.3
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    },
+    {
+      "file": "metronome.wav",
+      "rateHz": 44100,
+      "channels": 2,
+      "peakDbfs": [
+        -10.29,
+        -16.54
+      ],
+      "loudest10msRmsDbfs": [
+        -22.51,
+        -28.74
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    },
+    {
+      "file": "rim.wav",
+      "rateHz": 48000,
+      "channels": 1,
+      "peakDbfs": [
+        -6.94
+      ],
+      "loudest10msRmsDbfs": [
+        -18.26
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    },
+    {
+      "file": "rim_accent.wav",
+      "rateHz": 48000,
+      "channels": 1,
+      "peakDbfs": [
+        -5.04
+      ],
+      "loudest10msRmsDbfs": [
+        -15.89
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    },
+    {
+      "file": "soft.wav",
+      "rateHz": 48000,
+      "channels": 1,
+      "peakDbfs": [
+        -6.94
+      ],
+      "loudest10msRmsDbfs": [
+        -13.29
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    },
+    {
+      "file": "soft_accent.wav",
+      "rateHz": 48000,
+      "channels": 1,
+      "peakDbfs": [
+        -5.04
+      ],
+      "loudest10msRmsDbfs": [
+        -11.52
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    },
+    {
+      "file": "studio.wav",
+      "rateHz": 48000,
+      "channels": 1,
+      "peakDbfs": [
+        -6.94
+      ],
+      "loudest10msRmsDbfs": [
+        -17.06
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    },
+    {
+      "file": "studio_accent.wav",
+      "rateHz": 48000,
+      "channels": 1,
+      "peakDbfs": [
+        -5.04
+      ],
+      "loudest10msRmsDbfs": [
+        -14.82
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    },
+    {
+      "file": "wood.mp3",
+      "rateHz": 24000,
+      "channels": 2,
+      "peakDbfs": [
+        -1.67,
+        -0.47
+      ],
+      "loudest10msRmsDbfs": [
+        -6.95,
+        -5.84
+      ],
+      "sameIosSource": true,
+      "sameWebSource": true
+    }
+  ]
+}

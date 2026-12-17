@@ -1,5 +1,8 @@
 package com.merkost.metronome.di
 
+import com.merkost.metronome.backup.PracticeBackupRepository
+import com.merkost.metronome.components.SessionBackup
+import com.merkost.metronome.platform.copyWebBackup
 import com.merkost.metronome.platform.WasmMotionPreferences
 import com.merkost.metronome.platform.MotionPreferences
 import com.merkost.metronome.engine.MetronomePlayer
@@ -24,6 +27,10 @@ import org.koin.dsl.module
 val wasmJsModule = module {
     single<ReleaseLogTreeProvider> { ReleaseLogTreeProvider { null } }
     single { createDataStore() }
+    single<SessionBackup> {
+        val repository = get<PracticeBackupRepository>()
+        SessionBackup { copyWebBackup(repository::export) }
+    }
     single<MetronomePlayer> { MetronomePlayerWasm() }
     single<MetronomePlayer>(named("soundPreview")) { MetronomePlayerWasm("preview") }
     single<PlatformActions> { WasmPlatformActions() }

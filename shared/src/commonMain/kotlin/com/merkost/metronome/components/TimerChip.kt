@@ -1,39 +1,24 @@
 package com.merkost.metronome.components
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Check
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Timer
 import com.merkost.metronome.ui.AppAnimations
-import com.merkost.metronome.ui.progressRingSize
 import com.merkost.metronome.ui.pulseOnAppear
-import com.merkost.metronome.ui.spacingMedium
-import com.merkost.metronome.ui.spacingSmall
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.main_timer_done
+import metronome.shared.generated.resources.timer_open
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
-private sealed interface TimerChipMode {
-    data class Stopwatch(val elapsed: Long) : TimerChipMode
-    data class Countdown(val remaining: Long, val goal: Long, val dimmed: Boolean) : TimerChipMode
-    data object Done : TimerChipMode
-}
+private enum class TimerMode { Elapsed, Countdown, Done }
 
 @Composable
 fun TimerChip(
@@ -45,82 +30,38 @@ fun TimerChip(
     onClick: () -> Unit,
 ) {
     val mode = when {
-        timerGoal == null -> TimerChipMode.Stopwatch(stopWatchElapsed)
-        timerRemaining <= 0L -> TimerChipMode.Done
-        else -> TimerChipMode.Countdown(timerRemaining, timerGoal, dimmed = !isPlaying)
+        timerGoal == null -> TimerMode.Elapsed
+        timerRemaining <= 0L -> TimerMode.Done
+        else -> TimerMode.Countdown
     }
-
-    MySecondaryButton(
+    val label = when (mode) {
+        TimerMode.Elapsed -> TimestampMillisecondsFormatter.format(stopWatchElapsed)
+        TimerMode.Countdown -> TimestampMillisecondsFormatter.countdown(timerRemaining)
+        TimerMode.Done -> stringResource(Res.string.main_timer_done)
+    }
+    TransportAction(
+        description = stringResource(Res.string.timer_open),
         onClick = onClick,
-        shape = RoundedCornerShape(50),
         modifier = modifier,
+        status = label,
     ) {
-        AnimatedContent(
-            targetState = mode,
-            transitionSpec = { AppAnimations.fadeScaleTransform },
-            contentKey = { it::class },
-            label = "timerChipMode"
-        ) { current ->
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(spacingSmall, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(spacingMedium)
-            ) {
-                when (current) {
-                    is TimerChipMode.Stopwatch -> {
-                        Icon(Lucide.Timer, contentDescription = null)
-                        Text(
-                            text = TimestampMillisecondsFormatter.format(current.elapsed),
-                            maxLines = 1,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                            autoSize = TextAutoSize.StepBased(10.sp, 18.sp),
-                        )
-                    }
-
-                    is TimerChipMode.Countdown -> {
-                        val contentColor = if (current.dimmed) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.primary
-                        }
-                        ProgressRing(
-                            progress = 1f - current.remaining.toFloat() / current.goal.toFloat(),
-                            color = contentColor,
-                        )
-                        Text(
-                            text = TimestampMillisecondsFormatter.format(current.remaining),
-                            maxLines = 1,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = contentColor,
-                            autoSize = TextAutoSize.StepBased(10.sp, 18.sp),
-                        )
-                    }
-
-                    is TimerChipMode.Done -> {
-                        Box(
-                            modifier = Modifier
-                                .size(progressRingSize)
-                                .pulseOnAppear(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                Lucide.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                        Text(
-                            text = stringResource(Res.string.main_timer_done),
-                            maxLines = 1,
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.primary,
-                            autoSize = TextAutoSize.StepBased(10.sp, 18.sp),
-                        )
-                    }
-                }
+        AnimatedContent(mode, transitionSpec = { AppAnimations.fadeScaleTransform }, label = "timerMode") { current ->
+            when (current) {
+                TimerMode.Elapsed -> Icon(Lucide.Timer, null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(transportIconSize))
+                TimerMode.Done -> Icon(Lucide.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(transportIconSize).pulseOnAppear())
+                TimerMode.Countdown -> ProgressRing(
+                    progress = 1f - timerRemaining.toFloat() / (timerGoal ?: 1L).coerceAtLeast(1L),
+                    color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(transportIconSize),
+                )
             }
         }
+        TransportLabel(label)
     }
+}
+
+@Preview
+@Composable
+private fun TimerChipPreview() {
+    MaterialTheme { TimerChip(Modifier.size(110.dp, 85.dp), 0L, 60_000L, 24_000L, true, {}) }
 }

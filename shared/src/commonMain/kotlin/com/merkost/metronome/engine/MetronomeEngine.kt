@@ -6,15 +6,12 @@ import com.merkost.metronome.model.phraseBeat
 import com.merkost.metronome.platform.AudioFocusController
 import com.merkost.metronome.platform.HapticProvider
 import com.merkost.metronome.viewModels.MetronomeViewModel
-import com.merkost.metronome.viewModels.repeat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.asFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -121,14 +118,19 @@ class MetronomeEngine(
                                     }
                                     timeline.advance(interval)
                                 }
-                                viewModel.onCountInTick(0)
                             }
                             isRestart = true
 
-                            createBeatsSequence(beatsCount).collect { index ->
+                            while (playbackContext.isActive) {
+                                val index = beatCount
                                 val beatStart = timeline.deadline
                                 delayUntil(beatStart)
+                                if (index == 0) {
+                                    if (barNumber == 0) viewModel.onCountInTick(0)
+                                    else viewModel.onBarCompleted(barNumber)
+                                }
                                 val state = viewModel.metronomeState.value
+                                if (!state.playing || state.beats.size != beatsCount) break
                                 val beat = phraseBeat(state.beats[index], index, barNumber, viewModel.phraseLength.value)
                                 val stereo = viewModel.currentStereo.value
                                 val volume = viewModel.clickVolume.value * focusGain
@@ -180,10 +182,9 @@ class MetronomeEngine(
                                 if (beatCount >= beatsCount) {
                                     beatCount = 0
                                     barNumber++
-                                    viewModel.onBarCompleted(barNumber)
                                 }
 
-                                if (interval > LONG_BEAT_GAP && state.subdivision.clicksPerBeat == 1) {
+                                if (interval >= LONG_BEAT_GAP && state.subdivision.clicksPerBeat == 1) {
                                     delayUntil(beatStart + interval / 2)
                                     player.keepAlive()
                                 }
@@ -215,7 +216,4 @@ class MetronomeEngine(
         stop()
         player.release()
     }
-
-    private fun createBeatsSequence(beatsCount: Int): Flow<Int> =
-        (0 until beatsCount).asSequence().repeat().asFlow()
 }

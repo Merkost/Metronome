@@ -9,12 +9,18 @@ import com.merkost.metronome.model.Subdivision
 import com.merkost.metronome.model.TimeSignature
 import com.merkost.metronome.platform.AppVersionInfo
 import com.merkost.metronome.platform.AppVersionProvider
-import com.merkost.metronome.platform.HapticProvider
 import com.merkost.metronome.platform.AudioFocusController
 import com.merkost.metronome.platform.AudioFocusEvent
-import com.merkost.metronome.platform.NoopAudioFocusController
+import com.merkost.metronome.platform.HapticProvider
+import com.merkost.metronome.practiceSets.DataStorePracticeSessionRepository
+import com.merkost.metronome.practiceSets.PracticePlaybackIntent
+import com.merkost.metronome.practiceSets.PracticeSessionController
+import com.merkost.metronome.practiceSets.PracticeSet
+import com.merkost.metronome.practiceSets.PracticeSetStep
+import com.merkost.metronome.practiceSets.PracticeStepTarget
 import com.merkost.metronome.presets.DataStorePracticePresetRepository
 import com.merkost.metronome.presets.InMemoryPreferencesDataStore
+import com.merkost.metronome.presets.PracticePresetDraft
 import com.merkost.metronome.review.InAppReviewRequester
 import com.merkost.metronome.review.ReviewPromptCoordinator
 import com.merkost.metronome.review.ReviewPromptRecord
@@ -43,6 +49,166 @@ import kotlin.time.TimeSource
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MetronomePulseIntegrationTest {
+    @Test
+    fun automaticStepsChangeMeterOnTheFirstDownbeatAndPauseAtTheLastGoal() = runTest {
+        fixture(warmUpLead = 200.milliseconds) { state ->
+            val model = state.viewModel
+            model.startPracticeSet(routine(PracticeStepTarget.Bars(8), PracticeStepTarget.Bars(1), PracticeStepTarget.Bars(1)))
+            runCurrent()
+            assertEquals(false, model.practiceSessionState.value.autoAdvance)
+            model.setAutoAdvance(true)
+            step(state, 200)
+            repeat(31) { step(state, 500) }
+            assertEquals(32, state.player.beats.size)
+            assertEquals(120, model.metronomeState.value.rhythm)
+            assertEquals(7, model.practiceSessionState.value.session?.completedBars)
+            step(state, 500)
+            assertEquals(33, state.player.beats.size)
+            assertEquals(Beat.LOW, state.player.beats.last())
+            assertEquals(150, model.metronomeState.value.rhythm)
+            assertEquals(TimeSignature.THREE_FOUR, model.metronomeState.value.timeSignature)
+            assertEquals(1, model.practiceSessionState.value.session?.currentStepIndex)
+            assertEquals(0L, model.practiceSessionState.value.session?.elapsedMillis)
+            repeat(3) { step(state, 400) }
+            assertEquals(36, state.player.beats.size)
+            assertEquals(100, model.metronomeState.value.rhythm)
+            assertEquals(Beat.HIGH, state.player.beats.last())
+            repeat(4) { step(state, 600) }
+            assertEquals(39, state.player.beats.size)
+            assertEquals(false, model.metronomeState.value.playing)
+            val last = requireNotNull(model.practiceSessionState.value.session)
+            assertEquals(2, last.currentStepIndex)
+            assertEquals(1, last.completedBars)
+            assertTrue(last.targetReached)
+            assertEquals(PracticePlaybackIntent.Paused, last.playbackIntent)
+            assertEquals(false, model.practiceSessionState.value.autoAdvance)
+            step(state, 2_000)
+            assertEquals(39, state.player.beats.size)
+        }
+    }
+
+    @Test
+    fun aTimedGoalUsesTheFirstBoundaryAtExpiryAndAnOpenStepWaits() = runTest {
+        fixture { state ->
+            val model = state.viewModel
+            model.startPracticeSet(routine(PracticeStepTarget.Duration(1), PracticeStepTarget.None, PracticeStepTarget.Bars(2)))
+            runCurrent()
+            model.setAutoAdvance(true)
+            repeat(119) { step(state, 500) }
+            assertEquals(0, model.practiceSessionState.value.session?.currentStepIndex)
+            step(state, 500)
+            assertEquals(121, state.player.beats.size)
+            assertEquals(Beat.LOW, state.player.beats.last())
+            assertEquals(1, model.practiceSessionState.value.session?.currentStepIndex)
+            assertEquals(0L, model.practiceSessionState.value.session?.elapsedMillis)
+            repeat(9) { step(state, 400) }
+            assertEquals(1, model.practiceSessionState.value.session?.currentStepIndex)
+            assertEquals(3, model.practiceSessionState.value.session?.completedBars)
+            model.nextPracticeStep()
+            runCurrent()
+            repeat(3) { step(state, 400) }
+            assertEquals(2, model.practiceSessionState.value.session?.currentStepIndex)
+            assertEquals(100, model.metronomeState.value.rhythm)
+        }
+    }
+
+    private fun routine(vararg targets: PracticeStepTarget) = PracticeSet(
+        "routine", "Scale", 0L, 0L, null, null, 0,
+        targets.mapIndexed { index, target -> PracticeSetStep("step-$index", "pulse-$index", target) },
+    )
+
+    @Test
+    fun stopAtBarEndDoesNotStartAnotherBarWhenTimeRunsOutAfterBeatFour() = runTest {
+        fixture(warmUpLead = 200.milliseconds) { state ->
+            state.viewModel.onStopWhenTimerEndsChanged(true)
+            runCurrent()
+            assertTrue(state.viewModel.stopWhenTimerEnds.value)
+            state.viewModel.startPracticeTimer(1)
+            runCurrent()
+            step(state, 200)
+            repeat(119) { step(state, 500) }
+            assertEquals(120, state.player.beats.size)
+            step(state, 300)
+            assertEquals(0L, state.viewModel.practiceTimerRemaining.value)
+            step(state, 200)
+            repeat(3) { step(state, 500) }
+            assertEquals(120, state.player.beats.size)
+            assertEquals(false, state.viewModel.metronomeState.value.playing)
+        }
+    }
+
+    @Test
+    fun aWarmTimerEndsOnTheDownbeatWithoutOneMoreSubmission() = runTest {
+        fixture { state ->
+            state.viewModel.onStopWhenTimerEndsChanged(true)
+            runCurrent()
+            state.viewModel.startPracticeTimer(1)
+            runCurrent()
+            repeat(120) { step(state, 500) }
+            assertEquals(120, state.player.beats.size)
+            assertEquals(false, state.viewModel.metronomeState.value.playing)
+        }
+    }
+
+    @Test
+    fun fullyRightPanSilencesTheLeftChannelWithoutAScreenCollectingStereo() = runTest {
+        fixture(pan = 5) { state ->
+            assertEquals(5, state.viewModel.stereoPan.value)
+            state.viewModel.onPlayPauseClicked(false)
+            runCurrent()
+            assertEquals(0f, state.player.lefts.single())
+        }
+    }
+
+    @Test
+    fun panFollowsLiveChangesAcrossTheCountInAndFirstBeat() = runTest {
+        fixture(pan = -5, countIn = true) { state ->
+            state.viewModel.onPlayPauseClicked(false)
+            runCurrent()
+            state.store.saveStereo(0)
+            runCurrent()
+            step(state, 500)
+            state.store.saveStereo(5)
+            runCurrent()
+            repeat(3) { step(state, 500) }
+            assertEquals(listOf(1f, 1f, 0f, 0f, 0f), state.player.lefts)
+            assertEquals(listOf(0f, 1f, 1f, 1f, 1f), state.player.rights)
+        }
+    }
+
+    @Test
+    fun aTimerEndingInASilentBarStopsBeforeTheNextSubdivision() = runTest {
+        fixture { state ->
+            state.viewModel.onSubdivisionChanged(Subdivision.SIXTEENTH)
+            state.viewModel.onStopWhenTimerEndsChanged(true)
+            state.viewModel.startGapTrainer(GapTrainerConfig(1, 1))
+            state.viewModel.startPracticeTimer(1)
+            runCurrent()
+            repeat(480) { step(state, 125) }
+            assertEquals(15 * 4 * 4, state.player.beats.size)
+            assertEquals(false, state.viewModel.metronomeState.value.playing)
+        }
+    }
+
+    @Test
+    fun finalCountInWordRemainsUntilTheFirstPlayingBeat() = runTest {
+        fixture(countIn = true) { state ->
+            state.viewModel.onPlayPauseClicked(false)
+            runCurrent()
+            val counts = mutableListOf(state.viewModel.countInRemaining.value)
+            repeat(3) {
+                step(state, 500)
+                counts += state.viewModel.countInRemaining.value
+            }
+            assertEquals(listOf(4, 3, 2, 1), counts)
+            step(state, 499)
+            assertEquals(1, state.viewModel.countInRemaining.value)
+            step(state, 1)
+            assertEquals(0, state.viewModel.countInRemaining.value)
+            assertEquals(0, state.viewModel.index.value)
+        }
+    }
+
     @Test
     fun deferredAudioSubmissionStartsAtCentreAndOlderCallbacksCannotRewindIt() = runTest {
         fixture(deferred = true) { state ->
@@ -446,19 +612,19 @@ class MetronomePulseIntegrationTest {
     @Test
     fun slowTemposKeepTheOutputAwakeHalfwayThroughLongBeatGaps() = runTest {
         fixture { state ->
-            state.viewModel.onSliderValueChanged(30f)
+            state.viewModel.onSliderValueChanged(40f)
             runCurrent()
             state.viewModel.onPlayPauseClicked(false)
             runCurrent()
             val atStart = state.player.keepAlives
-            repeat(3) { step(state, 250) }
+            step(state, 749)
             assertEquals(atStart, state.player.keepAlives)
-            repeat(1) { step(state, 250) }
+            step(state, 1)
             assertEquals(atStart + 1, state.player.keepAlives)
-            repeat(4) { step(state, 250) }
+            step(state, 750)
             assertEquals(atStart + 1, state.player.keepAlives)
             assertEquals(2, state.player.beats.size)
-            repeat(4) { step(state, 250) }
+            step(state, 750)
             assertEquals(atStart + 2, state.player.keepAlives)
         }
     }
@@ -653,11 +819,12 @@ class MetronomePulseIntegrationTest {
         runCurrent()
     }
 
-    private suspend fun TestScope.fixture(deferred: Boolean = false, countIn: Boolean = false, haptics: Boolean = false, warmUpLead: Duration = Duration.ZERO, block: suspend TestScope.(Fixture) -> Unit) {
+    private suspend fun TestScope.fixture(deferred: Boolean = false, countIn: Boolean = false, haptics: Boolean = false, warmUpLead: Duration = Duration.ZERO, pan: Int = 0, block: suspend TestScope.(Fixture) -> Unit) {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val preferences = InMemoryPreferencesDataStore()
         val store = AppDatastoreImpl(preferences)
         store.saveOnboardingComplete(true)
+        store.saveStereo(pan)
         store.saveCountInEnabled(countIn)
         store.saveHapticEnabled(haptics)
         val haptic = TestHaptics()
@@ -675,7 +842,14 @@ class MetronomePulseIntegrationTest {
             version,
             nowMillis = { 0L },
         )
-        val viewModel = MetronomeViewModel(store, haptic, review, DataStorePracticePresetRepository(preferences, { "pulse-test" }, { 0L }))
+        var nextPreset = 0
+        val presets = DataStorePracticePresetRepository(preferences, { "pulse-${nextPreset++}" }, { 0L })
+        val four = TimeSignature.FOUR_FOUR
+        presets.create(PracticePresetDraft("First", 120, four, Subdivision.QUARTER, four.defaultBeats, false))
+        presets.create(PracticePresetDraft("Middle", 150, TimeSignature.THREE_FOUR, Subdivision.QUARTER, listOf(Beat.LOW, Beat.HIGH, Beat.LOW), false))
+        presets.create(PracticePresetDraft("Last", 100, four, Subdivision.QUARTER, four.defaultBeats, false))
+        val sessions = PracticeSessionController(DataStorePracticeSessionRepository(preferences), { "session" }, { testScheduler.currentTime })
+        val viewModel = MetronomeViewModel(store, haptic, review, presets, sessions, nowMillis = { testScheduler.currentTime })
         val focus = FakeFocus()
         val engine = MetronomeEngine(player, viewModel, haptic, focus, coroutineScope = backgroundScope, timeSource = source)
         try {
@@ -684,7 +858,7 @@ class MetronomePulseIntegrationTest {
             runCurrent()
             engine.start()
             runCurrent()
-            block(Fixture(viewModel, engine, source, player, haptic, focus))
+            block(Fixture(viewModel, engine, source, player, haptic, focus, store))
         } finally {
             engine.release()
             viewModel.viewModelScope.cancel()
@@ -693,7 +867,7 @@ class MetronomePulseIntegrationTest {
         }
     }
 
-    private data class Fixture(val viewModel: MetronomeViewModel, val engine: MetronomeEngine, val source: InterceptedClock, val player: SubmissionPlayer, val haptic: TestHaptics, val focus: FakeFocus)
+    private data class Fixture(val viewModel: MetronomeViewModel, val engine: MetronomeEngine, val source: InterceptedClock, val player: SubmissionPlayer, val haptic: TestHaptics, val focus: FakeFocus, val store: AppDatastoreImpl)
 
     private class FakeFocus : AudioFocusController {
         private var listener: ((AudioFocusEvent) -> Unit)? = null
@@ -721,13 +895,22 @@ class MetronomePulseIntegrationTest {
         override val failures: kotlinx.coroutines.flow.Flow<Throwable> = failureFlow
         val beats = mutableListOf<Beat>()
         val lefts = mutableListOf<Float>()
+        val rights = mutableListOf<Float>()
         var keepAlives = 0
         override fun keepAlive() { keepAlives++ }
         val pending = mutableListOf<() -> Unit>()
         override fun initialize(initialSound: ClickSound) = Unit
-        override fun play(beat: Beat, stereoLeft: Float, stereoRight: Float) { beats += beat; lefts += stereoLeft }
+        override fun play(beat: Beat, stereoLeft: Float, stereoRight: Float) {
+            beats += beat
+            lefts += stereoLeft
+            rights += stereoRight
+        }
         override fun play(beat: Beat, stereoLeft: Float, stereoRight: Float, onSubmitted: () -> Unit) {
-            if (deferred) pending += { beats += beat; lefts += stereoLeft; onSubmitted() } else { beats += beat; lefts += stereoLeft; onSubmitted() }
+            val submit = {
+                play(beat, stereoLeft, stereoRight)
+                onSubmitted()
+            }
+            if (deferred) pending += submit else submit()
         }
         fun submit(index: Int) = pending[index]()
         override fun stop() = Unit

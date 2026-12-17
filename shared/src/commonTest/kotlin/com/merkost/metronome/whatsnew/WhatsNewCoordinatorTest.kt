@@ -59,18 +59,18 @@ class WhatsNewCoordinatorTest {
     }
 
     @Test
-    fun upgradingFrom140Shows150HighlightsOnce() = runTest {
+    fun upgradingFrom150Shows160HighlightsOnce() = runTest {
         val store = InMemoryPreferencesDataStore()
         val datastore = AppDatastoreImpl(store)
         datastore.saveOnboardingComplete(true)
-        datastore.saveLastSeenReleaseVersion("1.4.0")
-        val coordinator = coordinator(store, version = "1.5.0")
+        datastore.saveLastSeenReleaseVersion("1.5.0")
+        val coordinator = coordinator(store, version = "1.6.0")
 
         assertTrue(coordinator.shouldShow())
         coordinator.markSeen()
 
         assertFalse(coordinator.shouldShow())
-        assertEquals("1.5.0", datastore.lastSeenReleaseVersion.first())
+        assertEquals("1.6.0", datastore.lastSeenReleaseVersion.first())
     }
 
     @Test

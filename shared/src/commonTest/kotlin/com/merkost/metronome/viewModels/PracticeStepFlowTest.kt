@@ -4,6 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.merkost.metronome.model.AppDatastore
 import com.merkost.metronome.model.AppDatastoreImpl
 import com.merkost.metronome.model.Beat
+import com.merkost.metronome.model.BeatDisplayStyle
+import com.merkost.metronome.model.ManualSetup
 import com.merkost.metronome.model.GapTrainerConfig
 import com.merkost.metronome.model.GradualTempoConfig
 import com.merkost.metronome.model.Subdivision
@@ -33,6 +35,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -50,6 +53,370 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PracticeStepFlowTest {
+    @Test
+    fun coldLaunchRestoresManualTempoAndPerMeterBeatsWithoutAutoplay() = runTest {
+        val disk = InMemoryPreferencesDataStore()
+        withFixture(preferences = disk) { fixture ->
+            val model = fixture.viewModel
+            model.onSliderValueChanged(114f)
+            model.setBeat(1, Beat.HIGH)
+            model.onTimeSignatureChanged(TimeSignature.SIX_EIGHT)
+            model.onSubdivisionChanged(Subdivision.TRIPLET)
+            model.setBeat(4, Beat.MUTE)
+            model.onPlayPauseClicked(false)
+            runCurrent()
+            model.prepareForApplicationExit()
+        }
+        withFixture(preferences = disk) { fixture ->
+            val model = fixture.viewModel
+            val state = model.metronomeState.value
+            assertFalse(state.playing)
+            assertEquals(114, state.rhythm)
+            assertEquals(TimeSignature.SIX_EIGHT, state.timeSignature)
+            assertEquals(Beat.MUTE, state.beats[4])
+            assertEquals(Subdivision.TRIPLET, state.subdivision)
+            model.onTimeSignatureChanged(TimeSignature.FOUR_FOUR)
+            assertEquals(Beat.HIGH, model.metronomeState.value.beats[1])
+        }
+    }
+
+    @Test
+    fun dragUpdatesAreCoalescedAndExitFlushesTheLatestValue() = runTest {
+        withFixture { fixture ->
+            for (bpm in 40..200) {
+                fixture.viewModel.onSliderValueChanged(bpm.toFloat())
+                advanceTimeBy(5)
+            }
+            fixture.viewModel.prepareForApplicationExit()
+            assertEquals(200, fixture.store.manualSetup.first().bpm)
+            assertTrue(fixture.store.setupWrites in 1..8)
+        }
+    }
+
+    @Test
+    fun temporaryTrainersAndSetStepsDoNotReplaceTheLastManualTempo() = runTest {
+        val disk = InMemoryPreferencesDataStore()
+        withFixture(preferences = disk) { fixture ->
+            val model = fixture.viewModel
+            model.onSliderValueChanged(107f)
+            model.startGradualTempo(GradualTempoConfig(startBpm = 50, endBpm = 70))
+            model.onTimeSignatureChanged(TimeSignature.FIVE_FOUR)
+            model.setBeat(2, Beat.HIGH)
+            model.stopGradualTempo()
+            model.startPracticeSet(twoStepSet())
+            runCurrent()
+            assertEquals(100, model.metronomeState.value.rhythm)
+            model.prepareForApplicationExit()
+        }
+        withFixture(preferences = disk) { fixture ->
+            val state = fixture.viewModel.metronomeState.value
+            assertEquals(107, state.rhythm)
+            assertEquals(TimeSignature.FIVE_FOUR, state.timeSignature)
+            assertEquals(Beat.HIGH, state.beats[2])
+        }
+    }
+
+    @Test
+    fun dialIsOptionalAndTheSelectionSurvivesRelaunchWithoutChangingTempo() = runTest {
+        val disk = InMemoryPreferencesDataStore()
+        withFixture(preferences = disk) { fixture ->
+            val model = fixture.viewModel
+            assertFalse(model.tempoDialEnabled.value)
+            assertEquals(BeatDisplayStyle.DOTS, model.beatDisplayStyle.value)
+            model.onSliderValueChanged(137f)
+            model.onPlayPauseClicked(false)
+            runCurrent()
+            model.onTempoDialChanged(true)
+            runCurrent()
+            assertTrue(model.tempoDialEnabled.value)
+            assertEquals(BeatDisplayStyle.DOTS, model.beatDisplayStyle.value)
+            fixture.store.saveBeatDisplayStyle(BeatDisplayStyle.NUMBERS)
+            assertTrue(model.metronomeState.value.playing)
+            assertEquals(137, model.metronomeState.value.rhythm)
+            model.prepareForApplicationExit()
+        }
+        withFixture(preferences = disk) { fixture ->
+            val model = fixture.viewModel
+            assertTrue(model.tempoDialEnabled.value)
+            assertEquals(BeatDisplayStyle.NUMBERS, model.beatDisplayStyle.value)
+            assertEquals(137, model.metronomeState.value.rhythm)
+            assertFalse(model.metronomeState.value.playing)
+            model.onTempoDialChanged(false)
+            runCurrent()
+        }
+        withFixture(preferences = disk) { fixture ->
+            assertFalse(fixture.viewModel.tempoDialEnabled.value)
+            assertEquals(BeatDisplayStyle.NUMBERS, fixture.viewModel.beatDisplayStyle.value)
+            assertEquals(137, fixture.viewModel.metronomeState.value.rhythm)
+        }
+    }
+
+    @Test
+    fun allTempoDetentsRoundAndOutOfRangeValuesAreSafe() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            for (bpm in 40..220) {
+                model.onSliderValueChanged(bpm - 0.001f)
+                assertEquals(bpm, model.metronomeState.value.rhythm)
+            }
+            model.onSliderValueChanged(112.5f)
+            model.onSliderValueChanged(Float.NaN)
+            model.onSliderValueChanged(Float.POSITIVE_INFINITY)
+            assertEquals(113, model.metronomeState.value.rhythm)
+            model.onSliderValueChanged(-1f)
+            assertEquals(40, model.metronomeState.value.rhythm)
+            model.onSliderValueChanged(400f)
+            assertEquals(220, model.metronomeState.value.rhythm)
+            model.setBeat(9, Beat.MUTE)
+        }
+    }
+
+    @Test
+    fun tapTempoUsesRecentIntervalsAndStartsFreshAfterAPause() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            model.onTempoTap()
+            repeat(16) {
+                advanceTimeBy(500)
+                model.onTempoTap()
+            }
+            assertEquals(120, model.metronomeState.value.rhythm)
+            repeat(6) {
+                advanceTimeBy(750)
+                model.onTempoTap()
+            }
+            assertEquals(80, model.metronomeState.value.rhythm)
+            advanceTimeBy(4000)
+            model.onTempoTap()
+            repeat(2) {
+                advanceTimeBy(600)
+                model.onTempoTap()
+            }
+            assertEquals(100, model.metronomeState.value.rhythm)
+        }
+    }
+
+    @Test
+    fun finishingASetDiscardsItsPendingStepBeforeStandalonePlayback() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            model.startPracticeSet(twoStepSet())
+            runCurrent()
+            assertEquals(100, model.metronomeState.value.rhythm)
+            model.nextPracticeStep()
+            runCurrent()
+            assertEquals(140, model.activePresetState.value.pending?.bpm)
+            model.finishPracticeSession()
+            runCurrent()
+            assertNull(model.practiceSessionState.value.session)
+            assertFalse(model.metronomeState.value.playing)
+            model.onPlayPauseClicked(false)
+            runCurrent()
+            model.onBarCompleted(1)
+            runCurrent()
+            assertEquals(100, model.metronomeState.value.rhythm)
+            assertNull(model.activePresetState.value.pending)
+        }
+    }
+
+    @Test
+    fun automaticTimeGoalsFreezeOnPauseAndManualRestartWinsAtTheBoundary() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            val steps = twoStepSet().steps.map { it.copy(target = PracticeStepTarget.Duration(1)) }
+            model.startPracticeSet(twoStepSet().copy(steps = steps))
+            runCurrent()
+            model.setAutoAdvance(true)
+            advanceTimeBy(59_250)
+            model.onStopClicked()
+            runCurrent()
+            advanceTimeBy(15_000)
+            assertEquals(59_250, model.practiceSessionState.value.session?.elapsedMillis)
+            model.resumePracticeSession()
+            runCurrent()
+            advanceTimeBy(749)
+            model.onBarCompleted(1)
+            runCurrent()
+            assertEquals(100, model.metronomeState.value.rhythm)
+            model.restartPracticeStep()
+            runCurrent()
+            advanceTimeBy(1)
+            model.onBarCompleted(2)
+            runCurrent()
+            assertEquals(100, model.metronomeState.value.rhythm)
+            assertEquals(0L, model.practiceSessionState.value.session?.elapsedMillis)
+            advanceTimeBy(60_125)
+            model.onBarCompleted(3)
+            runCurrent()
+            assertEquals(140, model.metronomeState.value.rhythm)
+            assertEquals(0L, model.practiceSessionState.value.session?.elapsedMillis)
+            advanceTimeBy(575)
+            model.onStopClicked()
+            runCurrent()
+            assertEquals(575L, fixture.sessions.session.value?.elapsedMillis)
+        }
+    }
+
+    @Test
+    fun savingCurrentSetupCannotStrandAQueuedStep() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            model.startPracticeSet(twoStepSet())
+            runCurrent()
+            model.nextPracticeStep()
+            runCurrent()
+            val first = requireNotNull(model.practiceSessionState.value.session).currentStep.preset
+            model.onPresetStored(first.copy(id = "saved-copy"))
+            model.onBarCompleted(1)
+            runCurrent()
+            assertEquals(140, model.metronomeState.value.rhythm)
+            assertEquals(TimeSignature.THREE_FOUR, model.metronomeState.value.timeSignature)
+            assertEquals(1, model.practiceSessionState.value.session?.currentStepIndex)
+            assertNull(model.practiceSessionState.value.session?.pendingStepIndex)
+        }
+    }
+
+    @Test
+    fun choosingAnotherPresetCannotLeaveAnUneditedStepAtTheWrongTempo() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            model.startPracticeSet(twoStepSet())
+            runCurrent()
+            val first = requireNotNull(model.practiceSessionState.value.session).currentStep.preset
+            model.nextPracticeStep()
+            runCurrent()
+            assertEquals(140, model.activePresetState.value.pending?.bpm)
+            model.applyPracticePreset(first)
+            runCurrent()
+            model.onBarCompleted(1)
+            runCurrent()
+            val session = requireNotNull(model.practiceSessionState.value.session)
+            if (!session.currentStepEdited) {
+                assertEquals(session.currentStep.preset.bpm, model.metronomeState.value.rhythm)
+                assertEquals(session.currentStep.preset.timeSignature, model.metronomeState.value.timeSignature)
+            }
+        }
+    }
+
+    @Test
+    fun closingTheSheetKeepsAnExtensionMadeAfterTheCompletionDelay() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            model.startPracticeTimer(1)
+            model.setTimerSheetVisible(true)
+            runCurrent()
+            advanceTimeBy(69_000L)
+            runCurrent()
+            assertEquals(0L, model.practiceTimerRemaining.value)
+            model.extendPracticeTimer(5)
+            runCurrent()
+            assertEquals(300_000L, model.practiceTimerRemaining.value)
+            model.setTimerSheetVisible(false)
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertEquals(299_000L, model.practiceTimerRemaining.value)
+        }
+    }
+
+    @Test
+    fun closingTheSheetKeepsARestartMadeAfterTheCompletionDelay() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            model.startPracticeTimer(1)
+            model.setTimerSheetVisible(true)
+            runCurrent()
+            advanceTimeBy(69_000L)
+            runCurrent()
+            assertEquals(0L, model.practiceTimerRemaining.value)
+            model.restartPracticeTimer()
+            runCurrent()
+            assertEquals(60_000L, model.practiceTimerRemaining.value)
+            model.setTimerSheetVisible(false)
+            advanceTimeBy(1_000L)
+            runCurrent()
+            assertEquals(59_000L, model.practiceTimerRemaining.value)
+        }
+    }
+
+    @Test
+    fun countdownUsesTheSamePartialIntervalsAsTheStopwatch() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            model.startPracticeTimer(1)
+            runCurrent()
+            repeat(10) {
+                advanceTimeBy(1_900L)
+                model.onStopClicked()
+                runCurrent()
+                advanceTimeBy(100L)
+                model.onPlayPauseClicked(false)
+                runCurrent()
+            }
+            assertEquals(41_000L, model.practiceTimerRemaining.value)
+            advanceTimeBy(40_999L)
+            runCurrent()
+            assertTrue(model.practiceTimerRemaining.value > 0)
+            advanceTimeBy(1L)
+            runCurrent()
+            assertEquals(0L, model.practiceTimerRemaining.value)
+        }
+    }
+
+    @Test
+    fun aPausedStepSavesTheLastFractionOfASecond() = runTest {
+        withFixture { fixture ->
+            fixture.viewModel.startPracticeSet(twoStepSet())
+            runCurrent()
+            advanceTimeBy(1_850L)
+            fixture.viewModel.onStopClicked()
+            runCurrent()
+            assertEquals(1_850L, fixture.sessions.session.value?.elapsedMillis)
+            advanceTimeBy(5000L)
+            fixture.viewModel.resumePracticeSession()
+            runCurrent()
+            advanceTimeBy(350L)
+            fixture.viewModel.onStopClicked()
+            runCurrent()
+            assertEquals(2_200L, fixture.sessions.session.value?.elapsedMillis)
+        }
+    }
+
+    @Test
+    fun replacingASetWithATimerDiscardsItsQueuedStep() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            model.startPracticeSet(twoStepSet())
+            runCurrent()
+            model.nextPracticeStep()
+            runCurrent()
+            model.replacePracticeSessionWithTimer(1)
+            runCurrent()
+            model.onBarCompleted(1)
+            runCurrent()
+            assertEquals(100, model.metronomeState.value.rhythm)
+            assertNull(model.activePresetState.value.pending)
+            assertNull(model.practiceSessionState.value.session)
+            assertEquals(60_000L, model.practiceTimerGoal.value)
+        }
+    }
+
+    @Test
+    fun practiceTimeIncludesThePartialSecondBeforeEachPause() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            repeat(10) {
+                model.onPlayPauseClicked(false)
+                runCurrent()
+                advanceTimeBy(1_900L)
+                model.onStopClicked()
+                runCurrent()
+                advanceTimeBy(100L)
+                runCurrent()
+            }
+            assertEquals(19_000L, fixture.store.totalTime.first())
+        }
+    }
+
     @Test
     fun aStepRequestedWhilePlayingIsAppliedWhenPlaybackPausesBeforeTheBarEnds() = runTest {
         withFixture { fixture ->
@@ -70,6 +437,42 @@ class PracticeStepFlowTest {
             assertEquals(1, session?.currentStepIndex)
             assertEquals(140, fixture.viewModel.metronomeState.value.rhythm)
             assertEquals(TimeSignature.THREE_FOUR, fixture.viewModel.metronomeState.value.timeSignature)
+        }
+    }
+
+    @Test
+    fun finishingRestoresTheManualCountInEvenWhenTheStepNeededOne() = runTest {
+        withFixture(countInFirstStep = true) { fixture ->
+            val model = fixture.viewModel
+            model.startPracticeSet(twoStepSet())
+            runCurrent()
+            assertTrue(model.countInEnabled.value)
+            assertFalse(fixture.store.countInEnabled.first())
+            model.finishPracticeSession()
+            runCurrent()
+            assertFalse(model.countInEnabled.value)
+            assertTrue(model.activePresetState.value.isEdited)
+        }
+    }
+
+    @Test
+    fun aCountInEditOnlyChangesTheCurrentStep() = runTest {
+        withFixture { fixture ->
+            val model = fixture.viewModel
+            model.startPracticeSet(twoStepSet())
+            runCurrent()
+            model.onCountInChanged(true)
+            runCurrent()
+            assertTrue(model.countInEnabled.value)
+            assertTrue(model.practiceSessionState.value.session!!.currentStepEdited)
+            assertTrue(model.activePresetState.value.isEdited)
+            assertFalse(fixture.store.countInEnabled.first())
+            model.nextPracticeStep()
+            runCurrent()
+            model.onBarCompleted(1)
+            runCurrent()
+            assertFalse(model.countInEnabled.value)
+            assertFalse(model.practiceSessionState.value.session!!.currentStepEdited)
         }
     }
 
@@ -337,12 +740,11 @@ class PracticeStepFlowTest {
         ),
     )
 
-    private suspend fun TestScope.withFixture(countInFirstStep: Boolean = false, initialSession: ActivePracticeSession? = null, slowTimeSignatureMillis: Long = 0L, block: suspend TestScope.(Fixture) -> Unit) {
+    private suspend fun TestScope.withFixture(countInFirstStep: Boolean = false, initialSession: ActivePracticeSession? = null, slowTimeSignatureMillis: Long = 0L, preferences: InMemoryPreferencesDataStore = InMemoryPreferencesDataStore(), block: suspend TestScope.(Fixture) -> Unit) {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         var viewModel: MetronomeViewModel? = null
         var fixture: Fixture? = null
         try {
-            val preferences = InMemoryPreferencesDataStore()
             val store = GatedStore(AppDatastoreImpl(preferences), slowTimeSignatureMillis)
             store.saveOnboardingComplete(true)
             var counter = 0
@@ -392,8 +794,14 @@ class PracticeStepFlowTest {
 
     private class GatedStore(private val delegate: AppDatastore, private val timeSignatureDelay: Long = 0L) : AppDatastore by delegate {
         var countInGate: CompletableDeferred<Unit>? = null
+        var setupWrites = 0
 
-        override val timeSignature: Flow<TimeSignature> = delegate.timeSignature.onEach { if (timeSignatureDelay > 0L) delay(timeSignatureDelay) }
+        override suspend fun saveManualSetup(setup: ManualSetup) {
+            setupWrites++
+            delegate.saveManualSetup(setup)
+        }
+
+        override val manualSetup: Flow<ManualSetup> = delegate.manualSetup.onEach { if (timeSignatureDelay > 0L) delay(timeSignatureDelay) }
 
         override suspend fun saveCountInEnabled(enabled: Boolean) {
             countInGate?.await()

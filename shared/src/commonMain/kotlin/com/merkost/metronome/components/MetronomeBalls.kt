@@ -1,5 +1,8 @@
 package com.merkost.metronome.components
 
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
@@ -14,21 +17,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
-import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.X
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.stateDescription
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,26 +33,38 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.X
 import com.merkost.metronome.model.Beat
 import com.merkost.metronome.model.BeatPulse
+import com.merkost.metronome.model.beatRowSizes
 import com.merkost.metronome.model.strikePeakFor
 import com.merkost.metronome.model.strikeVisible
-import com.merkost.metronome.ui.isAppMotionReduced
 import com.merkost.metronome.ui.AppAnimations
 import com.merkost.metronome.ui.BallSize
 import com.merkost.metronome.ui.CircleSize
 import com.merkost.metronome.ui.CircleWeight
-import com.merkost.metronome.ui.minimumTouchTargetSize
 import com.merkost.metronome.ui.PressedScaleControl
+import com.merkost.metronome.ui.isAppMotionReduced
+import com.merkost.metronome.ui.minimumTouchTargetSize
 import com.merkost.metronome.ui.pressScale
 import com.merkost.metronome.ui.rememberAppHaptics
-import kotlin.math.ceil
+import com.merkost.metronome.ui.spacingSmall
+import com.merkost.metronome.ui.theme.controlTextAutoSize
+import kotlinx.coroutines.launch
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.main_beat_accented
 import metronome.shared.generated.resources.main_beat_change_to
@@ -64,6 +73,8 @@ import metronome.shared.generated.resources.main_beat_normal
 import metronome.shared.generated.resources.main_beat_number
 import metronome.shared.generated.resources.main_beat_set_to
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import kotlin.math.roundToInt
 
 private const val INDICATOR_ARRIVAL_ALPHA = 0.35f
 
@@ -81,6 +92,7 @@ fun MetronomeBalls(
     modifier: Modifier = Modifier,
     onBallClicked: (index: Int, Beat) -> Unit,
     onSetBeat: ((index: Int, Beat) -> Unit)? = null,
+    numbered: Boolean = false,
 ) {
     val reducedMotion = isAppMotionReduced()
     val indicatorIndex = remember { Animatable(selectedIndex.coerceAtLeast(0).toFloat()) }
@@ -133,6 +145,7 @@ fun MetronomeBalls(
                         index = index,
                         beat = beat,
                         ballSize = ballSize,
+                        numbered = numbered,
                         strike = strikes[index],
                         onClick = { onBallClicked(index, beat) },
                         onSetBeat = { target ->
@@ -171,34 +184,34 @@ fun MetronomeBalls(
         val ballH = ballPlaceables.first().height
         val indW = indicatorPlaceable.width
         val indH = indicatorPlaceable.height
-        val spacingPx = arrangementSpacing.roundToPx()
-
         val availableWidth = constraints.maxWidth
-        val maxPerRow = ((availableWidth + spacingPx) / (ballW + spacingPx)).coerceAtLeast(1)
-        val rowCount = ceil(ballPlaceables.size.toFloat() / maxPerRow).toInt()
+        val beatCount = ballPlaceables.size
+        val perRow = (availableWidth / ballW.coerceAtLeast(1)).coerceIn(1, beatCount)
+        val rows = beatRowSizes(beats, perRow)
+        val rowCount = rows.size
+        val largestRow = rows.max()
+        val freeSpace = (availableWidth - largestRow * ballW).coerceAtLeast(0)
+        val inset = if (beatCount > 5) minOf(spacingSmall.roundToPx(), freeSpace / 2) else 0
+        val spacingPx = minOf(arrangementSpacing.toPx(), (freeSpace - inset * 2).toFloat() / (largestRow - 1).coerceAtLeast(1))
 
         val cellOffsetX = (indW - ballW) / 2
         val cellOffsetY = (indH - ballH) / 2
 
-        val rowSpacingPx = spacingPx
+        val rowSpacingPx = minOf(arrangementSpacing.roundToPx(), spacingSmall.roundToPx())
         val rowHeight = indH
         val totalHeight = rowHeight * rowCount + rowSpacingPx * (rowCount - 1).coerceAtLeast(0)
 
         data class BallPos(val x: Int, val y: Int)
         val positions = mutableListOf<BallPos>()
 
-        var ballIdx = 0
-        for (row in 0 until rowCount) {
-            val countInRow = if (ballIdx + maxPerRow <= ballPlaceables.size) maxPerRow
-            else ballPlaceables.size - ballIdx
+        for ((row, countInRow) in rows.withIndex()) {
             val rowContentWidth = ballW * countInRow + spacingPx * (countInRow - 1)
-            val rowStartX = (availableWidth - rowContentWidth) / 2
+            val rowStartX = (availableWidth - rowContentWidth) / 2f
             val rowY = row * (rowHeight + rowSpacingPx)
 
             for (col in 0 until countInRow) {
-                val x = rowStartX + col * (ballW + spacingPx)
+                val x = (rowStartX + col * (ballW + spacingPx)).roundToInt()
                 positions.add(BallPos(x, rowY + cellOffsetY))
-                ballIdx++
             }
         }
 
@@ -223,7 +236,7 @@ fun MetronomeBalls(
 }
 
 @Composable
-private fun beatLabel(beat: Beat): String = when (beat) {
+internal fun beatLabel(beat: Beat): String = when (beat) {
     Beat.HIGH -> stringResource(Res.string.main_beat_accented)
     Beat.LOW -> stringResource(Res.string.main_beat_normal)
     Beat.MUTE -> stringResource(Res.string.main_beat_muted)
@@ -234,6 +247,7 @@ private fun Ball(
     index: Int,
     beat: Beat,
     ballSize: Dp = BallSize,
+    numbered: Boolean,
     strike: Animatable<Float, AnimationVector1D>,
     onClick: () -> Unit,
     onSetBeat: (Beat) -> Unit,
@@ -243,7 +257,7 @@ private fun Ball(
     val color by animateColorAsState(
         targetValue = when (beat) {
             Beat.HIGH -> MaterialTheme.colorScheme.primary
-            Beat.LOW -> MaterialTheme.colorScheme.primaryContainer
+            Beat.LOW -> beatRestColor()
             Beat.MUTE -> Color.Transparent
         },
         animationSpec = AppAnimations.standard(),
@@ -306,7 +320,18 @@ private fun Ball(
                 .border(1.5.dp, outlineColor.copy(alpha = outlineAlpha * 0.5f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            if (beat == Beat.MUTE) Icon(Lucide.X, null, tint = outlineColor, modifier = Modifier.size(ballSize / 2))
+            if (beat == Beat.MUTE) {
+                Icon(Lucide.X, null, tint = outlineColor, modifier = Modifier.size(ballSize / 2))
+            } else if (numbered) {
+                Text(
+                    text = (index + 1).toString(),
+                    color = if (beat == Beat.HIGH) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, lineHeight = 1.em),
+                    modifier = Modifier.padding(3.dp).clearAndSetSemantics {},
+                    maxLines = 1,
+                    autoSize = controlTextAutoSize(16.sp),
+                )
+            }
         }
     }
 }
@@ -325,3 +350,25 @@ fun OutlinedCircle(color: Color, size: Dp = CircleSize) {
 private fun MetronomeBallsPreview() {
     MaterialTheme { MetronomeBalls(1, listOf(Beat.HIGH, Beat.LOW, Beat.MUTE, Beat.LOW), true, AppAnimations.Standard, onBallClicked = { _, _ -> }) }
 }
+
+@Composable
+internal fun beatRestColor(): Color {
+    val colors = MaterialTheme.colorScheme
+    return remember(colors.primaryContainer, colors.primary, colors.surface) {
+        val base = colors.primaryContainer.compositeOver(colors.surface)
+        val surfaceLuminance = colors.surface.luminance()
+        fun contrast(color: Color): Float {
+            val a = color.luminance()
+            return (maxOf(a, surfaceLuminance) + 0.05f) / (minOf(a, surfaceLuminance) + 0.05f)
+        }
+        var step = 0f
+        var candidate = base
+        while (contrast(candidate) < MinimumRestBeatContrast && step < 1f) {
+            step += 0.05f
+            candidate = lerp(base, colors.primary, step)
+        }
+        candidate
+    }
+}
+
+private const val MinimumRestBeatContrast = 1.25f

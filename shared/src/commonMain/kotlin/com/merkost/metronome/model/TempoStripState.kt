@@ -20,6 +20,7 @@ import metronome.shared.generated.resources.trainer_summary_gap
 import metronome.shared.generated.resources.trainer_summary_manual
 import metronome.shared.generated.resources.trainer_step_count
 import metronome.shared.generated.resources.trainer_target_reached
+import kotlin.math.roundToLong
 
 data class TempoStripState(
     val title: UiText,
@@ -100,9 +101,13 @@ fun trainerSummaryFor(config: GradualTempoConfig, beatsPerBar: Int): UiText {
     val steps = UiText.quantity(Res.plurals.trainer_step_count, config.totalSteps)
     return when (config.stepMode) {
         TempoStepMode.BARS -> {
-            val averageBpm = (config.startBpm + config.endBpm) / 2f
-            val minutes = (config.totalBars * beatsPerBar / averageBpm).toInt().coerceAtLeast(1)
-            UiText.quantity(Res.plurals.trainer_summary_bars, config.totalBars, config.totalBars, minutes)
+            val increment = if (config.ascending) config.increment else -config.increment
+            val seconds = (0 until config.totalSteps).sumOf { step ->
+                val tempo = config.startBpm + increment * step
+                60.0 * config.barsPerStep * beatsPerBar / tempo
+            }
+            val duration = clockText(seconds.roundToLong().coerceAtLeast(1L))
+            UiText.quantity(Res.plurals.trainer_summary_bars, config.totalBars, config.totalBars, duration)
         }
         TempoStepMode.GAP_CYCLE -> UiText.of(Res.string.trainer_summary_gap, steps)
         TempoStepMode.MANUAL -> UiText.of(Res.string.trainer_summary_manual, steps)

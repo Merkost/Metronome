@@ -192,25 +192,6 @@ class DataStorePracticePresetRepository(
     private fun List<PracticePreset>.normalizedOrder(): List<PracticePreset> =
         mapIndexed { index, preset -> preset.copy(sortPosition = index) }
 
-    private fun PracticePresetDraft.toPreset(
-        id: String,
-        createdAtEpochMillis: Long,
-        lastUsedAtEpochMillis: Long? = null,
-        sortPosition: Int,
-    ): PracticePreset = PracticePreset(
-        id = id,
-        name = name,
-        createdAtEpochMillis = createdAtEpochMillis,
-        lastUsedAtEpochMillis = lastUsedAtEpochMillis,
-        isFavourite = false,
-        sortPosition = sortPosition,
-        bpm = bpm,
-        timeSignature = timeSignature,
-        subdivision = subdivision,
-        beats = beats,
-        countInEnabled = countInEnabled,
-    )
-
     private companion object {
         val PRESETS = stringPreferencesKey("PRACTICE_PRESETS")
         val PRESETS_MIGRATED = booleanPreferencesKey("PRACTICE_PRESETS_MIGRATED")

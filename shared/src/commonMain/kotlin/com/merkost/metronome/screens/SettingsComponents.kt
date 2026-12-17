@@ -1,5 +1,91 @@
 package com.merkost.metronome.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.Check
+import com.composables.icons.lucide.ChevronDown
+import com.composables.icons.lucide.ChevronLeft
+import com.composables.icons.lucide.ChevronRight
+import com.composables.icons.lucide.ExternalLink
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Monitor
+import com.composables.icons.lucide.Palette
+import com.composables.icons.lucide.Smartphone
+import com.composables.icons.lucide.Timer
+import com.composables.icons.lucide.Volume2
+import com.merkost.metronome.components.AppSegmentedControl
+import com.merkost.metronome.components.AppSlider
+import com.merkost.metronome.components.ChoiceGrid
+import com.merkost.metronome.components.SoundPreviewButton
+import com.merkost.metronome.components.TempoControlSample
+import com.merkost.metronome.components.rememberSoundPreviewMetrics
+import com.merkost.metronome.model.ClickSound
+import com.merkost.metronome.model.ThemeMode
+import com.merkost.metronome.model.asString
+import com.merkost.metronome.ui.AppAnimations
+import com.merkost.metronome.ui.cornerRadiusLarge
+import com.merkost.metronome.ui.cornerRadiusMedium
+import com.merkost.metronome.ui.horizontalPadding
+import com.merkost.metronome.ui.minimumTouchTargetSize
+import com.merkost.metronome.ui.pressableSurface
+import com.merkost.metronome.ui.spacingMedium
+import com.merkost.metronome.ui.spacingSmall
+import com.merkost.metronome.ui.theme.AppColorScheme
+import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.color_blue
 import metronome.shared.generated.resources.color_mint
 import metronome.shared.generated.resources.color_mono
@@ -26,100 +112,17 @@ import metronome.shared.generated.resources.settings_preview_pause_hint
 import metronome.shared.generated.resources.settings_stereo_pan
 import metronome.shared.generated.resources.settings_stereo_pan_description
 import metronome.shared.generated.resources.settings_suby_description
+import metronome.shared.generated.resources.settings_tempo_control
+import metronome.shared.generated.resources.settings_tempo_dial
+import metronome.shared.generated.resources.settings_tempo_slider
 import metronome.shared.generated.resources.settings_theme
-import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.LayoutDirection
-import com.composables.icons.lucide.Check
-import com.composables.icons.lucide.ChevronDown
-import com.composables.icons.lucide.ChevronRight
-import com.composables.icons.lucide.ChevronLeft
-import com.composables.icons.lucide.ExternalLink
-import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Monitor
-import com.composables.icons.lucide.Smartphone
-import com.composables.icons.lucide.Timer
-import com.composables.icons.lucide.Volume2
-import com.merkost.metronome.components.AppChip
-import com.merkost.metronome.components.AppSlider
-import com.merkost.metronome.components.SoundPreviewButton
-import com.merkost.metronome.components.rememberSoundPreviewMetrics
-import com.merkost.metronome.components.AppSegmentedControl
-import com.merkost.metronome.model.ThemeMode
-import com.merkost.metronome.model.asString
-import com.merkost.metronome.model.ClickSound
-import com.merkost.metronome.ui.AppAnimations
-import com.merkost.metronome.ui.cornerRadiusLarge
-import com.merkost.metronome.ui.cornerRadiusMedium
-import com.merkost.metronome.ui.horizontalPadding
-import com.merkost.metronome.ui.minimumTouchTargetSize
-import com.merkost.metronome.ui.pressableSurface
-import com.merkost.metronome.ui.spacingMedium
-import com.merkost.metronome.ui.spacingSmall
-import com.merkost.metronome.ui.theme.AppColorScheme
-import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.suby_icon
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import kotlin.math.roundToInt
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 @Composable
 internal fun SettingsSoundPanel(state: SettingsUiState, actions: SettingsActions) {
@@ -236,14 +239,21 @@ private fun SettingsSoundPicker(state: SettingsUiState, actions: SettingsActions
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacingSmall / 2)) {
-            AnimatedContent(state.selectedSound, transitionSpec = { AppAnimations.fadeThrough }, label = "settingsSound") { sound ->
-                Text(stringResource(sound.nameRes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacingSmall / 2)) {
+                AnimatedContent(state.selectedSound, modifier = Modifier.weight(1f, fill = false), transitionSpec = { AppAnimations.fadeThrough }, label = "settingsSound") { sound ->
+                    Text(stringResource(sound.nameRes), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
+                Icon(
+                    if (LocalLayoutDirection.current == LayoutDirection.Rtl) Lucide.ChevronLeft else Lucide.ChevronRight,
+                    null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
             }
             AnimatedContent(state.selectedSound, transitionSpec = { AppAnimations.fadeThrough }, label = "settingsSoundDescription") { sound ->
                 Text(stringResource(sound.descriptionRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        Icon(if (LocalLayoutDirection.current == LayoutDirection.Rtl) Lucide.ChevronLeft else Lucide.ChevronRight, null, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -268,7 +278,10 @@ internal fun SettingsAppearancePanel(state: SettingsUiState, actions: SettingsAc
         schemeNames.maxOf { measurer.measure(AnnotatedString(it), nameStyle, softWrap = false, maxLines = 1).size.width }.toDp()
     }
     Column(Modifier.fillMaxWidth().padding(vertical = spacingSmall), verticalArrangement = Arrangement.spacedBy(spacingMedium)) {
-        Text(stringResource(Res.string.settings_appearance), modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacingSmall)) {
+            SettingsGlyph(Lucide.Palette)
+            Text(stringResource(Res.string.settings_appearance), modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(Res.string.settings_color_scheme), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
             AnimatedContent(
@@ -281,10 +294,36 @@ internal fun SettingsAppearancePanel(state: SettingsUiState, actions: SettingsAc
                 Text(stringResource(scheme.settingsNameRes), style = nameStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false, maxLines = 1)
             }
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(spacingSmall)) {
-            val palettes = if (state.supportsDynamicColor) listOf(AppColorScheme.MATERIAL3) + AppColorScheme.defaultValues() else AppColorScheme.defaultValues()
-            palettes.forEach { palette ->
-                SettingsPaletteChoice(palette, state.colorScheme == palette, { actions.onColorScheme(palette) }, Modifier.widthIn(min = minimumTouchTargetSize))
+        val palettes = if (state.supportsDynamicColor) {
+            listOf(AppColorScheme.MATERIAL3) + AppColorScheme.defaultValues()
+        } else AppColorScheme.defaultValues()
+        val style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold)
+        val labelWidth = with(LocalDensity.current) {
+            palettes.maxOf { scheme ->
+                measurer.measure(AnnotatedString(schemeNames[scheme.ordinal]), style, softWrap = false).size.width
+            }.toDp()
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val minWidth = maxOf(minimumTouchTargetSize, labelWidth + 2.dp)
+            val gap = if (minWidth * palettes.size + spacingSmall * (palettes.size - 1) <= maxWidth) spacingSmall else spacingSmall / 2
+            val capacity = ((maxWidth + gap) / (minWidth + gap)).toInt().coerceIn(1, palettes.size)
+            val rows = (palettes.size + capacity - 1) / capacity
+            val columns = (palettes.size + rows - 1) / rows
+            val width = with(LocalDensity.current) {
+                ((constraints.maxWidth - gap.roundToPx() * (columns - 1)) / columns)
+                    .coerceAtLeast(0).toDp().coerceAtMost(maxOf(minWidth, 64.dp))
+            }
+            FlowRow(
+                Modifier.fillMaxWidth().selectableGroup(),
+                maxItemsInEachRow = columns,
+                horizontalArrangement = Arrangement.spacedBy(gap, Alignment.Start),
+            ) {
+                palettes.forEach { palette ->
+                    SettingsPaletteChoice(
+                        palette, state.colorScheme == palette, { actions.onColorScheme(palette) },
+                        Modifier.width(width),
+                    )
+                }
             }
         }
         SettingsRow(stringResource(Res.string.settings_theme)) {
@@ -293,6 +332,23 @@ internal fun SettingsAppearancePanel(state: SettingsUiState, actions: SettingsAc
                 selectedIndex = ThemeMode.entries.indexOf(state.themeMode),
                 onSelect = { actions.onTheme(ThemeMode.entries[it]) },
             )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(spacingSmall)) {
+            Text(
+                stringResource(Res.string.settings_tempo_control),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            ChoiceGrid(
+                labels = listOf(stringResource(Res.string.settings_tempo_slider), stringResource(Res.string.settings_tempo_dial)),
+                selectedIndex = if (state.tempoDialEnabled) 1 else 0,
+                onSelect = { actions.onTempoDial(it == 1) },
+            ) { index, color ->
+                TempoControlSample(state.tempoPreviewBpm, dial = index == 1, color = color)
+            }
+            state.tempoControlError?.let {
+                Text(it.asString(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            }
         }
     }
 }
@@ -312,8 +368,10 @@ private fun SettingsPaletteChoice(
     Column(
         modifier = modifier.clip(RoundedCornerShape(cornerRadiusMedium))
             .pressableSurface(onClick, pressedScale = 1f, role = Role.RadioButton)
-            .semantics { contentDescription = paletteDescription
-                selected = isSelected }
+            .clearAndSetSemantics {
+                contentDescription = paletteDescription
+                selected = isSelected
+            }
             .padding(vertical = spacingSmall),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacingSmall),
@@ -321,7 +379,7 @@ private fun SettingsPaletteChoice(
         val face = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) palette.darkColor else palette.lightColor
         val faceShape = RoundedCornerShape(cornerRadiusMedium)
         Column(
-            Modifier.size(width = 60.dp, height = 76.dp)
+            Modifier.fillMaxWidth().height(76.dp).clearAndSetSemantics {}
                 .border(ring.coerceAtLeast(1.dp), if (isSelected) ringColor else MaterialTheme.colorScheme.outlineVariant, faceShape)
                 .clip(faceShape)
                 .background(face.background)
@@ -342,7 +400,7 @@ private fun SettingsPaletteChoice(
                 }
             }
         }
-        Text(paletteName, style = MaterialTheme.typography.labelSmall, color = labelColor, fontWeight = FontWeight.SemiBold, softWrap = false, maxLines = 1)
+        Text(paletteName, style = MaterialTheme.typography.labelSmall, color = labelColor, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -401,11 +459,11 @@ internal fun SettingsLink(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(cornerRadiusLarge))
-            .pressableSurface(onClick).heightIn(min = minimumTouchTargetSize).padding(vertical = 12.dp, horizontal = spacingSmall),
+            .pressableSurface(onClick).heightIn(min = minimumTouchTargetSize).padding(vertical = spacingSmall),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(spacingMedium),
+        horizontalArrangement = Arrangement.spacedBy(spacingSmall),
     ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+        SettingsGlyph(icon)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacingSmall / 2)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -422,7 +480,7 @@ internal fun SettingsLink(
 @Composable
 internal fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
     Surface(shape = RoundedCornerShape(cornerRadiusLarge), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.fillMaxWidth().padding(horizontalPadding), verticalArrangement = Arrangement.spacedBy(spacingMedium)) {
+        Column(Modifier.fillMaxWidth().padding(horizontalPadding), verticalArrangement = Arrangement.spacedBy(spacingSmall)) {
             Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             content()
         }
@@ -440,11 +498,17 @@ internal fun SettingsSubyCard(onClick: () -> Unit) {
         Text(stringResource(Res.string.settings_more_by), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = spacingSmall))
         Row(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(cornerRadiusLarge))
-                .pressableSurface(onClick).heightIn(min = minimumTouchTargetSize).padding(vertical = spacingSmall),
+                .pressableSurface(onClick).heightIn(min = minimumTouchTargetSize)
+                .padding(end = horizontalPadding).padding(vertical = spacingSmall),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacingMedium),
+            horizontalArrangement = Arrangement.spacedBy(spacingSmall),
         ) {
-            Image(painterResource(Res.drawable.suby_icon), null, modifier = Modifier.size(40.dp).clip(RoundedCornerShape(cornerRadiusMedium)))
+            Image(
+                painterResource(Res.drawable.suby_icon),
+                null,
+                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(cornerRadiusMedium))
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(cornerRadiusMedium)),
+            )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacingSmall / 2)) {
                 Text("Suby", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(Res.string.settings_suby_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -480,11 +544,6 @@ fun SettingsRow(
 }
 
 @Composable
-internal fun SettingsChoiceRow(content: @Composable RowScope.() -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(spacingSmall), content = content)
-}
-
-@Composable
 fun SettingsSwitch(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit, subtitle: String? = null) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = minimumTouchTargetSize)
@@ -496,7 +555,7 @@ fun SettingsSwitch(title: String, checked: Boolean, onCheckedChange: (Boolean) -
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacingSmall),
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacingSmall / 2)) {
+        Column(Modifier.weight(1f).clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(spacingSmall / 2)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
             subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
@@ -557,7 +616,7 @@ private fun SettingsSmallComponentsPreview() {
             SettingsChevron(true)
             SettingsGlyph(Lucide.Volume2)
             SettingsSlider("Click volume", "80%") { AppSlider(0.8f, {}, valueRange = 0f..1f, accessibilityLabel = "Click volume") }
-            SettingsRow("Appearance") { SettingsChoiceRow { AppChip(true, {}, "System") } }
+            SettingsRow("Appearance") { ChoiceGrid(listOf("Slider", "Dial"), 0, {}) }
             SettingsSwitch("Beat haptics", false, {}, "Haptic feedback on each beat")
         }
     }

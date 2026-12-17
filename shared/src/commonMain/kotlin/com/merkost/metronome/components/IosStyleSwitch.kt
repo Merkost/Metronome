@@ -89,7 +89,7 @@ fun IosStyleSwitch(
                     },
                 )
             },
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.CenterEnd,
     ) {
         Box(Modifier.size(52.dp, 32.dp).clip(RoundedCornerShape(50)).background(track).border(1.dp, outline, RoundedCornerShape(50))) {
             Box(

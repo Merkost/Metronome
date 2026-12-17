@@ -19,7 +19,7 @@ interface AppDatastore {
     suspend fun saveColorScheme(colorScheme: AppColorScheme)
     suspend fun saveColorFlash(colorFlash: Boolean)
     suspend fun saveBackgroundPlay(backgroundPlay: Boolean)
-    suspend fun addTotalTime(elapsedTime: Long)
+    suspend fun addPracticeTime(millisByDay: Map<Long, Long>)
     suspend fun resetTime()
 
     val selectedSound: Flow<ClickSound>
@@ -34,8 +34,8 @@ interface AppDatastore {
     val lastSeenReleaseVersion: Flow<String?>
     suspend fun saveLastSeenReleaseVersion(version: String)
 
-    val timeSignature: Flow<TimeSignature>
-    suspend fun saveTimeSignature(timeSignature: TimeSignature)
+    val manualSetup: Flow<ManualSetup>
+    suspend fun saveManualSetup(setup: ManualSetup)
 
     val lastTrainerConfig: Flow<GradualTempoConfig?>
     suspend fun saveLastTrainerConfig(config: GradualTempoConfig)
@@ -48,9 +48,6 @@ interface AppDatastore {
     val phraseLength: Flow<Int>
     suspend fun savePhraseLength(bars: Int)
 
-    val subdivision: Flow<Subdivision>
-    suspend fun saveSubdivision(subdivision: Subdivision)
-
     val lastGapConfig: Flow<GapTrainerConfig?>
     suspend fun saveLastGapConfig(config: GapTrainerConfig)
 
@@ -59,6 +56,9 @@ interface AppDatastore {
 
     val countInEnabled: Flow<Boolean>
     suspend fun saveCountInEnabled(enabled: Boolean)
+
+    val tempoDialEnabled: Flow<Boolean>
+    suspend fun saveTempoDialEnabled(enabled: Boolean)
 
     val beatDisplayStyle: Flow<BeatDisplayStyle>
     suspend fun saveBeatDisplayStyle(style: BeatDisplayStyle)

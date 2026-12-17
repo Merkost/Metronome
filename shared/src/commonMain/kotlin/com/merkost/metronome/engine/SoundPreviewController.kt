@@ -11,6 +11,7 @@ import com.merkost.metronome.model.ClickSound
 import com.merkost.metronome.model.MAX_BPM
 import com.merkost.metronome.model.MIN_BPM
 import com.merkost.metronome.model.UiText
+import com.merkost.metronome.model.stereoGains
 import com.merkost.metronome.platform.AudioFocusController
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -122,11 +123,7 @@ class DefaultSoundPreviewController(
     }
 
     override fun updateOutput(volume: Float, pan: Int) {
-        val level = volume.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0f
-        val balance = pan.coerceIn(-5, 5)
-        val left = level * if (balance > 0) (5 - balance) / 5f else 1f
-        val right = level * if (balance < 0) (5 + balance) / 5f else 1f
-        output = left to right
+        output = stereoGains(pan, volume)
     }
 
     override fun stop() {

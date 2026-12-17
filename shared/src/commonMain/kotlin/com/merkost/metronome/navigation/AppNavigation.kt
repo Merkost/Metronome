@@ -2,6 +2,13 @@ package com.merkost.metronome.navigation
 
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.common_try_again
+import metronome.shared.generated.resources.cancel
+import metronome.shared.generated.resources.practice_finish_failed
+import metronome.shared.generated.resources.practice_finish_retry
+import metronome.shared.generated.resources.retry
+import com.merkost.metronome.components.AppDialog
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedContent
 import com.merkost.metronome.model.asString
@@ -73,7 +80,11 @@ fun AppNavigation() {
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         previewController.stop()
         viewModel.onOnboardingBackgrounded()
+        viewModel.flushManualSetup()
     }
+    val finishFailed by remember(viewModel) {
+        viewModel.practiceSessionState.map { it.finishFailed }.distinctUntilChanged()
+    }.collectAsState(false)
     val onboardingLoaded by viewModel.onboardingLoaded.collectAsState()
     val onboardingVisible by viewModel.onboardingVisible.collectAsState()
     val onboardingLoadError by viewModel.onboardingLoadError.collectAsState()
@@ -103,6 +114,16 @@ fun AppNavigation() {
                 welcome -> WelcomeRoute(viewModel, previewController)
                 else -> AppNavigationHost()
             }
+        }
+        if (finishFailed) {
+            AppDialog(
+                title = stringResource(Res.string.practice_finish_failed),
+                text = stringResource(Res.string.practice_finish_retry),
+                confirmLabel = stringResource(Res.string.retry),
+                dismissLabel = stringResource(Res.string.cancel),
+                onConfirm = viewModel::retryPracticeSessionPersistence,
+                onDismiss = viewModel::cancelFailedFinish,
+            )
         }
         if (!splashComplete) {
             AnimatedSplash(onFinished = { splashComplete = true })
@@ -135,6 +156,8 @@ private fun WelcomeRoute(viewModel: MetronomeViewModel, previewController: Sound
     )
 }
 
+internal enum class LibraryParent { Practice, Tempo }
+
 @Composable
 private fun AppNavigationHost() {
     val backStack = rememberNavBackStack(
@@ -145,20 +168,26 @@ private fun AppNavigationHost() {
     val presentation = LocalAppPresentation.current
     val commands = LocalAppCommands.current
     val desktop = presentation == AppPresentation.Desktop
+    var previewStarter by rememberSaveable { mutableStateOf(false) }
     val desktopNavigationGuard = remember { DesktopNavigationGuard() }
-    val navigate: (MainDestination) -> Unit = { destination ->
+    var libraryParent by rememberSaveable { mutableStateOf<LibraryParent?>(null) }
+    fun open(destination: MainDestination, parent: LibraryParent? = null) {
         if (desktop) {
             desktopNavigationGuard.navigate(
                 current = backStack.lastOrNull() as? MainDestination ?: MainDestination.Main,
                 destination = destination,
-            ) { navigateDesktop(backStack, destination) }
+            ) {
+                libraryParent = parent
+                navigateDesktop(backStack, destination)
+            }
         } else {
+            libraryParent = parent
             navigator.navigate(destination)
         }
     }
+    val navigate: (MainDestination) -> Unit = { open(it) }
     val goBack: () -> Unit = {
-        if (desktop) navigate(MainDestination.Main) else navigator.goBack()
-        Unit
+        if (desktop) open(MainDestination.Main, libraryParent) else navigator.goBack()
     }
     LaunchedEffect(commands, desktop) {
         if (desktop) {
@@ -188,14 +217,21 @@ private fun AppNavigationHost() {
             entryProvider = entryProvider {
                 entry<MainDestination.Main> {
                     MainScreen(
+                        returnTo = libraryParent.takeIf { backStack.lastOrNull() == MainDestination.Main },
+                        onReturned = { libraryParent = null },
                         onSettingsClicked = { navigate(MainDestination.Settings) },
-                        onPresetsClicked = { navigate(MainDestination.PracticePresets) },
-                        onPracticeSetsClicked = { navigate(MainDestination.PracticeSets) },
+                        onPresetsClicked = { parent -> open(MainDestination.PracticePresets, parent) },
+                        onPracticeSetsClicked = { open(MainDestination.PracticeSets, LibraryParent.Practice) },
+                        onWarmUpClicked = {
+                            previewStarter = true
+                            open(MainDestination.PracticeSets, LibraryParent.Practice)
+                        },
                     )
                 }
                 entry<MainDestination.PracticePresets> {
                     PracticePresetsScreen(
                         upPress = goBack,
+                        onApplied = { navigate(MainDestination.Main) },
                         onOpenPracticeSets = {
                             if (desktop) navigate(MainDestination.PracticeSets) else navigator.navigateBackToOrPush(MainDestination.PracticeSets)
                         },
@@ -204,6 +240,8 @@ private fun AppNavigationHost() {
                 entry<MainDestination.PracticeSets> {
                     PracticeSetsScreen(
                         upPress = goBack,
+                        previewStarter = previewStarter,
+                        onPreviewHandled = { previewStarter = false },
                         onStart = { navigate(MainDestination.Main) },
                         onOpenPresets = {
                             if (desktop) navigate(MainDestination.PracticePresets) else navigator.navigateBackToOrPush(MainDestination.PracticePresets)

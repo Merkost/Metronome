@@ -34,7 +34,7 @@
     <string name="unfavourite_preset">Retirer %1$s des favoris</string>
     <string name="preset_actions">Actions pour %1$s</string>
     <string name="preset_empty_title">Enregistrer une configuration</string>
-    <string name="preset_empty_body">Gardez les configurations auxquelles vous revenez. Enregistrez une fois un tempo, un rythme et un son, puis retrouvez-les en un geste.</string>
+    <string name="preset_empty_body">Enregistrez le tempo, la mesure, les accents, la subdivision et le décompte. Le son est commun à tous les préréglages.</string>
     <string name="preset_limit_reached">Vous pouvez conserver jusqu’à 50 préréglages. Supprimez-en un avant d’en enregistrer un autre.</string>
     <string name="preset_migration_failed">Les tempos enregistrés n’ont pas pu être importés. Vos tempos d’origine sont toujours en sécurité.</string>
     <string name="retry">Réessayer</string>
@@ -52,7 +52,6 @@
     <string name="open_practice_sets">Ouvrir les séquences</string>
     <string name="preset_count">%1$d sur 50 préréglages</string>
     <string name="count_in_on">Décompte activé</string>
-    <string name="count_in_off">Décompte désactivé</string>
     <string name="current_setup">Configuration actuelle</string>
     <string name="choose_save_action">Ce préréglage a été modifié. Mettez-le à jour, ou conservez l’original et enregistrez un nouveau préréglage.</string>
     <string name="practice_sets">Séquences d’exercice</string>
@@ -64,7 +63,7 @@
     <string name="practice_set_name_too_long">Limitez le nom à 80 caractères.</string>
     <string name="practice_set_steps_required">Ajoutez au moins un préréglage.</string>
     <string name="practice_set_empty_title">Pratiquer par étapes</string>
-    <string name="practice_set_empty_body">Enchaînez des préréglages en une routine avec des objectifs de durée ou de mesures, puis laissez-la se dérouler seule.</string>
+    <string name="practice_set_empty_body">Fixez une durée ou un nombre de mesures par étape. Touchez Étape suivante pour continuer.</string>
     <string name="practice_set_count">%1$d sur 30 séquences</string>
     <string name="practice_set_start">Lancer la séquence</string>
     <string name="practice_set_resume">Reprendre la séquence</string>
@@ -87,9 +86,9 @@
     <string name="practice_set_unsaved_title">Abandonner les modifications non enregistrées ?</string>
     <string name="practice_set_unsaved_body">Vos modifications de cette séquence seront perdues.</string>
     <string name="discard">Abandonner</string>
-    <string name="add_preset_step">Ajouter un préréglage</string>
+    <string name="add_preset_step">Ajouter une étape</string>
     <string name="choose_preset">Choisir un préréglage</string>
-    <string name="practice_set_no_presets">Enregistrez d’abord un préréglage, puis revenez ici pour créer une séquence.</string>
+    <string name="practice_set_no_presets">Les nouveaux préréglages sont enregistrés avec la série. Les autres restent inchangés.</string>
     <string name="practice_step_number">Étape %1$d</string>
     <string name="practice_step_remove">Retirer %1$s</string>
     <string name="practice_step_missing">Préréglage indisponible</string>
@@ -114,7 +113,7 @@
     <string name="practice_session_details">Détails de la session</string>
     <string name="practice_session_finish">Terminer la session</string>
     <string name="practice_session_finish_title">Terminer cette session d’exercice ?</string>
-    <string name="practice_session_finish_body">Votre configuration actuelle du métronome restera en place.</string>
+    <string name="practice_session_finish_body">Le tempo et le rythme sont conservés. Votre décompte habituel est rétabli.</string>
     <string name="practice_session_up_next">À suivre</string>
     <string name="practice_session_complete">Séquence terminée</string>
     <string name="practice_session_pending">Changement à la mesure suivante</string>
@@ -128,12 +127,12 @@
     <string name="whats_new_subtitle">Version %1$s</string>
     <string name="whats_new_dismiss">Compris</string>
     <string name="whats_new_full_notes">Notes de version complètes</string>
-    <string name="whats_new_presets_title">Un accueil plus simple.</string>
-    <string name="whats_new_presets_body">Un seul écran graphique présente l’app, puis ouvre l’instrument sans lancer la lecture.</string>
-    <string name="whats_new_sets_title">Un instrument plus épuré.</string>
-    <string name="whats_new_sets_body">Le BPM et le temps passent au premier plan, avec des Paramètres plus clairs et des raccourcis de tempo dans Définir le tempo.</string>
-    <string name="whats_new_motion_title">Une pratique plus fluide.</string>
-    <string name="whats_new_motion_body">Commandes stables, meilleur défilement des feuilles, outils de son et d’exercice plus nets, y compris pour les grands textes et les mises en page de droite à gauche.</string>
+    <string name="whats_new_languages_title">Dix langues de plus</string>
+    <string name="whats_new_languages_body">Espagnol, français, allemand, portugais du Brésil, italien, japonais, coréen, chinois simplifié, russe et turc.</string>
+    <string name="whats_new_accents_title">Repérez le premier temps</string>
+    <string name="whats_new_accents_body">Suivez le décompte à l’écran et accentuez la première mesure de chaque phrase.</string>
+    <string name="whats_new_timer_title">Terminez en rythme</string>
+    <string name="whats_new_timer_body">Réglez le minuteur pour arrêter la lecture à la fin de la mesure.</string>
     <string name="settings_whats_new">Nouveautés de cette version</string>
     <string name="coach_mark_skip">Passer</string>
 
@@ -173,8 +172,8 @@
     <string name="settings_statistics_backups_description">Temps de pratique, export et import</string>
     <string name="settings_help">Aide</string>
     <string name="settings_latest_updates">Dernières nouveautés</string>
-    <string name="settings_help_about">Aide et à propos</string>
-    <string name="settings_help_about_description">Guide, assistance et informations sur l’app</string>
+    <string name="settings_help_about">À propos</string>
+    <string name="settings_help_about_description">Assistance, avis et version de l’app</string>
     <string name="settings_audio">Audio</string>
     <string name="settings_preview_pause_hint">Mettez la lecture en pause pour écouter un clic.</string>
     <string name="settings_click_volume">Volume du clic</string>
@@ -203,7 +202,7 @@
         <item quantity="one">%1$d jour</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
-    <string name="settings_statistics_note">Le temps est compté pendant la lecture et enregistré à la pause. Les statistiques restent sur cet appareil.</string>
+    <string name="settings_statistics_note">Le temps de pratique est enregistré pendant la lecture et à chaque pause. Vos statistiques restent sur cet appareil.</string>
     <string name="settings_reset_description">Efface les statistiques d’exercice. Vos préréglages et séquences sont conservés.</string>
     <string name="settings_reset_practice_statistics">Réinitialiser les statistiques d’exercice</string>
     <string name="settings_reset_pause_hint">Mettez la lecture en pause avant de réinitialiser vos statistiques.</string>
@@ -221,9 +220,9 @@
     <string name="about_privacy_description">Comment vos informations sont traitées</string>
 
     <string name="info_tempo_title">Tempo</string>
-    <string name="info_tempo_body">Faites glisser le tempo, tapez un rythme ou saisissez un BPM précis. Appuyez sur Lecture quand vous êtes prêt.</string>
+    <string name="info_tempo_body">Touchez la valeur en BPM pour la saisir ou utilisez Tap tempo pour suivre un morceau. Dans Apparence, choisissez le curseur ou la molette.</string>
     <string name="info_rhythm_title">Rythme</string>
-    <string name="info_rhythm_body">Touchez un temps pour passer d’accent à normal puis à muet. Un point plein joue le son d’accent ; l’anneau extérieur suit le temps actif.</string>
+    <string name="info_rhythm_body">Touchez un temps pour l’accentuer, l’adoucir ou le couper. Dans Rythme, regroupez les accents, choisissez les subdivisions ou marquez la première mesure de chaque phrase.</string>
     <string name="info_saved_title">Configurations enregistrées</string>
     <string name="info_saved_body">Enregistrez un préréglage pour retrouver un tempo et un rythme. Organisez des préréglages en séquence avec des objectifs de durée ou de mesures.</string>
     <string name="info_training_title">Outils d’entraînement</string>
@@ -270,7 +269,7 @@
     <string name="sound_studio">Studio</string>
     <string name="sound_studio_description">Clic électronique net et précis</string>
     <string name="sound_picker_title">Son du clic</string>
-    <string name="sound_picker_hint_preview">Choisissez un son. Aperçu d’une mesure à 100 BPM.</string>
+    <string name="sound_picker_hint_preview">Choisissez un son. Aperçu d’une mesure à 100&#160;BPM.</string>
     <string name="sound_picker_hint_paused">Choisissez un son. Mettez la lecture en pause pour l’écouter.</string>
     <string name="sound_tone_profile">Profil sonore · grave → aigu</string>
     <string name="sound_preview_named">Écouter %1$s</string>
@@ -336,7 +335,7 @@
         <item quantity="other">%1$s de pratique · série de %2$d jours</item>
     </plurals>
     <string name="voice_timer_finished">Minuteur terminé</string>
-    <string name="voice_timer_steady">%1$d min régulières</string>
+    <string name="voice_timer_steady">%1$d min de pratique</string>
     <string name="voice_streak_day">Jour %1$d d’affilée</string>
     <string name="voice_timer_finished_line">%1$s.</string>
     <string name="voice_timer_finished_line_streak">%1$s. %2$s.</string>
@@ -396,8 +395,8 @@
         <item quantity="other">%1$d étapes</item>
     </plurals>
     <plurals name="trainer_summary_bars">
-        <item quantity="one">%1$d mesure · ≈ %2$d min</item>
-        <item quantity="other">%1$d mesures · ≈ %2$d min</item>
+        <item quantity="one">%1$d mesure · ≈ %2$s</item>
+        <item quantity="other">%1$d mesures · ≈ %2$s</item>
     </plurals>
     <string name="trainer_summary_gap">%1$s · une après chaque cycle de silence</string>
     <string name="trainer_summary_manual">%1$s · vous choisissez quand</string>
@@ -423,7 +422,7 @@
     <string name="coach_shape_title">Façonnez votre rythme</string>
     <string name="coach_shape_body">Touchez un cercle pour passer d’un temps accentué à normal puis à muet.</string>
     <string name="coach_tempo_title">Réglez votre tempo</string>
-    <string name="coach_tempo_body">Faites glisser le curseur ou utilisez les boutons. Le nom du tempo ouvre les préréglages, les subdivisions et les entraîneurs.</string>
+    <string name="coach_tempo_body">Faites glisser pour ajuster le tempo. Touchez le nombre pour saisir les BPM ou le nom du tempo pour voir les préréglages.</string>
     <string name="coach_play_title">Prêt à jouer</string>
     <string name="coach_play_body">Appuyez sur Lecture pour démarrer. Tap tempo s’accorde à n’importe quel morceau et le minuteur suit votre pratique.</string>
     <string name="coach_back">Retour</string>
@@ -451,7 +450,7 @@
         <item quantity="one">L’entraîneur de silences est inactif · le tempo avance à chaque mesure jusqu’à son démarrage</item>
         <item quantity="other">L’entraîneur de silences est inactif · le tempo avance toutes les %1$d mesures jusqu’à son démarrage</item>
     </plurals>
-    <string name="trainer_steps_label">Étapes</string>
+    <string name="trainer_steps_label">Quand changer de tempo</string>
     <string name="trainer_mode_bars">Mesures</string>
     <string name="trainer_mode_gap_cycle">Cycle de silence</string>
     <string name="trainer_mode_manual">À mon appui</string>
@@ -517,10 +516,9 @@
     <string name="trainer_subdivision_hint">Clics plus doux entre les temps principaux</string>
     <string name="trainer_phrase">Phrase</string>
     <string name="trainer_off">Désactivé</string>
-    <string name="trainer_config_hint">Modifie le tempo automatiquement pendant que vous jouez</string>
     <string name="trainer_start">Départ</string>
     <string name="trainer_target">Objectif</string>
-    <string name="trainer_step">Pas</string>
+    <string name="trainer_step">Écart en BPM</string>
     <string name="trainer_every">Toutes les</string>
     <plurals name="trainer_bars_count">
         <item quantity="one">%1$d mesure</item>
@@ -529,7 +527,7 @@
     <string name="trainer_start_button">Lancer l’entraîneur</string>
     <string name="trainer_start_and_play">Lancer l’entraîneur et jouer</string>
     <string name="trainer_bpm">BPM</string>
-    <string name="trainer_stop_keep">Arrêter, garder %1$d BPM</string>
+    <string name="trainer_stop_keep">Arrêter, garder %1$d&#160;BPM</string>
     <string name="trainer_reset_to">Revenir à %1$d</string>
     <string name="trainer_edit_settings">Modifier les paramètres</string>
     <string name="trainer_gap_hint">Coupe le clic pendant quelques mesures — gardez le tempo vous-même</string>
@@ -542,7 +540,7 @@
     <string name="main_tempo_label">%1$s · %2$s</string>
     <string name="main_exact_tempo_description">Tempo %1$d BPM. Saisir un tempo précis</string>
     <string name="main_listen">Écouter</string>
-    <string name="main_count_in_caption">%1$d BPM · %2$s</string>
+    <string name="tempo_with_caption">%1$d BPM · %2$s</string>
     <string name="main_click_resting">Le clic se repose. Gardez la pulsation.</string>
     <string name="main_tempo_slider_description">Tempo, %1$d BPM</string>
     <string name="main_reset_title">Réinitialiser les statistiques d’exercice ?</string>
@@ -581,9 +579,9 @@
     <string name="preset_screen_subtitle">Configurations de tempo et de rythme enregistrées</string>
     <string name="set_screen_subtitle">Routines composées de vos préréglages</string>
     <string name="starter_card_title">Essayez un échauffement</string>
-    <string name="starter_card_summary">60 → 72 → 84 BPM · 6 min</string>
+    <string name="starter_card_summary">60 → 72 → 84&#160;BPM · 6&#160;min</string>
     <string name="starter_card_action">Aperçu et modification</string>
-    <string name="starter_editor_hint">Modifiez les étapes ci-dessous. Rien n’est ajouté avant l’enregistrement.</string>
+    <string name="starter_editor_hint">Répétez un court passage à chaque tempo. Touchez une étape pour la modifier. Rien ne sera ajouté avant l’enregistrement.</string>
     <string name="starter_preset_easy_start">Départ en douceur</string>
     <string name="starter_preset_build_pulse">Construire la pulsation</string>
     <string name="starter_preset_find_flow">Trouver son élan</string>
@@ -654,4 +652,55 @@
     <string name="backup_missing_preset">Il manque à la sauvegarde un préréglage utilisé par une séquence.</string>
     <string name="backup_no_room_presets">Il n’y a pas assez de place pour ces préréglages. Vos configurations actuelles sont conservées.</string>
     <string name="backup_no_room_sets">Il n’y a pas assez de place pour ces séquences. Vos configurations actuelles sont conservées.</string>
+    <string name="main_error_save_setup">Impossible d’enregistrer vos réglages. Réessayez.</string>
+    <string name="session_storage_notice">Recharger cet onglet efface vos réglages, vos exercices et votre temps de pratique. Copiez une sauvegarde pour conserver vos préréglages et vos séquences.</string>
+    <string name="session_storage_short">Conservé jusqu’au rechargement de l’onglet</string>
+    <string name="tempo_down_one">Réduire le tempo de 1 BPM</string>
+    <string name="tempo_up_one">Augmenter le tempo de 1 BPM</string>
+    <string name="tempo_dial">Régler le tempo</string>
+    <string name="tempo_options">%1$s. Ouvrir les réglages du tempo</string>
+    <string name="timer_open">Ouvrir le minuteur d’exercice</string>
+    <string name="tap_to_set_tempo">Touchez pour marquer le tempo</string>
+    <string name="tap_tempo_label">Tap tempo</string>
+    <string name="rhythm_reset">Réinitialiser les temps</string>
+    <string name="rhythm_grouping">Groupes d’accents</string>
+    <string name="practice_add_current">Ajouter le réglage actuel</string>
+    <string name="practice_step_edit_tempo">Modifier le tempo de l’étape %1$d</string>
+    <string name="practice_tempo_sequence">%1$s BPM</string>
+    <string name="practice_auto_advance">Avancer automatiquement</string>
+    <string name="practice_auto_hint">Passe à la mesure suivante après chaque objectif et fait une pause au dernier. Les étapes libres restent manuelles.</string>
+    <string name="practice_auto_short">Auto</string>
+    <string name="practice_finish_early">Cette étape est en cours. Terminer arrête la lecture et conserve le tempo et le rythme actuels.</string>
+    <string name="practice_time_progress">%1$s / %2$s</string>
+    <string name="practice_step_next_setup">Suite : %1$d BPM · %2$s</string>
+    <string name="practice_finish_failed">Impossible de terminer la séance</string>
+    <string name="practice_finish_retry">Réessayez pour terminer ou annulez pour laisser la séance en pause.</string>
+    <string name="history_monday">Lundi</string>
+    <string name="history_tuesday">Mardi</string>
+    <string name="history_wednesday">Mercredi</string>
+    <string name="history_thursday">Jeudi</string>
+    <string name="history_friday">Vendredi</string>
+    <string name="history_saturday">Samedi</string>
+    <string name="history_sunday">Dimanche</string>
+    <string name="history_previous">Jour précédent</string>
+    <string name="history_next">Jour suivant</string>
+    <string name="history_week">Cette semaine</string>
+    <string name="duration_seconds">%1$d s</string>
+    <string name="streak_explanation">Une minute de pratique suffit pour ajouter une journée à votre série.</string>
+    <string name="info_shortcuts">Raccourcis clavier</string>
+    <string name="info_instrument_keys">Quand le métronome a le focus, appuyez sur Espace pour démarrer ou suspendre la lecture. Utilisez ↑ et ↓ pour le tempo et Page précédente et Page suivante pour changer d’étape dans une série.</string>
+    <string name="trainer_swap">Inverser les tempos de départ et d’arrivée</string>
+    <string name="trainer_different_tempos">Choisissez un tempo cible différent du départ.</string>
+    <string name="count_in_this_step">Une mesure avant de jouer, pour cette étape uniquement.</string>
+    <string name="music_stand">Pupitre</string>
+    <string name="music_stand_description">Suivez chaque temps de loin. Les commandes de tempo sont masquées.</string>
+    <string name="music_stand_exit">Quitter le mode pupitre</string>
+    <string name="music_stand_time_left">Temps restant, %1$s</string>
+    <string name="music_stand_elapsed">Temps de jeu, %1$s</string>
+    <string name="settings_tempo_control">Réglage du tempo</string>
+    <string name="settings_tempo_slider">Curseur</string>
+    <string name="settings_tempo_dial">Molette</string>
+    <string name="settings_tempo_save_failed">Impossible d’enregistrer le réglage du tempo. Réessayez.</string>
+    <string name="beat_display_numbers">Chiffres</string>
+    <string name="info_auto_advance">Pendant une série, touchez la barre de progression. Activez l’avance automatique pour passer à l’étape suivante après chaque objectif de cette séance. La lecture se met en pause au dernier objectif.</string>
 </resources>

@@ -36,18 +36,20 @@ import metronome.shared.generated.resources.week_day_tuesday
 import metronome.shared.generated.resources.week_day_wednesday
 import org.jetbrains.compose.resources.stringResource
 
+internal val weekDayInitials = listOf(
+    Res.string.week_day_monday,
+    Res.string.week_day_tuesday,
+    Res.string.week_day_wednesday,
+    Res.string.week_day_thursday,
+    Res.string.week_day_friday,
+    Res.string.week_day_saturday,
+    Res.string.week_day_sunday,
+)
+
 @Composable
 fun WeekStrip(week: PracticeWeek, modifier: Modifier = Modifier) {
     val description = weekStripDescription(week).asString()
-    val dayLetters = listOf(
-        stringResource(Res.string.week_day_monday),
-        stringResource(Res.string.week_day_tuesday),
-        stringResource(Res.string.week_day_wednesday),
-        stringResource(Res.string.week_day_thursday),
-        stringResource(Res.string.week_day_friday),
-        stringResource(Res.string.week_day_saturday),
-        stringResource(Res.string.week_day_sunday),
-    )
+    val dayLetters = weekDayInitials.map { stringResource(it) }
     Row(
         modifier = modifier.semantics(mergeDescendants = true) { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(spacingSmall),

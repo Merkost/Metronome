@@ -7,6 +7,8 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -131,8 +133,13 @@ class DesktopSemanticsRenderingTest {
             }
         }
         waitForIdle()
-        onNode(hasText("Stop when time is up")).assertExists()
-        onNode(hasText("Finishes the bar in progress, then stops")).assertExists()
+        val control = onNode(hasContentDescription("Stop when time is up. Finishes the bar in progress, then stops"))
+        control.assertIsOff()
+        assertEquals(null, control.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Text))
+        onNode(hasText("Stop when time is up"), useUnmergedTree = true).assertExists()
+        onNode(hasText("Finishes the bar in progress, then stops"), useUnmergedTree = true).assertExists()
+        control.performClick()
+        assertEquals(listOf(true), changes)
     }
 
     @Test
@@ -152,7 +159,7 @@ class DesktopSemanticsRenderingTest {
         }
         mainClock.advanceTimeBy(1_000)
         waitForIdle()
-        onNode(hasText("Stop when time is up")).assertDoesNotExist()
+        onNode(hasContentDescription("Stop when time is up. Finishes the bar in progress, then stops")).assertDoesNotExist()
         val caption = onNode(hasText("1:00 practiced · stopped"))
         caption.assertExists()
         assertEquals(

@@ -64,6 +64,8 @@ internal enum class InstrumentKeyAction {
     TogglePlayback,
     IncreaseTempo,
     DecreaseTempo,
+    PreviousStep,
+    NextStep,
 }
 
 internal fun instrumentKeyAction(
@@ -73,6 +75,8 @@ internal fun instrumentKeyAction(
     modified: Boolean,
 ): InstrumentKeyAction? = when {
     presentation != AppPresentation.Desktop || modified -> null
+    key == Key.PageUp && type == KeyEventType.KeyUp -> InstrumentKeyAction.PreviousStep
+    key == Key.PageDown && type == KeyEventType.KeyUp -> InstrumentKeyAction.NextStep
     key == Key.Spacebar && type == KeyEventType.KeyUp -> InstrumentKeyAction.TogglePlayback
     key == Key.DirectionUp && type == KeyEventType.KeyDown -> InstrumentKeyAction.IncreaseTempo
     key == Key.DirectionDown && type == KeyEventType.KeyDown -> InstrumentKeyAction.DecreaseTempo

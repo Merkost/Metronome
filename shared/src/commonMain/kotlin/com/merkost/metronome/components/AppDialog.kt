@@ -10,6 +10,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Color
 import com.merkost.metronome.ui.cornerRadiusXLarge
 
 @Composable
@@ -25,7 +27,7 @@ fun AppDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(cornerRadiusXLarge),
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = appDialogContainerColor(),
         titleContentColor = MaterialTheme.colorScheme.onSurface,
         textContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         title = {
@@ -52,4 +54,10 @@ fun AppDialog(
             }
         }
     )
+}
+
+@Composable
+internal fun appDialogContainerColor(): Color {
+    val colors = MaterialTheme.colorScheme
+    return if (colors.surface.luminance() < 0.5f) colors.surfaceContainerHigh else colors.surface
 }

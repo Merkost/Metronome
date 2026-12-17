@@ -57,7 +57,7 @@ class WhatsNewRenderingTest {
             assertTextFits(text)
         }
         assertDoneIsUsable()
-        capture("whats-new-1.5.0-light")
+        capture("whats-new-1.6.0-light")
         dismissAndAssertRemoved(model)
     }
 
@@ -75,7 +75,7 @@ class WhatsNewRenderingTest {
             assertTextFits(text)
         }
         assertDoneIsUsable()
-        capture("whats-new-1.5.0-dark-rtl-2x-end")
+        capture("whats-new-1.6.0-dark-rtl-2x-end")
         dismissAndAssertRemoved(model)
     }
 
@@ -105,7 +105,7 @@ class WhatsNewRenderingTest {
                 MaterialTheme(colorScheme = colors, typography = Typography) {
                     Box(Modifier.width(width.dp).height(height.dp).background(colors.surface).testTag("whatsNewFrame")) {
                         if (model.visible.value) {
-                            WhatsNewSheet(version = "1.5.0", onDismiss = model::dismiss)
+                            WhatsNewSheet(onDismiss = model::dismiss)
                         }
                     }
                 }
@@ -127,7 +127,7 @@ class WhatsNewRenderingTest {
             SemanticsMatcher.keyIsDefined(SemanticsProperties.Text),
             useUnmergedTree = true,
         ).fetchSemanticsNodes().flatMap { node -> node.config[SemanticsProperties.Text].map { it.text } }
-        assertEquals(releaseText.sorted(), actual.sorted(), "The 1.5.0 modal must contain exactly its three current benefits, version and dismissal action")
+        assertEquals(releaseText.sorted(), actual.sorted(), "The 1.6.0 modal must contain exactly its three current benefits, version and dismissal action")
     }
 
     private fun ComposeUiTest.assertDoneIsUsable() {
@@ -246,13 +246,13 @@ class WhatsNewRenderingTest {
 
     private val releaseText = listOf(
         "What's new",
-        "Version 1.5.0",
-        "A simpler welcome.",
-        "One graphic screen introduces the app, then opens the instrument without starting playback.",
-        "A cleaner instrument.",
-        "BPM and the beat take centre stage, with clearer Settings and tempo shortcuts in Set tempo.",
-        "Smoother practice.",
-        "Stable controls, better sheet scrolling and cleaner sound and practice tools, including large-text and right-to-left layouts.",
+        "Version 1.6.0",
+        "Ten more languages",
+        "Spanish, French, German, Brazilian Portuguese, Italian, Japanese, Korean, Simplified Chinese, Russian and Turkish.",
+        "Find the downbeat",
+        "Follow the count-in on screen and accent the first bar of each phrase.",
+        "Finish on the beat",
+        "Set your timer to stop playback at the end of the bar.",
         "Got it",
     )
 }

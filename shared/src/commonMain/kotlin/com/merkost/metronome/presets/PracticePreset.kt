@@ -7,6 +7,8 @@ import com.merkost.metronome.model.MetronomeState
 import com.merkost.metronome.model.Subdivision
 import com.merkost.metronome.model.TimeSignature
 import com.merkost.metronome.model.UiText
+import metronome.shared.generated.resources.Res
+import metronome.shared.generated.resources.tempo_with_caption
 
 data class PracticePreset(
     val id: String,
@@ -23,7 +25,7 @@ data class PracticePreset(
 ) {
     val rhythmSummary: UiText
         get() {
-            val meter = UiText.plain("$bpm BPM · ${timeSignature.label}")
+            val meter = UiText.of(Res.string.tempo_with_caption, bpm, timeSignature.label)
             return if (subdivision == Subdivision.QUARTER) {
                 meter
             } else {
@@ -71,6 +73,37 @@ data class PracticePresetDraft(
         beats = beats.toList(),
     )
 }
+
+internal fun PracticePresetDraft.toPreset(
+    id: String,
+    createdAtEpochMillis: Long,
+    lastUsedAtEpochMillis: Long? = null,
+    sortPosition: Int,
+): PracticePreset = PracticePreset(
+    id = id,
+    name = name,
+    createdAtEpochMillis = createdAtEpochMillis,
+    lastUsedAtEpochMillis = lastUsedAtEpochMillis,
+    isFavourite = false,
+    sortPosition = sortPosition,
+    bpm = bpm,
+    timeSignature = timeSignature,
+    subdivision = subdivision,
+    beats = beats,
+    countInEnabled = countInEnabled,
+)
+
+internal fun MetronomeState.toPresetDraft(countInEnabled: Boolean, name: String) = PracticePresetDraft(
+    name = name,
+    bpm = rhythm,
+    timeSignature = timeSignature,
+    subdivision = subdivision,
+    beats = beats.toList(),
+    countInEnabled = countInEnabled,
+)
+
+internal fun PracticePreset.matchesSetup(draft: PracticePresetDraft): Boolean =
+    toDraft(name = draft.name) == draft
 
 enum class PresetValidationError {
     EMPTY_NAME,

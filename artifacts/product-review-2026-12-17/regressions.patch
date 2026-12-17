@@ -1,0 +1,193 @@
+diff --git a/shared/src/commonTest/kotlin/com/merkost/metronome/engine/MetronomePulseIntegrationTest.kt b/shared/src/commonTest/kotlin/com/merkost/metronome/engine/MetronomePulseIntegrationTest.kt
+--- a/shared/src/commonTest/kotlin/com/merkost/metronome/engine/MetronomePulseIntegrationTest.kt
++++ b/shared/src/commonTest/kotlin/com/merkost/metronome/engine/MetronomePulseIntegrationTest.kt
+@@ -44,6 +44,55 @@
+ @OptIn(ExperimentalCoroutinesApi::class)
+ class MetronomePulseIntegrationTest {
+     @Test
++    fun stopAtBarEndDoesNotStartAnotherBarWhenTimeRunsOutAfterBeatFour() = runTest {
++        fixture(warmUpLead = 200.milliseconds) { state ->
++            state.viewModel.onStopWhenTimerEndsChanged(true)
++            runCurrent()
++            assertTrue(state.viewModel.stopWhenTimerEnds.value)
++            state.viewModel.startPracticeTimer(1)
++            runCurrent()
++            step(state, 200)
++            repeat(119) { step(state, 500) }
++            assertEquals(120, state.player.beats.size)
++            step(state, 300)
++            assertEquals(0L, state.viewModel.practiceTimerRemaining.value)
++            step(state, 200)
++            repeat(3) { step(state, 500) }
++            assertEquals(120, state.player.beats.size)
++            assertEquals(false, state.viewModel.metronomeState.value.playing)
++        }
++    }
++
++    @Test
++    fun fullyRightPanSilencesTheLeftChannelWithoutAScreenCollectingStereo() = runTest {
++        fixture(pan = 5) { state ->
++            assertEquals(5, state.viewModel.stereoPan.value)
++            state.viewModel.onPlayPauseClicked(false)
++            runCurrent()
++            assertEquals(0f, state.player.lefts.single())
++        }
++    }
++
++    @Test
++    fun finalCountInWordRemainsUntilTheFirstPlayingBeat() = runTest {
++        fixture(countIn = true) { state ->
++            state.viewModel.onPlayPauseClicked(false)
++            runCurrent()
++            val counts = mutableListOf(state.viewModel.countInRemaining.value)
++            repeat(3) {
++                step(state, 500)
++                counts += state.viewModel.countInRemaining.value
++            }
++            assertEquals(listOf(4, 3, 2, 1), counts)
++            step(state, 499)
++            assertEquals(1, state.viewModel.countInRemaining.value)
++            step(state, 1)
++            assertEquals(0, state.viewModel.countInRemaining.value)
++            assertEquals(0, state.viewModel.index.value)
++        }
++    }
++
++    @Test
+     fun deferredAudioSubmissionStartsAtCentreAndOlderCallbacksCannotRewindIt() = runTest {
+         fixture(deferred = true) { state ->
+             state.viewModel.onPlayPauseClicked(false)
+@@ -653,11 +702,12 @@
+         runCurrent()
+     }
+ 
+-    private suspend fun TestScope.fixture(deferred: Boolean = false, countIn: Boolean = false, haptics: Boolean = false, warmUpLead: Duration = Duration.ZERO, block: suspend TestScope.(Fixture) -> Unit) {
++    private suspend fun TestScope.fixture(deferred: Boolean = false, countIn: Boolean = false, haptics: Boolean = false, warmUpLead: Duration = Duration.ZERO, pan: Int = 0, block: suspend TestScope.(Fixture) -> Unit) {
+         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+         val preferences = InMemoryPreferencesDataStore()
+         val store = AppDatastoreImpl(preferences)
+         store.saveOnboardingComplete(true)
++        store.saveStereo(pan)
+         store.saveCountInEnabled(countIn)
+         store.saveHapticEnabled(haptics)
+         val haptic = TestHaptics()
+diff --git a/shared/src/commonTest/kotlin/com/merkost/metronome/viewModels/PracticeStepFlowTest.kt b/shared/src/commonTest/kotlin/com/merkost/metronome/viewModels/PracticeStepFlowTest.kt
+--- a/shared/src/commonTest/kotlin/com/merkost/metronome/viewModels/PracticeStepFlowTest.kt
++++ b/shared/src/commonTest/kotlin/com/merkost/metronome/viewModels/PracticeStepFlowTest.kt
+@@ -33,6 +33,7 @@
+ import kotlinx.coroutines.cancel
+ import kotlinx.coroutines.delay
+ import kotlinx.coroutines.flow.Flow
++import kotlinx.coroutines.flow.first
+ import kotlinx.coroutines.flow.onEach
+ import kotlinx.coroutines.flow.MutableStateFlow
+ import kotlinx.coroutines.test.StandardTestDispatcher
+@@ -50,6 +51,108 @@
+ 
+ @OptIn(ExperimentalCoroutinesApi::class)
+ class PracticeStepFlowTest {
++    @Test
++    fun finishingASetDiscardsItsPendingStepBeforeStandalonePlayback() = runTest {
++        withFixture { fixture ->
++            val model = fixture.viewModel
++            model.startPracticeSet(twoStepSet())
++            runCurrent()
++            assertEquals(100, model.metronomeState.value.rhythm)
++            model.nextPracticeStep()
++            runCurrent()
++            assertEquals(140, model.activePresetState.value.pending?.bpm)
++            model.finishPracticeSession()
++            runCurrent()
++            assertNull(model.practiceSessionState.value.session)
++            assertFalse(model.metronomeState.value.playing)
++            model.onPlayPauseClicked(false)
++            runCurrent()
++            model.onBarCompleted(1)
++            runCurrent()
++            assertEquals(100, model.metronomeState.value.rhythm)
++            assertNull(model.activePresetState.value.pending)
++        }
++    }
++
++    @Test
++    fun choosingAnotherPresetCannotLeaveAnUneditedStepAtTheWrongTempo() = runTest {
++        withFixture { fixture ->
++            val model = fixture.viewModel
++            model.startPracticeSet(twoStepSet())
++            runCurrent()
++            val first = requireNotNull(model.practiceSessionState.value.session).currentStep.preset
++            model.nextPracticeStep()
++            runCurrent()
++            assertEquals(140, model.activePresetState.value.pending?.bpm)
++            model.applyPracticePreset(first)
++            runCurrent()
++            model.onBarCompleted(1)
++            runCurrent()
++            val session = requireNotNull(model.practiceSessionState.value.session)
++            if (!session.currentStepEdited) {
++                assertEquals(session.currentStep.preset.bpm, model.metronomeState.value.rhythm)
++                assertEquals(session.currentStep.preset.timeSignature, model.metronomeState.value.timeSignature)
++            }
++        }
++    }
++
++    @Test
++    fun closingTheSheetKeepsAnExtensionMadeAfterTheCompletionDelay() = runTest {
++        withFixture { fixture ->
++            val model = fixture.viewModel
++            model.startPracticeTimer(1)
++            model.setTimerSheetVisible(true)
++            runCurrent()
++            advanceTimeBy(69_000L)
++            runCurrent()
++            assertEquals(0L, model.practiceTimerRemaining.value)
++            model.extendPracticeTimer(5)
++            runCurrent()
++            assertEquals(300_000L, model.practiceTimerRemaining.value)
++            model.setTimerSheetVisible(false)
++            advanceTimeBy(1_000L)
++            runCurrent()
++            assertEquals(299_000L, model.practiceTimerRemaining.value)
++        }
++    }
++
++    @Test
++    fun closingTheSheetKeepsARestartMadeAfterTheCompletionDelay() = runTest {
++        withFixture { fixture ->
++            val model = fixture.viewModel
++            model.startPracticeTimer(1)
++            model.setTimerSheetVisible(true)
++            runCurrent()
++            advanceTimeBy(69_000L)
++            runCurrent()
++            assertEquals(0L, model.practiceTimerRemaining.value)
++            model.restartPracticeTimer()
++            runCurrent()
++            assertEquals(60_000L, model.practiceTimerRemaining.value)
++            model.setTimerSheetVisible(false)
++            advanceTimeBy(1_000L)
++            runCurrent()
++            assertEquals(59_000L, model.practiceTimerRemaining.value)
++        }
++    }
++
++    @Test
++    fun practiceTimeIncludesThePartialSecondBeforeEachPause() = runTest {
++        withFixture { fixture ->
++            val model = fixture.viewModel
++            repeat(10) {
++                model.onPlayPauseClicked(false)
++                runCurrent()
++                advanceTimeBy(1_900L)
++                model.onStopClicked()
++                runCurrent()
++                advanceTimeBy(100L)
++                runCurrent()
++            }
++            assertEquals(19_000L, fixture.store.totalTime.first())
++        }
++    }
++
+     @Test
+     fun aStepRequestedWhilePlayingIsAppliedWhenPlaybackPausesBeforeTheBarEnds() = runTest {
+         withFixture { fixture ->

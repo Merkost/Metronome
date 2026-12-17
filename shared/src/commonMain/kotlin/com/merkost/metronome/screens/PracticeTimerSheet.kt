@@ -1,16 +1,15 @@
 package com.merkost.metronome.screens
 
-import com.merkost.metronome.components.WeekStrip
-import com.merkost.metronome.model.PracticeWeek
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -25,24 +24,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.merkost.metronome.components.ProgressTrack
 import com.merkost.metronome.components.AppBottomSheet
-import com.merkost.metronome.components.AppChip
 import com.merkost.metronome.components.AppSlider
+import com.merkost.metronome.components.ChoiceGrid
 import com.merkost.metronome.components.TimestampMillisecondsFormatter
-import com.merkost.metronome.ui.AppAnimations
-import com.merkost.metronome.ui.pulseOnAppear
-import com.merkost.metronome.ui.pulseOnChange
-import com.merkost.metronome.ui.sheetButtonHeight
+import com.merkost.metronome.components.WeekStrip
+import com.merkost.metronome.model.PracticeWeek
 import com.merkost.metronome.model.UiText
 import com.merkost.metronome.model.asString
 import com.merkost.metronome.model.streakDayLine
 import com.merkost.metronome.model.timerFinishedHeadline
+import com.merkost.metronome.ui.AppAnimations
+import com.merkost.metronome.ui.pulseOnAppear
+import com.merkost.metronome.ui.pulseOnChange
+import com.merkost.metronome.ui.sheetButtonHeight
 import com.merkost.metronome.ui.spacingMedium
 import com.merkost.metronome.ui.spacingSmall
 import metronome.shared.generated.resources.Res
@@ -68,8 +74,10 @@ import metronome.shared.generated.resources.timer_title
 import metronome.shared.generated.resources.voice_practiced
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import kotlin.math.roundToInt
 
-private val DURATION_PRESETS = listOf(5, 10, 15, 20, 30)
+private val DURATION_PRESETS = listOf(1, 5, 10, 15, 20, 30)
 
 @Composable
 fun PracticeTimerSheet(
@@ -89,8 +97,9 @@ fun PracticeTimerSheet(
     onStop: () -> Unit,
     onDismiss: () -> Unit,
     practiceWeek: PracticeWeek? = null,
+    onBack: (() -> Unit)? = null,
 ) {
-    AppBottomSheet(title = stringResource(Res.string.timer_title), onDismiss = onDismiss) { dismissAnimated ->
+    AppBottomSheet(title = stringResource(Res.string.timer_title), onDismiss = onDismiss, onBack = onBack) { dismissAnimated ->
         var lastActiveGoal by remember { mutableStateOf(timerGoal ?: 0L) }
         LaunchedEffect(timerGoal) {
             timerGoal?.let { lastActiveGoal = it }
@@ -160,23 +169,16 @@ internal fun ConfigTimerContent(
             )
         }
 
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacingSmall, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(spacingSmall),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            DURATION_PRESETS.forEach { preset ->
-                AppChip(
-                    selected = minutes == preset,
-                    onClick = { minutes = preset },
-                    label = stringResource(Res.string.duration_minutes, preset),
-                )
-            }
-        }
+        ChoiceGrid(
+            labels = DURATION_PRESETS.map { stringResource(Res.string.duration_minutes, it) },
+            selectedIndex = DURATION_PRESETS.indexOf(minutes),
+            onSelect = { minutes = DURATION_PRESETS[it] },
+            maxColumns = 3,
+        )
 
         AppSlider(
             value = minutes.toFloat(),
-            onValueChange = { minutes = it.toInt().coerceIn(1, 60) },
+            onValueChange = { minutes = it.roundToInt().coerceIn(1, 60) },
             valueRange = 1f..60f,
             steps = 58,
             modifier = Modifier.fillMaxWidth(),
@@ -203,46 +205,18 @@ internal fun ConfigTimerContent(
         ) {
             Text(
                 text = stringResource(if (isPlaying) Res.string.timer_start else Res.string.timer_start_and_play),
+                textAlign = TextAlign.Center,
                 fontWeight = FontWeight.Bold,
             )
         }
 
         HorizontalDivider()
 
-        if (LocalDensity.current.fontScale >= 1.3f) {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacingSmall)) {
-                StatText(stringResource(Res.string.hub_today), TimestampMillisecondsFormatter.formatHuman(todayPracticeTime))
-                StatText(stringResource(Res.string.hub_streak), if (practiceStreak > 0) pluralStringResource(Res.plurals.hub_streak_days, practiceStreak, practiceStreak) else "—")
-                StatText(stringResource(Res.string.hub_total), TimestampMillisecondsFormatter.formatHuman(totalPracticeTime))
-            }
-        } else {
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                StatText(
-                    label = stringResource(Res.string.hub_today),
-                    value = TimestampMillisecondsFormatter.formatHuman(todayPracticeTime),
-                    modifier = Modifier.weight(1f),
-                )
-                StatText(
-                    label = stringResource(Res.string.hub_streak),
-                    value = if (practiceStreak > 0) {
-                        pluralStringResource(Res.plurals.hub_streak_days, practiceStreak, practiceStreak)
-                    } else {
-                        "—"
-                    },
-                    modifier = Modifier.weight(1f),
-                    alignCenter = true,
-                )
-                StatText(
-                    label = stringResource(Res.string.hub_total),
-                    value = TimestampMillisecondsFormatter.formatHuman(totalPracticeTime),
-                    modifier = Modifier.weight(1f),
-                    alignEnd = true,
-                )
-            }
-        }
+        TimerStatistics(
+            today = TimestampMillisecondsFormatter.formatHuman(todayPracticeTime),
+            streak = if (practiceStreak > 0) pluralStringResource(Res.plurals.hub_streak_days, practiceStreak, practiceStreak) else "—",
+            total = TimestampMillisecondsFormatter.formatHuman(totalPracticeTime),
+        )
     }
 }
 
@@ -273,8 +247,10 @@ internal fun ActiveTimerContent(
                 label = "timerHeadline",
             ) { finished ->
                 Text(
-                    text = if (finished) timerFinishedHeadline((timerGoal / 60_000L).toInt()).asString() else TimestampMillisecondsFormatter.format(timerRemaining),
-                    style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    text = if (finished) timerFinishedHeadline((timerGoal / 60_000L).toInt()).asString() else TimestampMillisecondsFormatter.countdown(timerRemaining),
+                    style = if (finished) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
                     modifier = if (finished) Modifier.pulseOnAppear(peakScale = 1.06f) else Modifier,
                 )
             }
@@ -303,9 +279,11 @@ internal fun ActiveTimerContent(
             }
         }
 
+        if (!done && timerGoal > 0L) ProgressTrack(1f - timerRemaining.toFloat() / timerGoal)
+
         if (done && week != null) WeekStrip(week)
 
-        Row(
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(spacingSmall, Alignment.CenterHorizontally),
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -343,38 +321,59 @@ internal fun ActiveTimerContent(
 }
 
 @Composable
-private fun StatText(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    alignEnd: Boolean = false,
-    alignCenter: Boolean = false,
-) {
-    val alignment = when {
-        alignCenter -> Alignment.CenterHorizontally
-        alignEnd -> Alignment.End
-        else -> Alignment.Start
+private fun TimerStatistics(today: String, streak: String, total: String) {
+    val values = listOf(
+        stringResource(Res.string.hub_today) to today,
+        stringResource(Res.string.hub_streak) to streak,
+        stringResource(Res.string.hub_total) to total,
+    )
+    val labelStyle = MaterialTheme.typography.labelMedium
+    val valueStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, textDirection = TextDirection.ContentOrLtr)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val start = if (rtl) TextAlign.Right else TextAlign.Left
+    val end = if (rtl) TextAlign.Left else TextAlign.Right
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val cellWidth = (constraints.maxWidth - with(density) { spacingSmall.roundToPx() } * 2) / values.size
+        val stacked = density.fontScale >= 1.3f || values.any { (label, value) ->
+            measurer.measure(label, style = labelStyle).size.width > cellWidth ||
+                measurer.measure(value, style = valueStyle).size.width > cellWidth
+        }
+        val item: @Composable (Pair<String, String>, TextAlign, Modifier) -> Unit = { (label, value), align, modifier ->
+            Column(modifier) {
+                Text(
+                    label,
+                    style = labelStyle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = align,
+                )
+                Text(value, style = valueStyle, modifier = Modifier.fillMaxWidth(), textAlign = align)
+            }
+        }
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacingSmall)) {
+                values.forEach { item(it, start, Modifier.fillMaxWidth()) }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacingSmall)) {
+                item(values[0], start, Modifier.weight(1f))
+                item(values[1], TextAlign.Center, Modifier.weight(1f))
+                item(values[2], end, Modifier.weight(1f))
+            }
+        }
     }
-    val textAlign = when {
-        alignCenter -> TextAlign.Center
-        alignEnd -> TextAlign.End
-        else -> TextAlign.Start
-    }
-    Column(modifier = modifier, horizontalAlignment = alignment) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = textAlign,
+}
 
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = textAlign,
-
+@Preview
+@Composable
+private fun TimerStatisticsPreview() {
+    MaterialTheme {
+        TimerStatistics(
+            TimestampMillisecondsFormatter.formatHuman(480_000),
+            pluralStringResource(Res.plurals.hub_streak_days, 5, 5),
+            TimestampMillisecondsFormatter.formatHuman(142_140_000),
         )
     }
 }
