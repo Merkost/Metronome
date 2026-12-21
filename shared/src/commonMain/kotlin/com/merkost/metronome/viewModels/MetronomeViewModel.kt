@@ -1,5 +1,8 @@
 package com.merkost.metronome.viewModels
 
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.Flow
+import com.merkost.metronome.gig.GigSettings
 import com.merkost.metronome.engine.PracticeClock
 import com.merkost.metronome.engine.PracticeTimer
 import com.merkost.metronome.engine.monotonicMillis
@@ -104,6 +107,7 @@ class MetronomeViewModel(
     private val whatsNewCoordinator: WhatsNewCoordinator? = null,
     private val nowMillis: () -> Long = ::monotonicMillis,
     private val audioOutputStatus: AudioOutputStatus = UnknownAudioOutputStatus,
+    private val gigSettingsUpdates: Flow<GigSettings> = emptyFlow(),
 ) : ViewModel() {
     val colorFlash = appDatastore.colorFlash
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
@@ -157,6 +161,8 @@ class MetronomeViewModel(
     ) { sets, sessionState ->
         practiceAgainSet(sets, sessionState.session?.sourceSetId)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val practiceSets: StateFlow<List<PracticeSet>> = (practiceSetRepository?.sets ?: flowOf(emptyList()))
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val practiceSetCount = (practiceSetRepository?.sets ?: flowOf(emptyList()))
         .map { it.size }
         .stateIn(viewModelScope, SharingStarted.Eagerly, 0)
@@ -672,7 +678,7 @@ class MetronomeViewModel(
         _metronomeState.update { it.applyPracticePreset(preset) }
         if (hadTempoTrainer) showTempoTrainerStoppedNotice()
         index.value = -1
-        _countInEnabled.value = preset.countInEnabled
+        _countInEnabled.value = countInFor(preset)
         if (practiceSessionState.value.session == null) {
             manualSetup.change {
                 it.withPattern(preset.timeSignature, preset.beats).copy(bpm = preset.bpm, subdivision = preset.subdivision)
@@ -681,6 +687,12 @@ class MetronomeViewModel(
         }
         viewModelScope.launch { practicePresetRepository.markUsed(preset.id) }
     }
+
+    private var gigSettings = GigSettings()
+
+    private fun countInFor(preset: PracticePreset): Boolean =
+        if (practiceSessionState.value.session?.gig == true) gigSettings.countsIn(preset.countInEnabled)
+        else preset.countInEnabled
 
     val lastTimerMinutes = appDatastore.lastTimerMinutes
         .stateIn(viewModelScope, SharingStarted.Eagerly, 15)
@@ -949,7 +961,7 @@ class MetronomeViewModel(
             gradualTempoConfig.value != null ||
             gapTrainerConfig.value != null
 
-    fun startPracticeSet(practiceSet: PracticeSet) {
+    fun startPracticeSet(practiceSet: PracticeSet, gig: Boolean = false) {
         if (!acceptPlaybackRequest()) return
         val controller = practiceSessionController
         if (controller == null) {
@@ -958,7 +970,7 @@ class MetronomeViewModel(
         }
         if (controller.state.value.session != null) {
             activePresetTracker.discardPending()
-            pendingAfterSessionFinish = { startPracticeSet(practiceSet) }
+            pendingAfterSessionFinish = { startPracticeSet(practiceSet, gig) }
             viewModelScope.launch { controller.finish(PracticeSessionFinishReason.Replaced) }
             return
         }
@@ -975,7 +987,7 @@ class MetronomeViewModel(
                 timerPaused.first { it }
             }
             if (applicationExitRequested) return@launch
-            val result = controller.start(practiceSet, presets, clock.elapsed())
+            val result = controller.start(practiceSet, presets, clock.elapsed(), gig)
             when (result) {
                 is PracticeSessionStartResult.Started -> practiceSetRepository?.markStarted(practiceSet.id)
                 else -> Unit
@@ -1015,6 +1027,26 @@ class MetronomeViewModel(
 
     fun restartPracticeStep() {
         viewModelScope.launch { practiceSessionController?.restartCurrentStep(_metronomeState.value.playing) }
+    }
+
+    fun goToCuedStep() {
+        viewModelScope.launch { practiceSessionController?.goNow(_metronomeState.value.playing) }
+    }
+
+    fun cancelCuedStep() {
+        practiceSessionController?.cancelCue()
+    }
+
+    fun selectPracticeStep(index: Int) {
+        viewModelScope.launch { practiceSessionController?.select(index, _metronomeState.value.playing) }
+    }
+
+    fun continueRecoveredSession() {
+        viewModelScope.launch { practiceSessionController?.continueRecovered() }
+    }
+
+    fun restartPracticeSet() {
+        viewModelScope.launch { practiceSessionController?.restartSet() }
     }
 
     fun togglePracticeSessionPlayback() {
@@ -1169,6 +1201,13 @@ class MetronomeViewModel(
                 } finally {
                     _noSoundHint.value = null
                 }
+            }
+        }
+        viewModelScope.launch {
+            gigSettingsUpdates.collect { settings ->
+                gigSettings = settings
+                val session = practiceSessionState.value.session
+                if (session?.gig == true) _countInEnabled.value = settings.countsIn(session.currentStep.preset.countInEnabled)
             }
         }
         viewModelScope.launch { manualSetup.collect(::saveManualSetup) }

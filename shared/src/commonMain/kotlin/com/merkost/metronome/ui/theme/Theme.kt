@@ -44,20 +44,7 @@ fun MetronomeTheme(
         else -> if (darkTheme) selectedColorScheme.darkColor else selectedColorScheme.lightColor
     }
 
-    val oppositeScheme = if (darkTheme) selectedColorScheme.lightColor else selectedColorScheme.darkColor
-    val brandedScheme = if (selectedColorScheme == AppColorScheme.MATERIAL3) colorScheme else colorScheme.copy(
-        onBackground = colorScheme.onSurface,
-        inverseSurface = if (darkTheme) oppositeScheme.surfaceContainerHighest else oppositeScheme.surfaceContainerHigh,
-        inversePrimary = oppositeScheme.primary,
-        secondary = if (darkTheme) Melrose else MelroseDark,
-        onSecondary = if (darkTheme) colorScheme.surface else colorScheme.inverseOnSurface,
-        secondaryContainer = if (darkTheme) MelroseDark.copy(alpha = 0.5f) else Melrose,
-        onSecondaryContainer = colorScheme.onSurface,
-        tertiaryContainer = if (darkTheme) PeriwinkleDark.copy(alpha = 0.5f) else Periwinkle,
-        tertiaryFixed = MintGreen,
-        onTertiaryFixed = if (darkTheme) colorScheme.surface else colorScheme.onSurface,
-        onTertiaryContainer = colorScheme.onSurface,
-    )
+    val brandedScheme = brandedColorScheme(selectedColorScheme, colorScheme, darkTheme)
 
     val fontFamily = appFontFamily()
     val typography = remember(fontFamily) {
@@ -75,6 +62,27 @@ fun MetronomeTheme(
             content = content
         )
     }
+}
+
+internal fun brandedColorScheme(
+    selectedColorScheme: AppColorScheme,
+    colorScheme: ColorScheme,
+    darkTheme: Boolean,
+): ColorScheme {
+    val oppositeScheme = if (darkTheme) selectedColorScheme.lightColor else selectedColorScheme.darkColor
+    return if (selectedColorScheme == AppColorScheme.MATERIAL3) colorScheme else colorScheme.copy(
+        onBackground = colorScheme.onSurface,
+        inverseSurface = if (darkTheme) oppositeScheme.surfaceContainerHighest else oppositeScheme.surfaceContainerHigh,
+        inversePrimary = oppositeScheme.primary,
+        secondary = if (darkTheme) Melrose else MelroseDark,
+        onSecondary = if (darkTheme) colorScheme.surface else colorScheme.inverseOnSurface,
+        secondaryContainer = if (darkTheme) MelroseDark.copy(alpha = 0.5f) else Melrose,
+        onSecondaryContainer = colorScheme.onSurface,
+        tertiaryContainer = if (darkTheme) PeriwinkleDark.copy(alpha = 0.5f) else Periwinkle,
+        tertiaryFixed = MintGreen,
+        onTertiaryFixed = if (darkTheme) colorScheme.surface else colorScheme.onSurface,
+        onTertiaryContainer = colorScheme.onSurface,
+    )
 }
 
 @Composable

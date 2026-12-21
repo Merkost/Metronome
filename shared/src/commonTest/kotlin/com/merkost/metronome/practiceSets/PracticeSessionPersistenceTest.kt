@@ -47,6 +47,32 @@ class PracticeSessionPersistenceTest {
     }
 
     @Test
+    fun roundTripsTheGigFlagAndStepNotes() {
+        val original = session().let { base ->
+            base.copy(
+                gig = true,
+                steps = base.steps.mapIndexed { index, step -> step.copy(note = "Cue, \t%\n$index") },
+            )
+        }
+
+        val decoded = PracticeSessionCodec.decode(PracticeSessionCodec.encode(original))
+
+        assertEquals(original, decoded)
+        assertTrue(decoded!!.gig)
+    }
+
+    @Test
+    fun readsSessionsSavedBeforeGigModeAsPlainSessions() {
+        val original = session()
+        val oldFormat = PracticeSessionCodec.encode(original).split('\t').take(14).joinToString("\t")
+
+        val decoded = PracticeSessionCodec.decode(oldFormat)
+
+        assertEquals(original, decoded)
+        assertEquals(false, decoded!!.gig)
+    }
+
+    @Test
     fun rejectsInvalidIndexesAndPresetSnapshots() {
         val encoded = PracticeSessionCodec.encode(session())
 

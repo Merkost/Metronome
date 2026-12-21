@@ -27,6 +27,9 @@ object PracticeSessionCodec {
         if (session.currentStepEdited) "1" else "0",
         session.startedAtEpochMillis.toString(),
         session.lastCheckpointAtEpochMillis.toString(),
+        if (session.gig) "1" else "0",
+        session.steps.joinToString(",") { escape(it.note) },
+        session.setStartedAtEpochMillis.toString(),
     ).joinToString("\t")
 
     fun decode(raw: String?): ActivePracticeSession? {
@@ -37,7 +40,7 @@ object PracticeSessionCodec {
                 id = unescape(fields[1]),
                 sourceSetId = unescape(fields[2]),
                 setName = unescape(fields[3]),
-                steps = decodeSteps(fields[4]) ?: return null,
+                steps = decodeSteps(fields[4], fields.getOrNull(15)) ?: return null,
                 currentStepIndex = fields[5].toInt(),
                 pendingStepIndex = null,
                 elapsedMillis = fields[7].toLong(),
@@ -47,14 +50,17 @@ object PracticeSessionCodec {
                 currentStepEdited = fields[11] == "1",
                 startedAtEpochMillis = fields[12].toLong(),
                 lastCheckpointAtEpochMillis = fields[13].toLong(),
+                gig = fields.getOrNull(14) == "1",
+                setStartedAtEpochMillis = fields.getOrNull(16)?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L,
             )
             session.takeIf(ActivePracticeSession::isValid)
         }.getOrNull()
     }
 
-    private fun decodeSteps(raw: String): List<ResolvedPracticeStep>? = raw
-        .split(',')
-        .map { encodedStep ->
+    private fun decodeSteps(raw: String, rawNotes: String?): List<ResolvedPracticeStep>? {
+        val encodedSteps = raw.split(',')
+        val notes = rawNotes?.split(',')?.takeIf { it.size == encodedSteps.size }
+        return encodedSteps.mapIndexed { index, encodedStep ->
             val fields = encodedStep.split(':')
             if (fields.size != 3) return null
             val presets = PracticePresetCodec.decode(unescape(fields[2]))
@@ -62,8 +68,10 @@ object PracticeSessionCodec {
                 stepId = unescape(fields[0]),
                 target = decodeTarget(unescape(fields[1])) ?: return null,
                 preset = presets.singleOrNull() ?: return null,
+                note = notes?.get(index)?.let(::unescape).orEmpty().take(PracticeSet.MAX_NOTE_LENGTH),
             )
         }
+    }
 
     private val PracticeStepTarget.token: String
         get() = when (this) {

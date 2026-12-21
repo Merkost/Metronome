@@ -27,6 +27,7 @@ Other places that hold project writing:
 
 | Version | Notes |
 | --- | --- |
+| 1.7.0 (prepared) | `releases/1.7.0/release-notes.md`: Gig mode, with marketing notes and store text |
 | 1.6.0 | `releases/1.6.0/release-notes.md`: GitHub notes, App Store and Google Play text in one file |
 | 1.5.0 | `releases/1.5.0/` |
 | Mac App Store | `releases/macos/` |

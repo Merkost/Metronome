@@ -117,4 +117,38 @@ class PracticeSetCodecTest {
         target: PracticeStepTarget = PracticeStepTarget.None,
         steps: List<PracticeSetStep> = listOf(PracticeSetStep("step-1", "preset-a", target)),
     ) = PracticeSetDraft(name = name, steps = steps)
+
+    @Test
+    fun roundTripsStepNotesIncludingSeparators() {
+        val noted = practiceSet.copy(
+            steps = practiceSet.steps.mapIndexed { index, step ->
+                step.copy(note = if (index == 1) "" else "Count in, key of A\tbig % finish\n$index")
+            },
+        )
+
+        assertEquals(listOf(noted), PracticeSetCodec.decode(PracticeSetCodec.encode(listOf(noted))))
+    }
+
+    @Test
+    fun readsRecordsWrittenBeforeNotesExistedWithBlankNotes() {
+        val noted = practiceSet.copy(steps = practiceSet.steps.map { it.copy(note = "Cue") })
+        val withoutNotes = PracticeSetCodec.encode(listOf(noted)).substringBeforeLast('\t')
+
+        val decoded = PracticeSetCodec.decode(withoutNotes).single()
+
+        assertEquals(listOf("", "", ""), decoded.steps.map { it.note })
+        assertEquals(noted.steps.map { it.presetId }, decoded.steps.map { it.presetId })
+    }
+
+    @Test
+    fun rejectsOverlongNotesAndTrimsWhitespace() {
+        val tooLong = practiceSet.toDraft().copy(
+            steps = practiceSet.steps.map { it.copy(note = "x".repeat(PracticeSet.MAX_NOTE_LENGTH + 1)) },
+        )
+        assertEquals(PracticeSetValidationError.NOTE_TOO_LONG, tooLong.validationError)
+
+        val padded = practiceSet.toDraft().copy(steps = practiceSet.steps.map { it.copy(note = "  Cue  ") })
+        assertNull(padded.validationError)
+        assertEquals(listOf("Cue", "Cue", "Cue"), padded.normalized().steps.map { it.note })
+    }
 }

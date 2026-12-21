@@ -139,6 +139,7 @@ fun PracticeSetsScreen(
     var showDiscardDialog by remember { mutableStateOf(false) }
     var showPresetPicker by remember { mutableStateOf(false) }
     var pendingStart by remember { mutableStateOf<PracticeSet?>(null) }
+    var pendingStartGig by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
         metronomeViewModel.setPresetManagementVisible(true)
@@ -222,11 +223,12 @@ fun PracticeSetsScreen(
         onBack = handleBack,
         onCreate = viewModel::beginCreate,
         onPreviewStarter = { viewModel.beginStarter(starterNames) },
-        onStart = { practiceSet ->
+        onStart = { practiceSet, gig ->
             if (metronomeViewModel.hasStructuredPracticeConflict()) {
+                pendingStartGig = gig
                 pendingStart = practiceSet
             } else {
-                metronomeViewModel.startPracticeSet(practiceSet)
+                metronomeViewModel.startPracticeSet(practiceSet, gig)
             }
         },
         onResume = {
@@ -247,6 +249,7 @@ fun PracticeSetsScreen(
         onRemoveStep = viewModel::removeStep,
         onMoveStep = viewModel::moveStep,
         onTargetChange = viewModel::setTarget,
+        onNoteChange = viewModel::setNote,
         onEditorReorderingChanged = viewModel::setEditorReordering,
     )
 
@@ -308,7 +311,7 @@ fun PracticeSetsScreen(
             dismissLabel = stringResource(Res.string.cancel),
             onConfirm = {
                 pendingStart = null
-                metronomeViewModel.startPracticeSet(practiceSet)
+                metronomeViewModel.startPracticeSet(practiceSet, pendingStartGig)
             },
             onDismiss = { pendingStart = null },
         )
@@ -360,7 +363,7 @@ private fun PracticeSetsContent(
     onBack: () -> Unit,
     onCreate: () -> Unit,
     onPreviewStarter: () -> Unit,
-    onStart: (PracticeSet) -> Unit,
+    onStart: (PracticeSet, Boolean) -> Unit,
     onResume: () -> Unit,
     onRetryPersistence: () -> Unit,
     onEdit: (String) -> Unit,
@@ -376,6 +379,7 @@ private fun PracticeSetsContent(
     onRemoveStep: (String) -> Unit,
     onMoveStep: (String, Int) -> Unit,
     onTargetChange: (String, com.merkost.metronome.practiceSets.PracticeStepTarget) -> Unit,
+    onNoteChange: (String, String) -> Unit,
     onEditorReorderingChanged: (Boolean) -> Unit,
 ) {
     AnimatedContent(
@@ -418,6 +422,7 @@ private fun PracticeSetsContent(
                 onRemoveStep = onRemoveStep,
                 onMoveStep = onMoveStep,
                 onTargetChange = onTargetChange,
+                onNoteChange = onNoteChange,
                 onReorderingChanged = onEditorReorderingChanged,
             )
         }
@@ -433,7 +438,7 @@ internal fun PracticeSetsLibrary(
     onBack: () -> Unit,
     onCreate: () -> Unit,
     onPreviewStarter: () -> Unit,
-    onStart: (PracticeSet) -> Unit,
+    onStart: (PracticeSet, Boolean) -> Unit,
     onResume: () -> Unit,
     onRetryPersistence: () -> Unit,
     onEdit: (String) -> Unit,
@@ -536,7 +541,8 @@ internal fun PracticeSetsLibrary(
                                 isReordering = uiState.isReordering,
                                 canMoveUp = index > 0,
                                 canMoveDown = index < uiState.sets.lastIndex,
-                                onStart = { onStart(set) },
+                                onStart = { onStart(set, false) },
+                                onStartGig = { onStart(set, true) },
                                 onResume = onResume,
                                 onEdit = { onEdit(set.id) },
                                 onDelete = { onDelete(set) },
@@ -567,6 +573,7 @@ internal fun PracticeSetEditor(
     onRemoveStep: (String) -> Unit,
     onMoveStep: (String, Int) -> Unit,
     onTargetChange: (String, com.merkost.metronome.practiceSets.PracticeStepTarget) -> Unit,
+    onNoteChange: (String, String) -> Unit,
     onReorderingChanged: (Boolean) -> Unit,
 ) {
     var tempoStepId by remember { mutableStateOf<String?>(null) }
@@ -693,6 +700,7 @@ internal fun PracticeSetEditor(
                         onToggle = { expandedId = if (expandedId == step.id) null else step.id },
                         onEditTempo = { tempoStepId = step.id },
                         onTargetChange = { onTargetChange(step.id, it) },
+                        onNoteChange = { onNoteChange(step.id, it) },
                         onRemove = { onRemoveStep(step.id) },
                         onMoveUp = { onMoveStep(step.id, index - 1) },
                         onMoveDown = { onMoveStep(step.id, index + 1) },
@@ -864,7 +872,7 @@ private fun PracticeSetsScreenPreview() {
             onBack = {},
             onCreate = {},
             onPreviewStarter = {},
-            onStart = {},
+            onStart = { _, _ -> },
             onResume = {},
             onRetryPersistence = {},
             onEdit = {},
@@ -880,6 +888,7 @@ private fun PracticeSetsScreenPreview() {
             onRemoveStep = {},
             onMoveStep = { _, _ -> },
             onTargetChange = { _, _ -> },
+            onNoteChange = { _, _ -> },
             onEditorReorderingChanged = {},
         )
     }

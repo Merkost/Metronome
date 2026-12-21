@@ -540,7 +540,8 @@ Each has a recommended default that the plan assumes. Deciding differently chang
 | Button family, app-bar, empty-state and dialog consolidation as a project | Handled through the hygiene track in files each release already touches | Never as release scope |
 | Composition scaling on expanded height; tablet and landscape layouts | DESIGN.md asks for evidence first; only the vertical centring ships | iPad or tablet share visible in the consoles |
 | Polyrhythm UI | Gated on the unified scheduler, which lands in 1.6.0 with no cycle left inside the year | First depth candidate for the next roadmap |
-| Gig setlists and program mode (song names, big display, meter and tempo changes inside a piece) | A second list concept beside goal-based Practice Sets | Export files show how large libraries get; reviews ask for gig use |
+| Program mode (meter and tempo changes inside a piece) | Gig mode shipped in 1.7.0 as a stage view over Practice Sets, one step per song; changes inside a single song are a different model | Reviews ask for changes within a song |
+| Setlist sharing and verified pedal support for Gig mode | Sharing needs the export file format settled; the stage handles Page Up, Page Down and Space, but no physical pedal has been tried | Stage-use reviews after 1.7.0 |
 | Cloud sync, accounts, sharing links | PRODUCT.md non-goals; the account-free answer is the local export file | A specific user need and a written privacy contract |
 | Ableton Link, MIDI clock, pedal SDKs, proximity control | Only hardware keys and the free MediaSession controls ship | Stage-use reviews after 1.5.0 |
 | Monetisation of any kind | D12; free-with-everything is the only durable advantage | The D12 record, and only a tip jar |

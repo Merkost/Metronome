@@ -369,6 +369,7 @@ class ScreenAlignmentRenderingTest {
                 onRemoveStep = {},
                 onMoveStep = { _, _ -> },
                 onTargetChange = { _, _ -> },
+                onNoteChange = { _, _ -> },
                 onReorderingChanged = { editor.value = editor.value.copy(isReordering = it) },
             )
         }

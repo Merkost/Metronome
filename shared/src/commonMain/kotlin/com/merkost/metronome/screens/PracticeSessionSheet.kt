@@ -99,9 +99,9 @@ fun PracticeSessionSheet(
 internal fun FinishSessionDialog(session: ActivePracticeSession, onFinish: () -> Unit, onDismiss: () -> Unit) {
     val stillPracticing = session.currentStep.target != PracticeStepTarget.None && !session.targetReached
     AppDialog(
-        title = stringResource(Res.string.practice_session_finish_title),
-        text = stringResource(if (stillPracticing) Res.string.practice_finish_early else Res.string.practice_session_finish_body),
-        confirmLabel = stringResource(Res.string.practice_session_finish),
+        title = stringResource(if (session.gig) Res.string.gig_finish_title else Res.string.practice_session_finish_title),
+        text = stringResource(if (stillPracticing && !session.gig) Res.string.practice_finish_early else Res.string.practice_session_finish_body),
+        confirmLabel = stringResource(finishLabel(session)),
         dismissLabel = stringResource(Res.string.cancel),
         onConfirm = onFinish,
         onDismiss = onDismiss,
@@ -176,7 +176,14 @@ internal fun PracticeSessionContent(
                 }
                 SessionProgressTrack(session)
                 Text(
-                    if (session.pendingStepIndex != null) stringResource(Res.string.practice_session_pending) else sessionProgressLabel(session),
+                    when {
+                        session.pendingStepIndex != null -> stringResource(Res.string.practice_session_pending)
+                        session.cuedStepIndex != null -> listOf(
+                            stringResource(Res.string.gig_cued),
+                            session.steps[session.targetStepIndex].preset.name,
+                        ).joinToString(" · ")
+                        else -> sessionProgressLabel(session)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -219,7 +226,7 @@ internal fun PracticeSessionContent(
         val navigationButtons: @Composable (Modifier) -> Unit = { buttonModifier ->
             TextButton(
                 onClick = onPrevious,
-                enabled = session.currentStepIndex > 0 && session.pendingStepIndex == null,
+                enabled = session.targetStepIndex > 0 && session.pendingStepIndex == null,
                 modifier = buttonModifier.heightIn(min = sheetButtonHeight),
             ) {
                 Icon(if (LocalLayoutDirection.current == LayoutDirection.Rtl) Lucide.ArrowRight else Lucide.ArrowLeft, contentDescription = null)
@@ -231,7 +238,7 @@ internal fun PracticeSessionContent(
                 enabled = session.isLastStep || session.pendingStepIndex == null,
                 modifier = buttonModifier.heightIn(min = sheetButtonHeight),
             ) {
-                Text(stringResource(if (session.isLastStep) Res.string.practice_session_finish else Res.string.practice_session_next))
+                Text(stringResource(if (session.isLastStep) finishLabel(session) else Res.string.practice_session_next))
                 if (!session.isLastStep) {
                     Spacer(Modifier.width(spacingSmall))
                     Icon(if (LocalLayoutDirection.current == LayoutDirection.Rtl) Lucide.ArrowLeft else Lucide.ArrowRight, contentDescription = null)
@@ -259,11 +266,14 @@ internal fun PracticeSessionContent(
             }
             HorizontalDivider()
             TextButton(onClick = onRequestFinish, modifier = Modifier.fillMaxWidth().heightIn(min = sheetButtonHeight)) {
-                Text(stringResource(Res.string.practice_session_finish))
+                Text(stringResource(finishLabel(session)))
             }
         }
     }
 }
+
+private fun finishLabel(session: ActivePracticeSession) =
+    if (session.gig) Res.string.gig_finish_confirm else Res.string.practice_session_finish
 
 @Composable
 private fun UpcomingStep(index: Int, step: ResolvedPracticeStep) {

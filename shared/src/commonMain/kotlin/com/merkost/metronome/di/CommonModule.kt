@@ -34,6 +34,7 @@ import kotlin.random.Random
 val commonModule = module {
     single<AppDatastore> { AppDatastoreImpl(get()) }
     single { com.merkost.metronome.backup.PracticeBackupRepository(get()) }
+    single { com.merkost.metronome.gig.GigSettingsStore(get()) }
     single<PracticePresetRepository> {
         DataStorePracticePresetRepository(
             dataStore = get(),
@@ -76,6 +77,7 @@ val commonModule = module {
         MetronomeViewModel(
             get(), get(), get(), get(), get(), get(), get(),
             audioOutputStatus = getOrNull() ?: UnknownAudioOutputStatus,
+            gigSettingsUpdates = get<com.merkost.metronome.gig.GigSettingsStore>().settings,
         )
     }
     single {
@@ -91,7 +93,7 @@ val commonModule = module {
         )
     }
     single { LiveActivityObserver(get(), get(), get()) }
-    viewModel { SettingsViewModel(get()) }
+    viewModel { SettingsViewModel(get(), get()) }
     viewModel {
         val appDatastore = get<AppDatastore>()
         PracticePresetsViewModel(

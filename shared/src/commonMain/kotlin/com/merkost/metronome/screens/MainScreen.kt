@@ -1,5 +1,25 @@
 package com.merkost.metronome.screens
 
+import metronome.shared.generated.resources.practice_set_updated
+import metronome.shared.generated.resources.practice_set_storage_failed
+import metronome.shared.generated.resources.practice_set_saved
+import metronome.shared.generated.resources.practice_set_name_too_long
+import metronome.shared.generated.resources.practice_set_limit_reached
+import metronome.shared.generated.resources.practice_set_deleted
+import metronome.shared.generated.resources.practice_set_conflict
+import metronome.shared.generated.resources.gig_options_title
+import metronome.shared.generated.resources.gig_builder_song_required
+import metronome.shared.generated.resources.gig_builder_name_required
+import metronome.shared.generated.resources.gig_builder_locked
+import com.merkost.metronome.viewModels.PracticeSetsViewModel
+import com.merkost.metronome.viewModels.PracticeSetUiEvent
+import com.merkost.metronome.ui.theme.StageTheme
+import com.merkost.metronome.ui.theme.AppColorScheme
+import com.merkost.metronome.practiceSets.PracticeSetValidationError
+import com.merkost.metronome.platform.StageSystemBars
+import com.merkost.metronome.model.AppDatastore
+import com.merkost.metronome.gig.StageLook
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -62,6 +82,8 @@ import com.composables.icons.lucide.TrendingDown
 import com.composables.icons.lucide.TrendingUp
 import com.composables.icons.lucide.Volume2
 import com.composables.icons.lucide.VolumeX
+import com.merkost.metronome.gig.GigSettings
+import com.merkost.metronome.gig.GigSettingsStore
 import com.merkost.metronome.components.AppBottomSheet
 import com.merkost.metronome.components.AppDialog
 import com.merkost.metronome.components.AppSnackbarHost
@@ -176,6 +198,8 @@ private sealed interface InstrumentSheet {
     data object Rhythm : InstrumentSheet
     data object Phrase : InstrumentSheet
     data object Tempo : InstrumentSheet
+    data object Gig : InstrumentSheet
+    data object GigOptions : InstrumentSheet
     data class Tool(val tool: PracticeTool, val fromPractice: Boolean = false) : InstrumentSheet
 }
 
@@ -196,20 +220,39 @@ internal fun MainScreen(
     val exitStand = { musicStand = false }
     if (musicStand) BackHandler(onBack = exitStand)
     val instrumentFocusRequester = remember { FocusRequester() }
-    LaunchedEffect(desktop, musicStand) {
-        if (desktop) instrumentFocusRequester.requestFocus()
-    }
     val practiceSessionState by viewModel.practiceSessionState.collectAsState()
     val currentSession = practiceSessionState.session
-    val desktopKeyboard = if (desktop) {
+    val gigSettingsStore: GigSettingsStore = koinInject()
+    val gigSettings by gigSettingsStore.settings.collectAsState(initial = null)
+    var stageHidden by rememberSaveable(currentSession?.id) { mutableStateOf(false) }
+    var stageLocked by rememberSaveable(currentSession?.id) { mutableStateOf<Boolean?>(null) }
+    val gigStage = currentSession?.gig == true && !stageHidden && gigSettings != null
+    val appDatastore: AppDatastore = koinInject()
+    val palette by appDatastore.colorScheme.collectAsState(AppColorScheme.BLACKNWHITE)
+    val stageLook = gigSettings?.look ?: StageLook.Theme
+    val setlistViewModel: PracticeSetsViewModel = koinViewModel(key = "gigSetlists")
+    val setlistState by setlistViewModel.uiState.collectAsState()
+    var buildingSetlist by rememberSaveable { mutableStateOf(false) }
+    val setlistEditor = setlistState.editor.takeIf { buildingSetlist && !gigStage }
+    val gigScope = rememberCoroutineScope()
+    LaunchedEffect(currentSession?.id, gigSettings != null) {
+        if (stageLocked == null) gigSettings?.let { stageLocked = it.lockOnStart && !practiceSessionState.isRecovered }
+    }
+    val stageIsLocked = stageLocked == true && !practiceSessionState.isRecovered
+    val exitGigStage = { if (!stageIsLocked) stageHidden = true }
+    if (gigStage) BackHandler(onBack = exitGigStage)
+    LaunchedEffect(desktop, musicStand, gigStage) {
+        if (desktop && !gigStage) instrumentFocusRequester.requestFocus()
+    }
+    val desktopKeyboard = if (desktop && !gigStage && setlistEditor == null) {
         val step = currentSession?.takeIf { it.pendingStepIndex == null && !practiceSessionState.finishing }
         Modifier.desktopInstrumentKeys(
             presentation = presentation,
             onTogglePlayback = { viewModel.onPlayPauseClicked(viewModel.isPlaying.value) },
             onIncreaseTempo = { if (!musicStand) viewModel.onSliderValueIncreased() },
             onDecreaseTempo = { if (!musicStand) viewModel.onSliderValueDecreased() },
-            onPreviousStep = if (step != null && step.currentStepIndex > 0) viewModel::previousPracticeStep else null,
-            onNextStep = if (step != null && !step.isLastStep) viewModel::nextPracticeStep else null,
+            onPreviousStep = if (step != null && step.targetStepIndex > 0) viewModel::previousPracticeStep else null,
+            onNextStep = if (step != null && step.targetStepIndex < step.steps.lastIndex) viewModel::nextPracticeStep else null,
         ).focusRequester(instrumentFocusRequester).focusable()
     } else Modifier
     val presetsViewModel: PracticePresetsViewModel = koinViewModel()
@@ -267,6 +310,13 @@ internal fun MainScreen(
         }
     }
     val presetsUiState by presetsViewModel.uiState.collectAsState()
+    val startGig: (PracticeSet) -> Unit = { set ->
+        if (viewModel.hasStructuredPracticeConflict()) {
+            pendingStructuredAction = { viewModel.startPracticeSet(set, gig = true) }
+        } else {
+            viewModel.startPracticeSet(set, gig = true)
+        }
+    }
     val activePresetState by viewModel.activePresetState.collectAsState()
     val countInEnabled by viewModel.countInEnabled.collectAsState()
     val tempoDialEnabled by viewModel.tempoDialEnabled.collectAsState()
@@ -371,6 +421,10 @@ internal fun MainScreen(
     val audioUnavailable by viewModel.audioUnavailable.collectAsState()
     LaunchedEffect(musicStand, audioUnavailable, practiceSessionState.persistenceWarning) {
         if (audioUnavailable || practiceSessionState.persistenceWarning) exitStand()
+        if (audioUnavailable) {
+            stageLocked = false
+            stageHidden = true
+        }
     }
     val clickResting = gapClickResting(
         gapActive = gapTrainerConfig != null,
@@ -407,17 +461,77 @@ internal fun MainScreen(
         modifier = Modifier
             .fillMaxSize()
             .onPreviewKeyEvent { event ->
-                if (musicStand && event.key == Key.Escape && event.type == KeyEventType.KeyUp) {
-                    exitStand()
+                if (event.key == Key.Escape && event.type == KeyEventType.KeyUp && (musicStand || gigStage)) {
+                    if (musicStand) exitStand() else exitGigStage()
                     true
                 } else false
             }
             .then(desktopKeyboard)
-            .then(if (!desktop && isPlaying && keepScreenAwake) Modifier.keepScreenOn() else Modifier)
+            .then(if (!desktop && ((isPlaying && keepScreenAwake) || (gigStage && gigSettings?.keepScreenAwake == true))) Modifier.keepScreenOn() else Modifier)
     ) {
+        StageTheme(if (gigStage) stageLook else StageLook.Theme, palette) {
+        if (gigStage && stageLook != StageLook.Theme) StageSystemBars(dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f)
         Scaffold(
             snackbarHost = { AppSnackbarHost(snackbarHostState) },
         ) {
+            if (gigStage) {
+                GigStage(
+                    state = GigStageState(
+                        metronome = metronomeState,
+                        practice = practiceSessionState,
+                        settings = gigSettings ?: GigSettings(),
+                        beatIndex = selectedIndex,
+                        countIn = countInRemaining,
+                        countInEnabled = countInEnabled,
+                        palette = palette,
+                        mobile = !desktop,
+                    ),
+                    locked = stageIsLocked,
+                    onLockedChange = { stageLocked = it },
+                    actions = GigStageActions(
+                        onExit = exitGigStage,
+                        onTogglePlayback = { viewModel.onPlayPauseClicked(isPlaying) },
+                        onPrevious = viewModel::previousPracticeStep,
+                        onNext = viewModel::nextPracticeStep,
+                        onGoNow = viewModel::goToCuedStep,
+                        onCancelCue = viewModel::cancelCuedStep,
+                        onSelect = viewModel::selectPracticeStep,
+                        onFinish = { confirmFinish = true },
+                        onContinue = viewModel::continueRecoveredSession,
+                        onRestartSet = viewModel::restartPracticeSet,
+                        onRetryStorage = viewModel::retryPracticeSessionPersistence,
+                        onSettings = { changed -> gigScope.launch { gigSettingsStore.update { changed } } },
+                    ),
+                    modifier = Modifier.padding(it),
+                )
+                return@Scaffold
+            }
+            if (setlistEditor != null) {
+                DisposableEffect(Unit) {
+                    viewModel.pauseForPresetManagement()
+                    viewModel.setPresetManagementVisible(true)
+                    onDispose { viewModel.setPresetManagementVisible(false) }
+                }
+                GigSetlistBuilder(
+                    editor = setlistEditor,
+                    presets = setlistState.presets,
+                    actions = SetlistBuilderActions(
+                        onName = setlistViewModel::setName,
+                        onSaveSong = setlistViewModel::saveSong,
+                        onRemoveSong = setlistViewModel::removeStep,
+                        onMoveSong = setlistViewModel::moveStep,
+                        onSave = setlistViewModel::save,
+                        onDelete = setlistViewModel::delete,
+                        onClose = {
+                            setlistViewModel.cancelEditing()
+                            buildingSetlist = false
+                            sheet = InstrumentSheet.Gig
+                        },
+                    ),
+                    modifier = Modifier.padding(it),
+                )
+                return@Scaffold
+            }
             if (musicStand) {
                 MusicStand(
                     state = MusicStandState(
@@ -623,7 +737,17 @@ internal fun MainScreen(
                             if (practiceSessionState.persistenceWarning && !practiceSessionState.finishing) {
                                 SessionStorageWarning(onRetry = viewModel::retryPracticeSessionPersistence)
                             }
-                            PracticeSessionStrip(
+                            if (currentSession.gig) {
+                                GigSessionStrip(
+                                    session = currentSession,
+                                    onPrevious = viewModel::previousPracticeStep,
+                                    onNext = viewModel::nextPracticeStep,
+                                    onFinish = { confirmFinish = true },
+                                    onGoNow = viewModel::goToCuedStep,
+                                    onCancelCue = viewModel::cancelCuedStep,
+                                    onReturn = { stageHidden = false },
+                                )
+                            } else PracticeSessionStrip(
                                 session = currentSession,
                                 isRecovered = practiceSessionState.isRecovered,
                                 autoAdvance = practiceSessionState.autoAdvance,
@@ -771,6 +895,7 @@ internal fun MainScreen(
                 },
             )
         }
+        }
 
         Box(
             modifier = Modifier
@@ -858,16 +983,65 @@ internal fun MainScreen(
                 timerActive = practiceTimerGoal != null,
                 tempoActive = gradualTempoConfig != null,
                 gapActive = gapTrainerConfig != null,
+                gigActive = currentSession?.gig == true,
             ),
             onDismiss = { action ->
                 sheet = (action as? PracticeTool)?.let { InstrumentSheet.Tool(it, fromPractice = true) }
                 when (action) {
+                    PracticeHubAction.Gig -> if (currentSession?.gig == true) stageHidden = false else sheet = InstrumentSheet.Gig
                     PracticeHubAction.MusicStand -> musicStand = true
                     PracticeHubAction.Presets -> onPresetsClicked(LibraryParent.Practice)
                     PracticeHubAction.Sets -> onPracticeSetsClicked()
                     PracticeHubAction.WarmUp -> onWarmUpClicked()
                     is PracticeHubAction.Again -> practiceAgain(action.set)
                     is PracticeTool, null -> Unit
+                }
+            },
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        setlistViewModel.events.collect { event ->
+            if (event is PracticeSetUiEvent.Saved || event is PracticeSetUiEvent.Updated || event is PracticeSetUiEvent.Deleted) {
+                setlistViewModel.cancelEditing()
+                buildingSetlist = false
+                sheet = InstrumentSheet.Gig
+            }
+            val message = gigSetlistMessage(event) ?: return@collect
+            launch { snackbarHostState.showSnackbar(message) }
+        }
+    }
+
+    if (sheet == InstrumentSheet.GigOptions) {
+        AppBottomSheet(stringResource(Res.string.gig_options_title), onDismiss = { sheet = InstrumentSheet.Gig }) {
+            GigStageOptionsContent(
+                settings = gigSettings ?: GigSettings(),
+                palette = palette,
+                mobile = !desktop,
+                onChange = { changed -> gigScope.launch { gigSettingsStore.update { changed } } },
+            )
+        }
+    }
+
+    if (sheet == InstrumentSheet.Gig) {
+        val gigSets by viewModel.practiceSets.collectAsState()
+        GigSetlistSheet(
+            sets = gigSets,
+            presets = presetsUiState.presets,
+            onDismiss = { action ->
+                sheet = null
+                when (action) {
+                    is GigPickerAction.Start -> startGig(action.set)
+                    GigPickerAction.Create -> {
+                        setlistViewModel.beginCreate(songs = true)
+                        buildingSetlist = true
+                    }
+                    is GigPickerAction.Edit -> {
+                        setlistViewModel.beginEdit(action.set.id, songs = true)
+                        buildingSetlist = true
+                    }
+                    GigPickerAction.Customize -> sheet = InstrumentSheet.GigOptions
+                    null -> Unit
                 }
             },
         )
@@ -1102,4 +1276,23 @@ internal fun MainScreen(
             )
         }
     }
+}
+
+private suspend fun gigSetlistMessage(event: PracticeSetUiEvent): String? = when (event) {
+    is PracticeSetUiEvent.Saved -> getString(Res.string.practice_set_saved, event.practiceSet.name)
+    is PracticeSetUiEvent.Updated -> getString(Res.string.practice_set_updated, event.practiceSet.name)
+    is PracticeSetUiEvent.Deleted -> getString(Res.string.practice_set_deleted, event.name)
+    is PracticeSetUiEvent.Invalid -> getString(
+        when (event.error) {
+            PracticeSetValidationError.EMPTY_NAME -> Res.string.gig_builder_name_required
+            PracticeSetValidationError.EMPTY_STEPS -> Res.string.gig_builder_song_required
+            PracticeSetValidationError.NAME_TOO_LONG -> Res.string.practice_set_name_too_long
+            else -> Res.string.practice_set_storage_failed
+        },
+    )
+    PracticeSetUiEvent.ActiveSetLocked -> getString(Res.string.gig_builder_locked)
+    PracticeSetUiEvent.LimitReached -> getString(Res.string.practice_set_limit_reached)
+    PracticeSetUiEvent.PresetLimitReached -> getString(Res.string.preset_limit_reached)
+    PracticeSetUiEvent.Conflict -> getString(Res.string.practice_set_conflict)
+    PracticeSetUiEvent.StorageFailure -> getString(Res.string.practice_set_storage_failed)
 }

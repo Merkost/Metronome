@@ -43,7 +43,7 @@ data class PracticePreset(
     )
 
     companion object {
-        const val MAX_PRESETS = 50
+        const val MAX_PRESETS = 200
         const val MAX_NAME_LENGTH = 80
     }
 }

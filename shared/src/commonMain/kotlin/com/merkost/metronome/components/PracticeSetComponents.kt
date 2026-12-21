@@ -65,6 +65,7 @@ import com.composables.icons.lucide.EllipsisVertical
 import com.composables.icons.lucide.Flag
 import com.composables.icons.lucide.GripVertical
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.MicVocal
 import com.composables.icons.lucide.Pencil
 import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.RotateCcw
@@ -236,6 +237,7 @@ fun PracticeSetRow(
     onMoveDown: () -> Unit,
     modifier: Modifier = Modifier,
     tempos: List<Int> = emptyList(),
+    onStartGig: (() -> Unit)? = null,
 ) {
     var actionsExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
@@ -360,6 +362,16 @@ fun PracticeSetRow(
                                 expanded = actionsExpanded,
                                 onDismissRequest = { actionsExpanded = false },
                             ) {
+                                if (onStartGig != null && missingPresetCount == 0 && !isActive) {
+                                    AppMenuItem(
+                                        icon = Lucide.MicVocal,
+                                        label = stringResource(Res.string.gig_play_on_stage),
+                                        onClick = {
+                                            actionsExpanded = false
+                                            onStartGig()
+                                        },
+                                    )
+                                }
                                 AppMenuItem(
                                     icon = Lucide.Pencil,
                                     label = stringResource(Res.string.practice_set_edit),
@@ -434,6 +446,7 @@ fun PracticeSetStepRow(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     onEditTempo: (() -> Unit)? = null,
+    onNoteChange: ((String) -> Unit)? = null,
 ) {
     val open = expanded && !isReordering
     val stepLabel = stringResource(Res.string.practice_step_number, index + 1)
@@ -473,6 +486,15 @@ fun PracticeSetStepRow(
                     if (large) Text(stepLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(name, style = MaterialTheme.typography.titleMedium.alignContentToStart(), fontWeight = FontWeight.SemiBold)
                     PracticeStepDetails(preset, step.target)
+                    if (step.note.isNotBlank()) {
+                        Text(
+                            step.note,
+                            style = MaterialTheme.typography.bodySmall.alignContentToStart(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
                 if (isReordering) {
                     Row {
@@ -513,6 +535,15 @@ fun PracticeSetStepRow(
                         )
                     }
                     PracticeTargetEditor(target = step.target, onTargetChange = onTargetChange)
+                    if (onNoteChange != null) {
+                        AppTextField(
+                            value = step.note,
+                            onValueChange = onNoteChange,
+                            modifier = Modifier.fillMaxWidth(),
+                            label = stringResource(Res.string.practice_step_note),
+                            supportingText = stringResource(Res.string.practice_step_note_hint),
+                        )
+                    }
                 }
             }
         }
@@ -598,6 +629,10 @@ internal fun sessionCaption(
     val next = when {
         isRecovered -> stringResource(Res.string.practice_session_recovered)
         session.pendingStepIndex != null -> stringResource(Res.string.practice_session_pending)
+        session.cuedStepIndex != null -> listOf(
+            stringResource(Res.string.gig_cued),
+            session.steps[session.targetStepIndex].preset.name,
+        ).joinToString(" · ")
         session.currentStepEdited -> stringResource(Res.string.practice_session_edited)
         upcoming != null -> stringResource(Res.string.practice_step_next_setup, upcoming.bpm, upcoming.timeSignature.label)
         else -> finalLabel

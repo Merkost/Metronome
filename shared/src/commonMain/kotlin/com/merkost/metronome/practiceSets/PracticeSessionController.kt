@@ -38,6 +38,7 @@ data class PracticeSessionState(
     val isRecovered: Boolean = false,
     val persistenceWarning: Boolean = false,
     val autoAdvance: Boolean = false,
+    val pausedAtEpochMillis: Long? = null,
     internal val playbackMillis: Long = 0L,
     internal val finishing: Boolean = false,
 ) {
@@ -61,11 +62,13 @@ class PracticeSessionController(
         pendingPersistenceAction = null
         val recovered = repository.session.first()?.copy(
             pendingStepIndex = null,
+            cuedStepIndex = null,
             playbackIntent = PracticePlaybackIntent.Paused,
         )
         mutableState.value = PracticeSessionState(
             session = recovered,
             isRecovered = recovered != null,
+            pausedAtEpochMillis = recovered?.lastCheckpointAtEpochMillis,
         )
     }
 
@@ -73,6 +76,7 @@ class PracticeSessionController(
         practiceSet: PracticeSet,
         presets: List<PracticePreset>,
         playbackMillis: Long = 0L,
+        gig: Boolean = false,
     ): PracticeSessionStartResult = storage.withLock {
         if (state.value.session != null) return PracticeSessionStartResult.InvalidSet
         if (practiceSet.toDraft().validationError != null) return PracticeSessionStartResult.InvalidSet
@@ -80,7 +84,7 @@ class PracticeSessionController(
         val resolved = practiceSet.steps.map { step ->
             val preset = presetsById[step.presetId]
                 ?: return PracticeSessionStartResult.MissingPreset(step.presetId)
-            ResolvedPracticeStep(step.id, preset, step.target)
+            ResolvedPracticeStep(step.id, preset, step.target, step.note)
         }
         val now = nowMillis().coerceAtLeast(0L)
         val session = ActivePracticeSession(
@@ -92,11 +96,12 @@ class PracticeSessionController(
             pendingStepIndex = null,
             elapsedMillis = 0L,
             completedBars = 0,
-            playbackIntent = PracticePlaybackIntent.Running,
+            playbackIntent = if (gig) PracticePlaybackIntent.Paused else PracticePlaybackIntent.Running,
             targetReached = false,
             currentStepEdited = false,
             startedAtEpochMillis = now,
             lastCheckpointAtEpochMillis = now,
+            gig = gig,
         )
         if (!repository.save(session)) {
             mutableState.value = PracticeSessionState()
@@ -105,15 +110,54 @@ class PracticeSessionController(
         pendingPersistenceAction = null
         mutableState.value = PracticeSessionState(session = session, playbackMillis = playbackMillis)
         commandChannel.send(PracticeSessionCommand.ApplyStep(0, atBarBoundary = false, session.id))
-        commandChannel.send(PracticeSessionCommand.StartPlayback)
+        if (!gig) commandChannel.send(PracticeSessionCommand.StartPlayback)
         return PracticeSessionStartResult.Started(session)
     }
 
-    suspend fun previous(isPlaying: Boolean) = requestStep(-1, isPlaying)
+    suspend fun previous(isPlaying: Boolean) = moveTo(isPlaying, cue = isPlaying) { it.targetStepIndex - 1 }
 
-    suspend fun next(isPlaying: Boolean) = requestStep(1, isPlaying)
+    suspend fun next(isPlaying: Boolean) = moveTo(isPlaying, cue = isPlaying) { it.targetStepIndex + 1 }
 
-    suspend fun restartCurrentStep(isPlaying: Boolean) = requestStep(0, isPlaying)
+    suspend fun select(index: Int, isPlaying: Boolean) {
+        val current = state.value.session ?: return
+        if (index == current.currentStepIndex) cancelCue() else moveTo(isPlaying, cue = isPlaying) { index }
+    }
+
+    suspend fun restartCurrentStep(isPlaying: Boolean) = moveTo(isPlaying, cue = false) { it.currentStepIndex }
+
+    suspend fun goNow(isPlaying: Boolean) {
+        val cued = state.value.session?.cuedStepIndex ?: return
+        moveTo(isPlaying, cue = false) { cued }
+    }
+
+    fun cancelCue() {
+        transition { current, session -> current.copy(session = session.copy(cuedStepIndex = null)) }
+    }
+
+    suspend fun continueRecovered() {
+        val now = nowMillis()
+        val updated = transition { current, session ->
+            if (!current.isRecovered) return
+            val stale = now - (current.pausedAtEpochMillis ?: now) > STALE_SET_MILLIS
+            current.copy(
+                session = if (stale) session.copy(setStartedAtEpochMillis = 0L) else session,
+                isRecovered = false,
+                pausedAtEpochMillis = null,
+            )
+        } ?: return
+        persist(requireNotNull(updated.session).id)
+    }
+
+    suspend fun restartSet() {
+        transition { current, session ->
+            current.copy(
+                session = session.copy(setStartedAtEpochMillis = 0L, cuedStepIndex = null),
+                isRecovered = false,
+                pausedAtEpochMillis = null,
+            )
+        } ?: return
+        moveTo(isPlaying = false, cue = false) { 0 }
+    }
 
     fun setAutoAdvance(enabled: Boolean) {
         transition { current, _ -> current.copy(autoAdvance = enabled) }
@@ -130,16 +174,28 @@ class PracticeSessionController(
     suspend fun pause() {
         val paused = transition { current, session ->
             if (session.playbackIntent == PracticePlaybackIntent.Paused) return
-            current.copy(session = session.copy(playbackIntent = PracticePlaybackIntent.Paused))
+            current.copy(
+                session = session.copy(
+                    playbackIntent = PracticePlaybackIntent.Paused,
+                    pendingStepIndex = session.cuedStepIndex ?: session.pendingStepIndex,
+                    cuedStepIndex = null,
+                ),
+            )
         } ?: return
         commandChannel.send(PracticeSessionCommand.PausePlayback)
         persist(requireNotNull(paused.session).id)
     }
 
     suspend fun resume() {
+        val now = nowMillis().coerceAtLeast(0L)
         val running = transition { current, session ->
             if (session.playbackIntent == PracticePlaybackIntent.Running) return
-            current.copy(session = session.copy(playbackIntent = PracticePlaybackIntent.Running), isRecovered = false)
+            val setStarted = if (session.gig && session.setStartedAtEpochMillis == 0L) now else session.setStartedAtEpochMillis
+            current.copy(
+                session = session.copy(playbackIntent = PracticePlaybackIntent.Running, setStartedAtEpochMillis = setStarted),
+                isRecovered = false,
+                pausedAtEpochMillis = null,
+            )
         } ?: return
         commandChannel.send(PracticeSessionCommand.StartPlayback)
         persist(requireNotNull(running.session).id)
@@ -148,8 +204,9 @@ class PracticeSessionController(
     suspend fun markCurrentStepEdited(cancelPendingStep: Boolean = false) {
         val updated = transition { current, session ->
             val pending = if (cancelPendingStep) null else session.pendingStepIndex
-            if (session.currentStepEdited && pending == session.pendingStepIndex) return
-            current.copy(session = session.copy(currentStepEdited = true, pendingStepIndex = pending))
+            val cued = if (cancelPendingStep) null else session.cuedStepIndex
+            if (session.currentStepEdited && pending == session.pendingStepIndex && cued == session.cuedStepIndex) return
+            current.copy(session = session.copy(currentStepEdited = true, pendingStepIndex = pending, cuedStepIndex = cued))
         } ?: return
         persist(requireNotNull(updated.session).id)
     }
@@ -199,7 +256,7 @@ class PracticeSessionController(
     suspend fun finish(reason: PracticeSessionFinishReason) {
         val stopped = transition { current, session ->
             current.copy(
-                session = session.copy(playbackIntent = PracticePlaybackIntent.Paused, pendingStepIndex = null),
+                session = session.copy(playbackIntent = PracticePlaybackIntent.Paused, pendingStepIndex = null, cuedStepIndex = null),
                 finishing = true,
                 persistenceWarning = false,
                 autoAdvance = false,
@@ -248,14 +305,20 @@ class PracticeSessionController(
         return true
     }
 
-    private suspend fun requestStep(offset: Int, isPlaying: Boolean) {
+    private suspend fun moveTo(isPlaying: Boolean, cue: Boolean, target: (ActivePracticeSession) -> Int) {
+        var cued = false
+        var index = 0
         val updated = transition { current, session ->
-            val index = session.currentStepIndex + offset
+            index = target(session)
             if (session.pendingStepIndex != null || index !in session.steps.indices) return
-            current.copy(session = session.copy(pendingStepIndex = index))
+            cued = cue && session.gig
+            val moved = if (cued) session.copy(cuedStepIndex = index.takeIf { it != session.currentStepIndex })
+            else session.copy(pendingStepIndex = index, cuedStepIndex = null)
+            current.copy(session = moved)
         } ?: return
+        if (cued) return
         val session = requireNotNull(updated.session)
-        commandChannel.send(PracticeSessionCommand.ApplyStep(requireNotNull(session.pendingStepIndex), isPlaying, session.id))
+        commandChannel.send(PracticeSessionCommand.ApplyStep(index, isPlaying, session.id))
         persist(session.id)
     }
 
@@ -302,6 +365,7 @@ class PracticeSessionController(
 
     private companion object {
         const val CHECKPOINT_INTERVAL_MILLIS = 5_000L
+        const val STALE_SET_MILLIS = 6 * 60 * 60 * 1_000L
     }
 
     private sealed interface PendingPersistenceAction {

@@ -2,6 +2,7 @@ package com.merkost.metronome.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -42,6 +44,7 @@ import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.Layers
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Maximize
+import com.composables.icons.lucide.MicVocal
 import com.composables.icons.lucide.Timer
 import com.composables.icons.lucide.TrendingUp
 import com.composables.icons.lucide.VolumeX
@@ -61,6 +64,8 @@ import com.merkost.metronome.ui.theme.alignContentToStart
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.active
 import metronome.shared.generated.resources.duration_minutes
+import metronome.shared.generated.resources.gig_mode
+import metronome.shared.generated.resources.gig_mode_description
 import metronome.shared.generated.resources.hub_gap_trainer
 import metronome.shared.generated.resources.hub_practice_data
 import metronome.shared.generated.resources.hub_practice_data_caption
@@ -81,6 +86,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 
 internal sealed interface PracticeHubAction {
     data object MusicStand : PracticeHubAction
+    data object Gig : PracticeHubAction
     data object Presets : PracticeHubAction
     data object Sets : PracticeHubAction
     data object WarmUp : PracticeHubAction
@@ -99,6 +105,7 @@ internal data class PracticeHubState(
     val timerActive: Boolean = false,
     val tempoActive: Boolean = false,
     val gapActive: Boolean = false,
+    val gigActive: Boolean = false,
 )
 
 @Composable
@@ -138,6 +145,7 @@ internal fun PracticeHubContent(state: PracticeHubState, onOpen: (PracticeHubAct
             state.recent != null -> PracticeAgainRow(state.recent, { onOpen(PracticeHubAction.Again(state.recent)) })
             state.setCount == 0 -> PracticeStarterCard(onPreview = { onOpen(PracticeHubAction.WarmUp) })
         }
+        GigHubCard(state.gigActive) { onOpen(PracticeHubAction.Gig) }
         Column(verticalArrangement = Arrangement.spacedBy(spacingSmall)) {
             PracticeHeading(stringResource(Res.string.hub_training_tools))
             PracticeToolGrid(state, onOpen)
@@ -180,6 +188,45 @@ internal fun PracticeHeading(title: String, modifier: Modifier = Modifier) {
         title, modifier = modifier.semantics { heading() },
         style = MaterialTheme.typography.titleMedium.alignContentToStart(), fontWeight = FontWeight.Bold,
     )
+}
+
+@Composable
+private fun GigHubCard(active: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val container = if (active) colors.primary else colors.primaryContainer
+    val content = if (active) colors.onPrimary else colors.onPrimaryContainer
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = minimumTouchTargetSize + spacingMedium)
+            .clip(RoundedCornerShape(cornerRadiusLarge))
+            .background(container)
+            .pressableSurface(onClick)
+            .padding(horizontal = spacingMedium - spacingSmall / 2, vertical = spacingSmall),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacingMedium - spacingSmall / 2),
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).background(content.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
+            Icon(Lucide.MicVocal, null, Modifier.size(22.dp), tint = content)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                stringResource(Res.string.gig_mode),
+                style = MaterialTheme.typography.titleMedium.alignContentToStart(),
+                fontWeight = FontWeight.Bold,
+                color = content,
+            )
+            Text(
+                stringResource(if (active) Res.string.active else Res.string.gig_mode_description),
+                style = MaterialTheme.typography.bodySmall.alignContentToStart(),
+                color = content.copy(alpha = 0.85f),
+            )
+        }
+        Icon(
+            if (LocalLayoutDirection.current == LayoutDirection.Rtl) Lucide.ChevronLeft else Lucide.ChevronRight,
+            null,
+            Modifier.size(18.dp),
+            tint = content,
+        )
+    }
 }
 
 private val hubRowInset = spacingMedium - spacingSmall / 2

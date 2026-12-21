@@ -842,6 +842,122 @@ h3 {
   gap: 6px;
   align-items: center;
 }
+.gig-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  padding-top: 0;
+}
+.gig-copy h2 {
+  margin-block: 16px 20px;
+}
+.gig-copy > p {
+  color: var(--muted);
+  max-width: 400px;
+}
+.gig-points {
+  list-style: none;
+  margin: 24px 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  font-size: 15px;
+}
+.gig-points li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.gig-points .icon {
+  margin-top: 3px;
+  flex: none;
+}
+.gig-art {
+  display: flex;
+  justify-content: center;
+  background: var(--violet);
+  color: var(--on-brand);
+  border-radius: var(--radius-card);
+  padding: 40px 24px;
+}
+.gig-stage {
+  width: min(300px, 100%);
+  display: grid;
+  gap: 10px;
+  background: #ffffffb3;
+  border-radius: 24px;
+  padding: 20px;
+}
+.gig-top {
+  display: grid;
+  justify-items: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.gig-top small {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+.gig-track {
+  display: flex;
+  gap: 4px;
+}
+.gig-track i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #16161628;
+}
+.gig-track i.now {
+  flex: 2.2;
+  background: var(--on-brand);
+}
+.gig-title {
+  margin: 6px 0 0;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.gig-note {
+  margin: -6px 0 0;
+  text-align: center;
+  opacity: 0.7;
+  font-size: 13px;
+}
+.gig-tempo {
+  display: grid;
+  justify-items: center;
+  padding: 14px 0 10px;
+  background: #ffffff99;
+  border-radius: 20px;
+}
+.gig-tempo strong {
+  font-size: 88px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.gig-tempo span {
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.65;
+}
+.gig-next {
+  display: grid;
+  justify-items: center;
+  padding-top: 4px;
+}
+.gig-next small {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.gig-next b {
+  font-size: 18px;
+  font-weight: 800;
+}
 .theme-section {
   display: grid;
   grid-template-columns: 0.85fr 1.15fr;
@@ -1258,7 +1374,8 @@ h3 {
   .tool-copy {
     padding: 32px;
   }
-  .theme-section {
+  .theme-section,
+  .gig-section {
     gap: 40px;
   }
   .questions {
@@ -1272,6 +1389,7 @@ h3 {
     padding-block: 72px;
   }
   .theme-section,
+  .gig-section,
   .get-section,
   .questions {
     padding-top: 0;
@@ -1396,10 +1514,14 @@ h3 {
     font-size: 12px;
     gap: 10px 16px;
   }
-  .theme-section {
+  .theme-section,
+  .gig-section {
     grid-template-columns: 1fr;
     gap: 28px;
     padding-top: 0;
+  }
+  .gig-art {
+    padding: 28px 16px;
   }
   .theme-copy > p {
     font-size: 15px;

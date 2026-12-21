@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.StateFlow
 import com.merkost.metronome.model.PracticeWeek
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.merkost.metronome.gig.GigSettings
+import com.merkost.metronome.gig.GigSettingsStore
 import com.merkost.metronome.model.ThemeMode
 import com.merkost.metronome.model.AppDatastore
 import com.merkost.metronome.model.BeatDisplayStyle
@@ -16,7 +18,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 class SettingsViewModel(
-    private val appDatastore: AppDatastore
+    private val appDatastore: AppDatastore,
+    private val gigSettingsStore: GigSettingsStore,
 ) : ViewModel() {
 
     val themeMode = appDatastore.themeMode
@@ -51,6 +54,13 @@ class SettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), BeatDisplayStyle.DOTS)
     val liveActivityEnabled = appDatastore.liveActivityEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), true)
+
+    val gigSettings = gigSettingsStore.settings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), GigSettings())
+
+    fun onGigSettingsChanged(settings: GigSettings) {
+        viewModelScope.launch { gigSettingsStore.update { settings } }
+    }
 
     fun onColorFlashChanged(b: Boolean) {
         viewModelScope.launch {

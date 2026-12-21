@@ -45,7 +45,9 @@ import com.merkost.metronome.ui.sheetButtonHeight
 import com.merkost.metronome.ui.spacingMedium
 import com.merkost.metronome.ui.spacingSmall
 import metronome.shared.generated.resources.Res
+import metronome.shared.generated.resources.gig_mode
 import metronome.shared.generated.resources.info_auto_advance
+import metronome.shared.generated.resources.info_gig_body
 import metronome.shared.generated.resources.music_stand
 import metronome.shared.generated.resources.music_stand_description
 import metronome.shared.generated.resources.practice_auto_advance
@@ -243,6 +245,7 @@ private fun SettingsGuideContent(onDone: () -> Unit) {
         SettingsGuideStep(stringResource(Res.string.info_training_title), stringResource(Res.string.info_training_body))
         SettingsGuideStep(stringResource(Res.string.practice_auto_advance), stringResource(Res.string.info_auto_advance))
         SettingsGuideStep(stringResource(Res.string.music_stand), stringResource(Res.string.music_stand_description))
+        SettingsGuideStep(stringResource(Res.string.gig_mode), stringResource(Res.string.info_gig_body))
         if (LocalAppPresentation.current == AppPresentation.Desktop) {
             SettingsGuideStep(stringResource(Res.string.info_shortcuts), stringResource(Res.string.info_instrument_keys))
         }

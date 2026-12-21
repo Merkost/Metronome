@@ -233,7 +233,7 @@ What a standalone free app must offer to be chosen over these: instant start off
 | Click sounds | 3, no voice, no pitch | 8–35 with voice in most paid apps | **high** |
 | Subdivisions | 8th, triplet, 16th; no swing/dotted/quintuplet; no per-subdivision accent | Tack, True, Beats, Pro Metronome, Metronomics, Dr. Betotte, BackBeat, Takt, Tempo Advance | **high** |
 | Watch companion | none | Tack (Wear OS); Tempo, Pro Metronome, TonalEnergy, Beats, True, Pulse, Metronomics, Metronome ∞ (Apple Watch) | **high** (most-requested platform feature in reviews) |
-| Gig setlists (song names, notes, big display, auto-advance, sharing) | Practice Sets are goal-oriented, not gig-oriented; no export | Tempo, Tempo Advance, Beats Pro, Soundbrenner, Time Guru, Pro Metronome | medium |
+| Gig setlists (song names, notes, big display, auto-advance, sharing) | Gig mode (prepared for 1.7.0): stage view over Practice Sets with song notes, Up next and a screen lock; no sharing or pedals yet | Tempo, Tempo Advance, Beats Pro, Soundbrenner, Time Guru, Pro Metronome | medium |
 | Published timing figure | none; drift-free scheduling only | Pro Metronome, Smart Metronome, ONYX, True, Korg, Boss | medium |
 | Gap trainer modes | fixed N-on/N-off bars | Time Guru random/pattern, Takt drift + scoring, Metronomics probability, Gap Click off-beat, TonalEnergy Assistant | medium |
 | Home/lock-screen widget | Live Activity only (iOS) | Soundbrenner, Pro Metronome, True | medium |

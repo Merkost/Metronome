@@ -17,10 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.composables.icons.lucide.Timer
-import com.composables.icons.lucide.AudioLines
+import com.composables.icons.lucide.Lock
 import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Languages
+import com.composables.icons.lucide.MicVocal
+import com.composables.icons.lucide.StickyNote
 import com.merkost.metronome.components.AppBottomSheet
 import com.merkost.metronome.ui.appearIn
 import com.merkost.metronome.whatsnew.RELEASE_NOTES_VERSION
@@ -29,12 +29,12 @@ import com.merkost.metronome.ui.spacingMedium
 import com.merkost.metronome.ui.spacingSmall
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.whats_new_dismiss
-import metronome.shared.generated.resources.whats_new_timer_body
-import metronome.shared.generated.resources.whats_new_timer_title
-import metronome.shared.generated.resources.whats_new_languages_body
-import metronome.shared.generated.resources.whats_new_languages_title
-import metronome.shared.generated.resources.whats_new_accents_body
-import metronome.shared.generated.resources.whats_new_accents_title
+import metronome.shared.generated.resources.whats_new_gig_body
+import metronome.shared.generated.resources.whats_new_gig_title
+import metronome.shared.generated.resources.whats_new_lock_body
+import metronome.shared.generated.resources.whats_new_lock_title
+import metronome.shared.generated.resources.whats_new_notes_body
+import metronome.shared.generated.resources.whats_new_notes_title
 import metronome.shared.generated.resources.whats_new_subtitle
 import metronome.shared.generated.resources.whats_new_title
 import org.jetbrains.compose.resources.StringResource
@@ -47,9 +47,9 @@ private data class ReleaseHighlight(
 )
 
 private val RELEASE_HIGHLIGHTS = listOf(
-    ReleaseHighlight(Lucide.Languages, Res.string.whats_new_languages_title, Res.string.whats_new_languages_body),
-    ReleaseHighlight(Lucide.AudioLines, Res.string.whats_new_accents_title, Res.string.whats_new_accents_body),
-    ReleaseHighlight(Lucide.Timer, Res.string.whats_new_timer_title, Res.string.whats_new_timer_body),
+    ReleaseHighlight(Lucide.MicVocal, Res.string.whats_new_gig_title, Res.string.whats_new_gig_body),
+    ReleaseHighlight(Lucide.StickyNote, Res.string.whats_new_notes_title, Res.string.whats_new_notes_body),
+    ReleaseHighlight(Lucide.Lock, Res.string.whats_new_lock_title, Res.string.whats_new_lock_body),
 )
 
 private const val HIGHLIGHT_STAGGER_MILLIS = 55
