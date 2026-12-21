@@ -758,6 +758,13 @@
     <string name="gig_builder_meter">拍号</string>
     <string name="gig_builder_subdivision">细分</string>
     <string name="gig_builder_remove">移除歌曲</string>
+    <string name="gig_builder_paste">粘贴歌曲</string>
+    <string name="gig_paste_title">粘贴你的歌曲</string>
+    <string name="gig_paste_hint">每行一首歌，速度写在末尾，例如 Midnight Train 92。其他拍号请加上 3/4 或 6/8。</string>
+    <string name="gig_paste_field">你的歌曲</string>
+    <string name="gig_paste_add">添加歌曲</string>
+    <string name="gig_paste_no_tempo">无速度 · %1$d BPM</string>
+    <string name="gig_paste_limit">还能再加 %1$d 首。其余的不会添加。</string>
     <string name="gig_builder_done">完成</string>
     <string name="gig_builder_move_up">上移%1$s</string>
     <string name="gig_builder_move_down">下移%1$s</string>

@@ -783,6 +783,13 @@
     <string name="gig_builder_meter">Ölçü</string>
     <string name="gig_builder_subdivision">Alt bölünme</string>
     <string name="gig_builder_remove">Şarkıyı kaldır</string>
+    <string name="gig_builder_paste">Şarkıları yapıştır</string>
+    <string name="gig_paste_title">Şarkılarını yapıştır</string>
+    <string name="gig_paste_hint">Her satıra bir şarkı, sonunda tempo, örneğin Midnight Train 92. Başka ölçüler için 3/4 veya 6/8 ekle.</string>
+    <string name="gig_paste_field">Şarkıların</string>
+    <string name="gig_paste_add">Şarkıları ekle</string>
+    <string name="gig_paste_no_tempo">Tempo yok · %1$d BPM</string>
+    <string name="gig_paste_limit">%1$d tane daha yer var. Gerisi dışarıda kalır.</string>
     <string name="gig_builder_done">Bitti</string>
     <string name="gig_builder_move_up">%1$s yukarı taşı</string>
     <string name="gig_builder_move_down">%1$s aşağı taşı</string>

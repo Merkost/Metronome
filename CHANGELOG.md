@@ -21,7 +21,9 @@ title, a note and a preview of what comes next.
   from the Gig mode card in the Practice hub. Each step is a song, with a huge
   tempo, the meter, the setlist progress and an Up next card.
 - **Build a setlist song by song.** A title, a tempo (typed or tapped), meter,
-  subdivision, count-in and a note, without making presets first.
+  subdivision, count-in and a note, without making presets first. Or paste a
+  list, one song per line with its tempo at the end, and check it before it is
+  added.
 - **Make the stage yours.** Put the tempo or the song title first, show beats as
   bars or numbers, flash on accents, every beat or not at all, use the app
   theme, dark or high contrast, choose the count-in and show the set time.

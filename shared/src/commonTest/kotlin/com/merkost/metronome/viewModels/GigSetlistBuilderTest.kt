@@ -38,6 +38,25 @@ class GigSetlistBuilderTest {
     }
 
     @Test
+    fun pastedSongsJoinTheSetlistInOrderAndStopAtTheLimit() = runTest {
+        val app = app()
+        app.viewModel.beginCreate(songs = true)
+        app.viewModel.setName("Friday")
+        app.viewModel.saveSong(null, song("Opener", 120), "")
+        app.viewModel.addSongs((1..25).map { song("Song $it", 80 + it) })
+
+        app.viewModel.save()
+        testScheduler.advanceUntilIdle()
+
+        val set = app.sets.sets.first().single()
+        val presets = app.presets.presets.first().associateBy { it.id }
+        val titles = set.steps.map { presets.getValue(it.presetId).name }
+        assertEquals(com.merkost.metronome.practiceSets.PracticeSet.MAX_STEPS, titles.size)
+        assertEquals(listOf("Opener", "Song 1", "Song 2"), titles.take(3))
+        assertEquals("Song 19", titles.last())
+    }
+
+    @Test
     fun editingASongChangesItWithoutLeavingACopyBehind() = runTest {
         val app = app()
         app.viewModel.beginCreate(songs = true)

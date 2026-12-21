@@ -173,6 +173,10 @@ class PracticeSetsViewModel(
         putSetup(preset.toDraft(name = name).copy(bpm = bpm), replacing = stepId)
     }
 
+    fun addSongs(drafts: List<PracticePresetDraft>) {
+        drafts.forEach { saveSong(null, it, "") }
+    }
+
     fun saveSong(stepId: String?, draft: PracticePresetDraft, note: String) {
         if (draft.validationError != null) return
         val repository = starterRepository ?: return emit(PracticeSetUiEvent.StorageFailure)

@@ -518,6 +518,7 @@ internal fun MainScreen(
                     actions = SetlistBuilderActions(
                         onName = setlistViewModel::setName,
                         onSaveSong = setlistViewModel::saveSong,
+                        onAddSongs = setlistViewModel::addSongs,
                         onRemoveSong = setlistViewModel::removeStep,
                         onMoveSong = setlistViewModel::moveStep,
                         onSave = setlistViewModel::save,

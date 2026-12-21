@@ -7,7 +7,7 @@ Play a whole setlist on stage. Gig mode turns a practice set into a setlist: a f
 ## What's changed
 
 - **Gig mode.** Start any practice set on the stage from its menu in Practice sets, or pick one from the new Gig mode card in the Practice hub. Each step is a song. The stage shows the setlist progress, the song title, a huge tempo, the meter and subdivision, and an Up next card with the name and tempo of the following song.
-- **Build a setlist song by song.** Create a setlist in Gig mode and add each song with a title, a tempo (stepped, typed or tapped), meter, subdivision, count-in and note. Songs can be reordered, edited and removed, and the pencil in the picker reopens a setlist.
+- **Build a setlist song by song.** Create a setlist in Gig mode and add each song with a title, a tempo (stepped, typed or tapped), meter, subdivision, count-in and note. Songs can be reordered, edited and removed, and the pencil in the picker reopens a setlist. Paste songs takes a list with one song per line and its tempo at the end (for example `Midnight Train 92`, with an optional `3/4` or `6/8`), shows what it understood and adds it. Numbering and bullets are ignored, and a line without a tempo gets 100 BPM and is marked in the preview.
 - **Stage options.** With a live preview: tempo or song title first, beats as bars or numbers, flash off, on accents or on every beat, app theme, dark or high contrast colours, count-in per song, always or never, and the set time. They open from the stage before the first song, the running order, the setlist picker and Settings.
 - **Nothing starts by itself.** Choosing a setlist opens the stage silent with a wide Start button.
 - **Cue, then go.** While playing, Next and Previous only cue a song. Stop lands on the cued song, Go now changes to it on the bar line, and the cue can be cancelled.
@@ -55,7 +55,7 @@ GIG MODE
 Turn any practice set into a setlist and play it full screen. Each song gets a huge tempo you can read from across the stage, its title, its meter and a preview of what comes next. Press next while you play to cue the following song, then change on the bar line or stop and start it when the band is ready.
 
 BUILD YOUR SETLIST
-Add songs one by one with a title and a tempo you can type or tap. Set the meter, subdivision and count-in, and add a note: a cue, a key or a reminder.
+Add songs one by one with a title and a tempo you can type or tap, or paste your whole list at once. Set the meter, subdivision and count-in, and add a note: a cue, a key or a reminder.
 
 MAKE THE STAGE YOURS
 Put the tempo or the song title first, count beats as bars or numbers, pick the flash, and switch to dark or high contrast.
@@ -72,7 +72,7 @@ Still free, with no ads and no account.
 Metronome 1.7.0
 
 • New Gig mode: play a whole setlist on stage with a huge tempo, the song title and what comes next
-• Build setlists song by song, with tempo, meter and a note
+• Build setlists song by song, or paste a whole list
 • Cue the next song, then change on the bar line
 • Jump to any song from the running order
 • Lock the screen against accidental changes, and keep it awake

@@ -783,6 +783,13 @@
     <string name="gig_builder_meter">Mesure</string>
     <string name="gig_builder_subdivision">Subdivision</string>
     <string name="gig_builder_remove">Retirer le morceau</string>
+    <string name="gig_builder_paste">Coller des morceaux</string>
+    <string name="gig_paste_title">Collez vos morceaux</string>
+    <string name="gig_paste_hint">Un morceau par ligne avec son tempo à la fin, comme Midnight Train 92. Ajoutez 3/4 ou 6/8 pour d\'autres mesures.</string>
+    <string name="gig_paste_field">Vos morceaux</string>
+    <string name="gig_paste_add">Ajouter les morceaux</string>
+    <string name="gig_paste_no_tempo">Pas de tempo · %1$d BPM</string>
+    <string name="gig_paste_limit">Place pour %1$d de plus. Les autres sont laissés de côté.</string>
     <string name="gig_builder_done">OK</string>
     <string name="gig_builder_move_up">Monter %1$s</string>
     <string name="gig_builder_move_down">Descendre %1$s</string>

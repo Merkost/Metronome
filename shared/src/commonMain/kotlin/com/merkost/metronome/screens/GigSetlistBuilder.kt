@@ -43,9 +43,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import com.composables.icons.lucide.ArrowDown
 import com.composables.icons.lucide.ArrowUp
+import com.composables.icons.lucide.ClipboardPaste
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plus
 import com.composables.icons.lucide.Trash2
+import com.merkost.metronome.components.AppBottomSheet
 import com.merkost.metronome.components.AppDialog
 import com.merkost.metronome.components.AppIconButton
 import com.merkost.metronome.components.AppTextField
@@ -92,6 +94,8 @@ import metronome.shared.generated.resources.gig_builder_move_up
 import metronome.shared.generated.resources.gig_builder_name
 import metronome.shared.generated.resources.gig_builder_new
 import metronome.shared.generated.resources.gig_builder_note
+import metronome.shared.generated.resources.gig_builder_paste
+import metronome.shared.generated.resources.gig_paste_title
 import metronome.shared.generated.resources.gig_builder_remove
 import metronome.shared.generated.resources.gig_builder_song_edit
 import metronome.shared.generated.resources.gig_builder_song_new
@@ -111,6 +115,7 @@ import org.jetbrains.compose.resources.stringResource
 internal data class SetlistBuilderActions(
     val onName: (String) -> Unit = {},
     val onSaveSong: (stepId: String?, draft: PracticePresetDraft, note: String) -> Unit = { _, _, _ -> },
+    val onAddSongs: (List<PracticePresetDraft>) -> Unit = {},
     val onRemoveSong: (String) -> Unit = {},
     val onMoveSong: (String, Int) -> Unit = { _, _ -> },
     val onSave: () -> Unit = {},
@@ -133,6 +138,7 @@ internal fun GigSetlistBuilder(
     var songId by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmDiscard by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var pasting by rememberSaveable { mutableStateOf(false) }
     val songs = songPresets(presets, editor).associateBy { it.id }
     val leave = {
         if (editor.hasUnsavedChanges) confirmDiscard = true else actions.onClose()
@@ -222,6 +228,14 @@ internal fun GigSetlistBuilder(
                         Icon(Lucide.Plus, null, Modifier.padding(end = spacingSmall).size(20.dp))
                         Text(stringResource(Res.string.gig_builder_add_song), fontWeight = FontWeight.Bold)
                     }
+                    TextButton(
+                        onClick = { pasting = true },
+                        enabled = editor.steps.size < PracticeSet.MAX_STEPS,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = minimumTouchTargetSize),
+                    ) {
+                        Icon(Lucide.ClipboardPaste, null, Modifier.padding(end = spacingSmall).size(18.dp))
+                        Text(stringResource(Res.string.gig_builder_paste))
+                    }
                     if (editor.sourceId != null) {
                         TextButton(
                             onClick = { confirmDelete = true },
@@ -232,6 +246,17 @@ internal fun GigSetlistBuilder(
                     }
                 }
             }
+        }
+    }
+    if (pasting) {
+        AppBottomSheet(title = stringResource(Res.string.gig_paste_title), onDismiss = { pasting = false }) { dismiss ->
+            PasteSongsContent(
+                room = PracticeSet.MAX_STEPS - editor.steps.size,
+                onAdd = { drafts ->
+                    actions.onAddSongs(drafts)
+                    dismiss()
+                },
+            )
         }
     }
     if (confirmDiscard) {

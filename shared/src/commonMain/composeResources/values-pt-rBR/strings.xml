@@ -783,6 +783,13 @@
     <string name="gig_builder_meter">Fórmula de compasso</string>
     <string name="gig_builder_subdivision">Subdivisão</string>
     <string name="gig_builder_remove">Remover música</string>
+    <string name="gig_builder_paste">Colar músicas</string>
+    <string name="gig_paste_title">Cole suas músicas</string>
+    <string name="gig_paste_hint">Uma música por linha com o andamento no final, como Midnight Train 92. Acrescente 3/4 ou 6/8 para outros compassos.</string>
+    <string name="gig_paste_field">Suas músicas</string>
+    <string name="gig_paste_add">Adicionar músicas</string>
+    <string name="gig_paste_no_tempo">Sem andamento · %1$d BPM</string>
+    <string name="gig_paste_limit">Há espaço para mais %1$d. As demais ficam de fora.</string>
     <string name="gig_builder_done">Concluir</string>
     <string name="gig_builder_move_up">Subir %1$s</string>
     <string name="gig_builder_move_down">Descer %1$s</string>

@@ -758,6 +758,13 @@
     <string name="gig_builder_meter">拍子</string>
     <string name="gig_builder_subdivision">分割</string>
     <string name="gig_builder_remove">曲を削除</string>
+    <string name="gig_builder_paste">曲を貼り付け</string>
+    <string name="gig_paste_title">曲を貼り付ける</string>
+    <string name="gig_paste_hint">1行に1曲、末尾にテンポを書きます。例: Midnight Train 92。別の拍子は 3/4 や 6/8 を付けてください。</string>
+    <string name="gig_paste_field">曲リスト</string>
+    <string name="gig_paste_add">曲を追加</string>
+    <string name="gig_paste_no_tempo">テンポなし · %1$d BPM</string>
+    <string name="gig_paste_limit">あと%1$d曲分の空きがあります。残りは追加されません。</string>
     <string name="gig_builder_done">完了</string>
     <string name="gig_builder_move_up">%1$sを上へ</string>
     <string name="gig_builder_move_down">%1$sを下へ</string>

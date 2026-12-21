@@ -783,6 +783,13 @@
     <string name="gig_builder_meter">Taktart</string>
     <string name="gig_builder_subdivision">Unterteilung</string>
     <string name="gig_builder_remove">Song entfernen</string>
+    <string name="gig_builder_paste">Songs einfügen</string>
+    <string name="gig_paste_title">Songs einfügen</string>
+    <string name="gig_paste_hint">Ein Song pro Zeile, das Tempo am Ende, zum Beispiel Midnight Train 92. Für andere Taktarten 3/4 oder 6/8 ergänzen.</string>
+    <string name="gig_paste_field">Deine Songs</string>
+    <string name="gig_paste_add">Songs hinzufügen</string>
+    <string name="gig_paste_no_tempo">Kein Tempo · %1$d BPM</string>
+    <string name="gig_paste_limit">Platz für %1$d weitere. Der Rest bleibt draußen.</string>
     <string name="gig_builder_done">Fertig</string>
     <string name="gig_builder_move_up">%1$s nach oben</string>
     <string name="gig_builder_move_down">%1$s nach unten</string>

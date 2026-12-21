@@ -783,6 +783,13 @@
     <string name="gig_builder_meter">Time signature</string>
     <string name="gig_builder_subdivision">Subdivision</string>
     <string name="gig_builder_remove">Remove song</string>
+    <string name="gig_builder_paste">Paste songs</string>
+    <string name="gig_paste_title">Paste your songs</string>
+    <string name="gig_paste_hint">One song per line with its tempo at the end, like Midnight Train 92. Add 3/4 or 6/8 for other meters.</string>
+    <string name="gig_paste_field">Your songs</string>
+    <string name="gig_paste_add">Add songs</string>
+    <string name="gig_paste_no_tempo">No tempo · %1$d BPM</string>
+    <string name="gig_paste_limit">Room for %1$d more. The rest are left out.</string>
     <string name="gig_builder_done">Done</string>
     <string name="gig_builder_move_up">Move %1$s up</string>
     <string name="gig_builder_move_down">Move %1$s down</string>

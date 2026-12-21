@@ -783,6 +783,13 @@
     <string name="gig_builder_meter">Compás</string>
     <string name="gig_builder_subdivision">Subdivisión</string>
     <string name="gig_builder_remove">Quitar canción</string>
+    <string name="gig_builder_paste">Pegar canciones</string>
+    <string name="gig_paste_title">Pega tus canciones</string>
+    <string name="gig_paste_hint">Una canción por línea con su tempo al final, como Midnight Train 92. Añade 3/4 o 6/8 para otros compases.</string>
+    <string name="gig_paste_field">Tus canciones</string>
+    <string name="gig_paste_add">Añadir canciones</string>
+    <string name="gig_paste_no_tempo">Sin tempo · %1$d BPM</string>
+    <string name="gig_paste_limit">Hay espacio para %1$d más. El resto se queda fuera.</string>
     <string name="gig_builder_done">Listo</string>
     <string name="gig_builder_move_up">Subir %1$s</string>
     <string name="gig_builder_move_down">Bajar %1$s</string>

@@ -783,6 +783,13 @@
     <string name="gig_builder_meter">Indicazione di tempo</string>
     <string name="gig_builder_subdivision">Suddivisione</string>
     <string name="gig_builder_remove">Rimuovi brano</string>
+    <string name="gig_builder_paste">Incolla brani</string>
+    <string name="gig_paste_title">Incolla i tuoi brani</string>
+    <string name="gig_paste_hint">Un brano per riga con il tempo alla fine, come Midnight Train 92. Aggiungi 3/4 o 6/8 per altri tempi.</string>
+    <string name="gig_paste_field">I tuoi brani</string>
+    <string name="gig_paste_add">Aggiungi brani</string>
+    <string name="gig_paste_no_tempo">Nessun tempo · %1$d BPM</string>
+    <string name="gig_paste_limit">Spazio per altri %1$d. Gli altri restano fuori.</string>
     <string name="gig_builder_done">Fine</string>
     <string name="gig_builder_move_up">Sposta su %1$s</string>
     <string name="gig_builder_move_down">Sposta giù %1$s</string>

@@ -595,6 +595,46 @@ class GigStageRenderingTest {
         shot("builder-list")
     }
 
+    @Test
+    fun pastedSongsAreRendered() {
+        sheet("paste", false, height = 1500) {
+            com.merkost.metronome.screens.PasteSongsContent(
+                room = 3,
+                onAdd = {},
+                initialText = "1. Midnight Train 92\nBlue in Green - 66 - 3/4\nEncore\nLast Waltz 84",
+            )
+        }
+    }
+
+    @Test
+    fun pasteSheetAddsWhatItShows() = runDesktopComposeUiTest(width = 720, height = 1500, testTimeout = 30.seconds) {
+        val added = mutableListOf<List<com.merkost.metronome.presets.PracticePresetDraft>>()
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
+                MaterialTheme(colorScheme = AppColorScheme.BLACKNWHITE.lightColor, typography = Typography) {
+                    androidx.compose.foundation.layout.Box(Modifier.size(360.dp, 750.dp).padding(16.dp)) {
+                        com.merkost.metronome.screens.PasteSongsContent(
+                            room = 3,
+                            onAdd = { added += it },
+                            initialText = "1. Midnight Train 92\nBlue in Green - 66 - 3/4\nEncore\nLast Waltz 84",
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithText("3 songs").assertExists()
+        onNodeWithText("Midnight Train").assertExists()
+        onNodeWithText("No tempo · 100 BPM").assertExists()
+        onNodeWithText("Last Waltz").assertDoesNotExist()
+        onNodeWithText("Room for 3 more. The rest are left out.").assertExists()
+        onNodeWithText("Add songs").performClick()
+        waitForIdle()
+        assertEquals(listOf("Midnight Train", "Blue in Green", "Encore"), added.single().map { it.name })
+        assertEquals(listOf(92, 66, 100), added.single().map { it.bpm })
+        assertEquals("3/4", added.single()[1].timeSignature.label)
+    }
+
     private fun androidx.compose.ui.test.ComposeUiTest.shot(name: String) {
         System.getenv("METRONOME_RENDER_DIR")?.let { dir ->
             val image = Image.makeFromBitmap(onRoot().captureToImage().asSkiaBitmap())
