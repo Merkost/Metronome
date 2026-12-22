@@ -838,6 +838,7 @@
     <string name="gig_builder_paste">Вставить песни</string>
     <string name="gig_paste_title">Вставьте песни</string>
     <string name="gig_paste_hint">Одна песня на строку, темп в конце, например Midnight Train 92. Для другого размера добавьте 3/4 или 6/8.</string>
+    <string name="gig_paste_name">Сетлист: %1$s</string>
     <string name="gig_paste_field">Ваши песни</string>
     <string name="gig_paste_add">Добавить песни</string>
     <string name="gig_paste_no_tempo">Нет темпа · %1$d BPM</string>

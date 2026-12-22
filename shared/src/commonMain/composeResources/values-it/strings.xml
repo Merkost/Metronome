@@ -788,6 +788,7 @@
     <string name="gig_builder_paste">Incolla brani</string>
     <string name="gig_paste_title">Incolla i tuoi brani</string>
     <string name="gig_paste_hint">Un brano per riga con il tempo alla fine, come Midnight Train 92. Aggiungi 3/4 o 6/8 per altri tempi.</string>
+    <string name="gig_paste_name">Scaletta: %1$s</string>
     <string name="gig_paste_field">I tuoi brani</string>
     <string name="gig_paste_add">Aggiungi brani</string>
     <string name="gig_paste_no_tempo">Nessun tempo · %1$d BPM</string>

@@ -173,8 +173,15 @@ class PracticeSetsViewModel(
         putSetup(preset.toDraft(name = name).copy(bpm = bpm), replacing = stepId)
     }
 
-    fun addSongs(drafts: List<PracticePresetDraft>) {
+    fun addSongs(drafts: List<PracticePresetDraft>, setlistName: String? = null) {
+        val initialSize = uiState.value.editor?.steps?.size ?: return
         drafts.forEach { saveSong(null, it, "") }
+        if (setlistName.isNullOrBlank()) return
+        updateEditor { editor ->
+            if (editor.name.isBlank() && editor.steps.size > initialSize) {
+                editor.copy(name = setlistName.take(PracticeSet.MAX_NAME_LENGTH))
+            } else editor
+        }
     }
 
     fun saveSong(stepId: String?, draft: PracticePresetDraft, note: String) {

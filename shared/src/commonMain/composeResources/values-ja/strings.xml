@@ -763,6 +763,7 @@
     <string name="gig_builder_paste">曲を貼り付け</string>
     <string name="gig_paste_title">曲を貼り付ける</string>
     <string name="gig_paste_hint">1行に1曲、末尾にテンポを書きます。例: Midnight Train 92。別の拍子は 3/4 や 6/8 を付けてください。</string>
+    <string name="gig_paste_name">セットリスト：%1$s</string>
     <string name="gig_paste_field">曲リスト</string>
     <string name="gig_paste_add">曲を追加</string>
     <string name="gig_paste_no_tempo">テンポなし · %1$d BPM</string>

@@ -788,6 +788,7 @@
     <string name="gig_builder_paste">Songs einfügen</string>
     <string name="gig_paste_title">Songs einfügen</string>
     <string name="gig_paste_hint">Ein Song pro Zeile, das Tempo am Ende, zum Beispiel Midnight Train 92. Für andere Taktarten 3/4 oder 6/8 ergänzen.</string>
+    <string name="gig_paste_name">Setlist: %1$s</string>
     <string name="gig_paste_field">Deine Songs</string>
     <string name="gig_paste_add">Songs hinzufügen</string>
     <string name="gig_paste_no_tempo">Kein Tempo · %1$d BPM</string>

@@ -115,7 +115,7 @@ import org.jetbrains.compose.resources.stringResource
 internal data class SetlistBuilderActions(
     val onName: (String) -> Unit = {},
     val onSaveSong: (stepId: String?, draft: PracticePresetDraft, note: String) -> Unit = { _, _, _ -> },
-    val onAddSongs: (List<PracticePresetDraft>) -> Unit = {},
+    val onAddSongs: (List<PracticePresetDraft>, String?) -> Unit = { _, _ -> },
     val onRemoveSong: (String) -> Unit = {},
     val onMoveSong: (String, Int) -> Unit = { _, _ -> },
     val onSave: () -> Unit = {},
@@ -252,8 +252,9 @@ internal fun GigSetlistBuilder(
         AppBottomSheet(title = stringResource(Res.string.gig_paste_title), onDismiss = { pasting = false }) { dismiss ->
             PasteSongsContent(
                 room = PracticeSet.MAX_STEPS - editor.steps.size,
-                onAdd = { drafts ->
-                    actions.onAddSongs(drafts)
+                setlistName = editor.name,
+                onAdd = { drafts, name ->
+                    actions.onAddSongs(drafts, name)
                     dismiss()
                 },
             )

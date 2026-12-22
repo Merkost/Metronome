@@ -788,6 +788,7 @@
     <string name="gig_builder_paste">Colar músicas</string>
     <string name="gig_paste_title">Cole suas músicas</string>
     <string name="gig_paste_hint">Uma música por linha com o andamento no final, como Midnight Train 92. Acrescente 3/4 ou 6/8 para outros compassos.</string>
+    <string name="gig_paste_name">Setlist: %1$s</string>
     <string name="gig_paste_field">Suas músicas</string>
     <string name="gig_paste_add">Adicionar músicas</string>
     <string name="gig_paste_no_tempo">Sem andamento · %1$d BPM</string>

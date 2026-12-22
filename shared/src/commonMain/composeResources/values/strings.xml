@@ -788,6 +788,7 @@
     <string name="gig_builder_paste">Paste songs</string>
     <string name="gig_paste_title">Paste your songs</string>
     <string name="gig_paste_hint">One song per line with its tempo at the end, like Midnight Train 92. Add 3/4 or 6/8 for other meters.</string>
+    <string name="gig_paste_name">Setlist: %1$s</string>
     <string name="gig_paste_field">Your songs</string>
     <string name="gig_paste_add">Add songs</string>
     <string name="gig_paste_no_tempo">No tempo · %1$d BPM</string>

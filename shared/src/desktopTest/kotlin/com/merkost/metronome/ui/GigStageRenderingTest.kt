@@ -349,7 +349,7 @@ class GigStageRenderingTest {
     fun cuedSongOffersStopGoNowAndCancel() {
         val calls = mutableListOf<String>()
         stage(360, 720, "cued", index = 0, cued = 1, calls = calls) {
-            onNodeWithText("Cued · starts when you stop").assertExists()
+            onNodeWithText("Cued · ready when you stop").assertExists()
             onNodeWithText("Blue in Green").assertExists()
             onNodeWithText("Go now").performClick()
             onNodeWithText("Stop").performClick()
@@ -600,29 +600,55 @@ class GigStageRenderingTest {
         sheet("paste", false, height = 1500) {
             com.merkost.metronome.screens.PasteSongsContent(
                 room = 3,
-                onAdd = {},
+                onAdd = { _, _ -> },
                 initialText = "1. Midnight Train 92\nBlue in Green - 66 - 3/4\nEncore\nLast Waltz 84",
             )
         }
     }
 
     @Test
+    fun pasteDoesNotOfferToRenameAnExistingSetlist() = runDesktopComposeUiTest(width = 720, height = 1500, testTimeout = 30.seconds) {
+        val names = mutableListOf<String?>()
+        setContent {
+            CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
+                MaterialTheme(colorScheme = AppColorScheme.BLACKNWHITE.lightColor, typography = Typography) {
+                    com.merkost.metronome.screens.PasteSongsContent(
+                        room = 1,
+                        setlistName = "Saturday",
+                        onAdd = { _, name -> names.add(name) },
+                        initialText = "Friday\n1. Opener 92",
+                    )
+                }
+            }
+        }
+        onNodeWithText("Setlist: Friday").assertDoesNotExist()
+        onNodeWithText("Opener").assertExists()
+        onNodeWithText("Add songs").performClick()
+        assertEquals(listOf<String?>(null), names)
+    }
+
+    @Test
     fun pasteSheetAddsWhatItShows() = runDesktopComposeUiTest(width = 720, height = 1500, testTimeout = 30.seconds) {
         val added = mutableListOf<List<com.merkost.metronome.presets.PracticePresetDraft>>()
+        var heading: String? = null
         setContent {
             CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
                 MaterialTheme(colorScheme = AppColorScheme.BLACKNWHITE.lightColor, typography = Typography) {
                     androidx.compose.foundation.layout.Box(Modifier.size(360.dp, 750.dp).padding(16.dp)) {
                         com.merkost.metronome.screens.PasteSongsContent(
                             room = 3,
-                            onAdd = { added += it },
-                            initialText = "1. Midnight Train 92\nBlue in Green - 66 - 3/4\nEncore\nLast Waltz 84",
+                            onAdd = { songs, name ->
+                                added += songs
+                                heading = name
+                            },
+                            initialText = "Friday\n1. Midnight Train 92\nBlue in Green 66 (3/4)\nEncore\nLast Waltz 84",
                         )
                     }
                 }
             }
         }
         waitForIdle()
+        onNodeWithText("Setlist: Friday").assertExists()
         onNodeWithText("3 songs").assertExists()
         onNodeWithText("Midnight Train").assertExists()
         onNodeWithText("No tempo · 100 BPM").assertExists()
@@ -630,6 +656,7 @@ class GigStageRenderingTest {
         onNodeWithText("Room for 3 more. The rest are left out.").assertExists()
         onNodeWithText("Add songs").performClick()
         waitForIdle()
+        assertEquals("Friday", heading)
         assertEquals(listOf("Midnight Train", "Blue in Green", "Encore"), added.single().map { it.name })
         assertEquals(listOf(92, 66, 100), added.single().map { it.bpm })
         assertEquals("3/4", added.single()[1].timeSignature.label)

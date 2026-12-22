@@ -1,5 +1,7 @@
 package com.merkost.metronome.viewModels
 
+import com.merkost.metronome.gig.parseSetlistText
+import com.merkost.metronome.screens.toDraft
 import com.merkost.metronome.model.Subdivision
 import com.merkost.metronome.model.TimeSignature
 import com.merkost.metronome.practiceSets.DataStorePracticeSetRepository
@@ -20,6 +22,26 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class GigSetlistBuilderTest {
+    @Test
+    fun aPastedHeadingFillsOnlyAnEmptySetlistNameAndSavesThePreviewedSongs() = runTest {
+        val parsed = parseSetlistText("Friday\n1. Route 66 - 120 BPM, 4/4\n2. Blue in Green 66 (3/4)")
+        for (name in listOf("", "Saturday")) {
+            val app = app()
+            app.viewModel.beginCreate(songs = true)
+            app.viewModel.setName(name)
+            app.viewModel.addSongs(parsed.songs.map { it.toDraft() }, parsed.name)
+            app.viewModel.save()
+            testScheduler.advanceUntilIdle()
+            val set = app.sets.sets.first().single()
+            assertEquals(name.ifBlank { "Friday" }, set.name)
+            val presets = app.presets.presets.first().associateBy { it.id }
+            val songs = set.steps.map { presets.getValue(it.presetId) }
+            assertEquals(listOf("Route 66", "Blue in Green"), songs.map { it.name })
+            assertEquals(listOf(120, 66), songs.map { it.bpm })
+            assertEquals(listOf(TimeSignature.FOUR_FOUR, TimeSignature.THREE_FOUR), songs.map { it.timeSignature })
+        }
+    }
+
     @Test
     fun songsAtTheSameTempoKeepTheirTitles() = runTest {
         val app = app()

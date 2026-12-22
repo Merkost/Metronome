@@ -40,6 +40,7 @@ import metronome.shared.generated.resources.gig_paste_add
 import metronome.shared.generated.resources.gig_paste_field
 import metronome.shared.generated.resources.gig_paste_hint
 import metronome.shared.generated.resources.gig_paste_limit
+import metronome.shared.generated.resources.gig_paste_name
 import metronome.shared.generated.resources.gig_paste_no_tempo
 import metronome.shared.generated.resources.gig_song_count
 import metronome.shared.generated.resources.tempo_with_caption
@@ -56,13 +57,15 @@ internal fun PastedSong.toDraft(): PracticePresetDraft {
 @Composable
 internal fun PasteSongsContent(
     room: Int,
-    onAdd: (List<PracticePresetDraft>) -> Unit,
+    onAdd: (List<PracticePresetDraft>, String?) -> Unit,
     modifier: Modifier = Modifier,
+    setlistName: String = "",
     initialText: String = "",
 ) {
     var text by rememberSaveable { mutableStateOf(initialText) }
     val parsed = remember(text) { parseSetlistText(text) }
-    val songs = parsed.take(room.coerceAtLeast(0))
+    val name = parsed.name.takeIf { setlistName.isBlank() }
+    val songs = parsed.songs.take(room.coerceAtLeast(0))
     val colors = MaterialTheme.colorScheme
     Column(modifier.fillMaxWidth().padding(bottom = spacingMedium), verticalArrangement = Arrangement.spacedBy(spacingMedium)) {
         Text(
@@ -79,6 +82,13 @@ internal fun PasteSongsContent(
             singleLine = false,
         )
         if (songs.isNotEmpty()) {
+            if (name != null) {
+                Text(
+                    stringResource(Res.string.gig_paste_name, name),
+                    style = MaterialTheme.typography.titleMedium.alignContentToStart(),
+                    color = colors.onSurface,
+                )
+            }
             Text(
                 pluralStringResource(Res.plurals.gig_song_count, songs.size, songs.size),
                 style = MaterialTheme.typography.titleSmall.alignContentToStart(),
@@ -88,7 +98,7 @@ internal fun PasteSongsContent(
                 songs.forEach { PastedRow(it) }
             }
         }
-        if (parsed.size > songs.size) {
+        if (parsed.songs.size > songs.size) {
             Text(
                 stringResource(Res.string.gig_paste_limit, room.coerceAtLeast(0)),
                 style = MaterialTheme.typography.bodySmall.alignContentToStart(),
@@ -96,7 +106,7 @@ internal fun PasteSongsContent(
             )
         }
         Button(
-            onClick = { onAdd(songs.map { it.toDraft() }) },
+            onClick = { onAdd(songs.map { it.toDraft() }, name) },
             enabled = songs.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().heightIn(min = sheetButtonHeight),
             shape = CircleShape,

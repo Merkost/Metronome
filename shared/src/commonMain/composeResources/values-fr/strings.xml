@@ -788,6 +788,7 @@
     <string name="gig_builder_paste">Coller des morceaux</string>
     <string name="gig_paste_title">Collez vos morceaux</string>
     <string name="gig_paste_hint">Un morceau par ligne avec son tempo à la fin, comme Midnight Train 92. Ajoutez 3/4 ou 6/8 pour d\'autres mesures.</string>
+    <string name="gig_paste_name">Setlist : %1$s</string>
     <string name="gig_paste_field">Vos morceaux</string>
     <string name="gig_paste_add">Ajouter les morceaux</string>
     <string name="gig_paste_no_tempo">Pas de tempo · %1$d BPM</string>

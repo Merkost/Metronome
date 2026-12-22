@@ -763,6 +763,7 @@
     <string name="gig_builder_paste">粘贴歌曲</string>
     <string name="gig_paste_title">粘贴你的歌曲</string>
     <string name="gig_paste_hint">每行一首歌，速度写在末尾，例如 Midnight Train 92。其他拍号请加上 3/4 或 6/8。</string>
+    <string name="gig_paste_name">歌单：%1$s</string>
     <string name="gig_paste_field">你的歌曲</string>
     <string name="gig_paste_add">添加歌曲</string>
     <string name="gig_paste_no_tempo">无速度 · %1$d BPM</string>

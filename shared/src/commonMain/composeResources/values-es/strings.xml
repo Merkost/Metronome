@@ -788,6 +788,7 @@
     <string name="gig_builder_paste">Pegar canciones</string>
     <string name="gig_paste_title">Pega tus canciones</string>
     <string name="gig_paste_hint">Una canción por línea con su tempo al final, como Midnight Train 92. Añade 3/4 o 6/8 para otros compases.</string>
+    <string name="gig_paste_name">Setlist: %1$s</string>
     <string name="gig_paste_field">Tus canciones</string>
     <string name="gig_paste_add">Añadir canciones</string>
     <string name="gig_paste_no_tempo">Sin tempo · %1$d BPM</string>

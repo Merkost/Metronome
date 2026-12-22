@@ -763,6 +763,7 @@
     <string name="gig_builder_paste">곡 붙여넣기</string>
     <string name="gig_paste_title">곡 붙여넣기</string>
     <string name="gig_paste_hint">한 줄에 한 곡, 끝에 템포를 적으세요. 예: Midnight Train 92. 다른 박자는 3/4 또는 6/8을 덧붙이세요.</string>
+    <string name="gig_paste_name">셋리스트: %1$s</string>
     <string name="gig_paste_field">곡 목록</string>
     <string name="gig_paste_add">곡 추가</string>
     <string name="gig_paste_no_tempo">템포 없음 · %1$d BPM</string>
