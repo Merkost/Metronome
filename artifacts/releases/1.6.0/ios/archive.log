@@ -4946,7 +4946,7 @@ SetMode u+w,go-w,a+rX /Users/merkost/Library/Developer/Xcode/DerivedData/Metrono
 CodeSign /Users/merkost/Library/Developer/Xcode/DerivedData/Metronome-fsqejladhxizsrclcuhhgisllqxn/Build/Intermediates.noindex/ArchiveIntermediates/Metronome/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/MetronomeWidgets.appex (in target 'MetronomeWidgets' from project 'Metronome')
     cd /Users/merkost/StudioProjects/Metronome/iosApp
     
-    Signing Identity:     "Apple Development: konstantinlikes@gmail.com (K7KLY2K5TR)"
+    Signing Identity:     "Apple Development: [redacted-email] (K7KLY2K5TR)"
     Provisioning Profile: "iOS Team Provisioning Profile: com.merkost.metronome.widgets"
                           (fa6a6283-3558-4b2b-af03-fb666462b221)
     
@@ -6830,7 +6830,7 @@ PhaseScriptExecution Compile\ Kotlin\ Framework /Users/merkost/Library/Developer
     export EXECUTABLE_NAME\=Metronome
     export EXECUTABLE_PATH\=Metronome.app/Metronome
     export EXPANDED_CODE_SIGN_IDENTITY\=D6236FECA09CAFDBC45583228D8C1021C4CE68B0
-    export EXPANDED_CODE_SIGN_IDENTITY_NAME\=Apple\ Development:\ konstantinlikes@gmail.com\ \(K7KLY2K5TR\)
+    export EXPANDED_CODE_SIGN_IDENTITY_NAME\=Apple\ Development:\ [redacted-email]\ \(K7KLY2K5TR\)
     export EXPANDED_PROVISIONING_PROFILE\=59090068-a2ee-4c7e-9184-fed67d576a0f
     export EXTENSIONS_FOLDER_PATH\=Metronome.app/Extensions
     export FILE_LIST\=/Users/merkost/Library/Developer/Xcode/DerivedData/Metronome-fsqejladhxizsrclcuhhgisllqxn/Build/Intermediates.noindex/ArchiveIntermediates/Metronome/IntermediateBuildFilesPath/Metronome.build/Release-iphoneos/Metronome.build/Objects/LinkFileList
@@ -7787,7 +7787,7 @@ SetMode u+w,go-w,a+rX /Users/merkost/Library/Developer/Xcode/DerivedData/Metrono
 CodeSign /Users/merkost/Library/Developer/Xcode/DerivedData/Metronome-fsqejladhxizsrclcuhhgisllqxn/Build/Intermediates.noindex/ArchiveIntermediates/Metronome/InstallationBuildProductsLocation/Applications/Metronome.app (in target 'Metronome' from project 'Metronome')
     cd /Users/merkost/StudioProjects/Metronome/iosApp
     
-    Signing Identity:     "Apple Development: konstantinlikes@gmail.com (K7KLY2K5TR)"
+    Signing Identity:     "Apple Development: [redacted-email] (K7KLY2K5TR)"
     Provisioning Profile: "iOS Team Provisioning Profile: com.merkost.metronome"
                           (59090068-a2ee-4c7e-9184-fed67d576a0f)
     
