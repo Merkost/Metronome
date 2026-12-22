@@ -51,7 +51,7 @@ cd Metronome
 | Target | Run from the project root |
 | --- | --- |
 | macOS | `./gradlew :desktopApp:run` |
-| Web | `./gradlew :shared:wasmJsBrowserDevelopmentRun` |
+| Web | `./gradlew -PwebBuild=true :shared:wasmJsBrowserDevelopmentRun` |
 | Android | `./gradlew :androidApp:assembleDebug` |
 | iOS | Open [Metronome.xcodeproj](iosApp/Metronome.xcodeproj) in Xcode, select the Metronome scheme and run on a simulator. |
 
@@ -68,6 +68,8 @@ Firebase is optional. Android and iOS build without private configuration files.
 python3 tools/check-translations.py
 node --test tools/tests/*.test.mjs
 ```
+
+The [web checks](CONTRIBUTING.md#web-checks) run the production bundle in Chrome and play through the sample setlist.
 
 ## Get involved
 

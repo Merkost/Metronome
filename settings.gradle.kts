@@ -7,6 +7,13 @@ pluginManagement {
     }
 }
 dependencyResolutionManagement {
+    if (providers.gradleProperty("webBuild").orNull == "true") {
+        versionCatalogs {
+            create("libs") {
+                version("composeMultiplatform", "1.13.0")
+            }
+        }
+    }
     // PREFER_PROJECT rather than FAIL_ON_PROJECT_REPOS: the Kotlin plugin declares
     // its own ivy repositories for the wasmJs toolchain (Node, Yarn, Binaryen),
     // each with its own layout. FAIL_ON_PROJECT_REPOS rejects them and there is

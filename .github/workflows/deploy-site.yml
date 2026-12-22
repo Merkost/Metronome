@@ -11,9 +11,11 @@ on:
       - 'docs/**'
       - 'web/design-review/**'
       - 'tools/build-design-review.mjs'
+      - 'tools/check-web-app.mjs'
       - 'shared/src/commonMain/**'
       - 'shared/src/wasmJsMain/**'
       - 'shared/build.gradle.kts'
+      - 'settings.gradle.kts'
       - 'gradle/**'
       - '.github/workflows/deploy-site.yml'
   workflow_dispatch:
@@ -46,7 +48,11 @@ jobs:
         run: npm ci --prefix web/design-review
 
       - name: Build the web app
-        run: ./gradlew :shared:wasmJsBrowserDistribution --no-daemon
+        run: ./gradlew -PwebBuild=true :shared:wasmJsBrowserDistribution --no-daemon
+
+      - name: Check web app accessibility and Gig mode in Chrome
+        timeout-minutes: 3
+        run: node tools/check-web-app.mjs
 
       - name: Assemble the site
         run: |

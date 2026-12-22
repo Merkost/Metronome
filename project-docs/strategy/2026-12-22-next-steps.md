@@ -19,6 +19,8 @@ This sequence updates the [original roadmap](ROADMAP.md) with the [September lan
 
 - An isolated Android 17 emulator build imported the three songs from the README with their original tempos and meters. With Background playback off, pressing Home during a gig kept the service in the foreground. Returning showed the current song still playing with its cue intact. Stop prepared the next song without starting it. Go now advanced to the third song. Ordinary practice stopped on Home.
 - The production Kotlin/Wasm build loaded in Chrome, accepted the same example, displayed three songs and moved from Midnight Train to Blue in Green after Next and Stop.
+- Saving a set and opening it immediately left Start visible. The first tap at 92 BPM started five Web Audio sources in 3.18 seconds. Stop left the next song silent at 66 BPM.
+- After deleting the last set, Chrome reported the empty picker and Create button. The [web checks](../../CONTRIBUTING.md#web-checks) use a separate Compose version for the [dialog accessibility fix](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0). The default Android, desktop and iOS simulator dependency lists stayed unchanged.
 - The Android and iOS debug apps built without private Firebase settings. The configured iOS build included its local settings.
 - Headsets, calls, pedals, long sets, physical devices and store acceptance remain open.
 

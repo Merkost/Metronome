@@ -39,6 +39,8 @@ Try it in the [web app](https://metronome.merkost.dev/app/) before the store rel
   Song titles keep their brackets and the preview shows each detected meter.
 - **Protect saved practice.** Editing a setup preserves unreadable records.
   Backups omit entries that cannot be restored and report how many were skipped.
+- **Web accessibility.** Closing a dialog now restores the current controls
+  in the browser’s accessibility tree.
 - **The running order.** Tap the set name to jump to any song or end the set.
   The header also shows how long the set has been running.
 - **Picking a set back up.** A set left open asks whether to continue, start from
