@@ -4,9 +4,15 @@ plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.kotlinAndroid)
     alias(libs.plugins.composeCompiler)
-    alias(libs.plugins.googleServices)
-    alias(libs.plugins.firebasePerf)
-    alias(libs.plugins.firebaseCrashlytics)
+    alias(libs.plugins.googleServices) apply false
+    alias(libs.plugins.firebasePerf) apply false
+    alias(libs.plugins.firebaseCrashlytics) apply false
+}
+
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.googleServices.get().pluginId)
+    apply(plugin = libs.plugins.firebasePerf.get().pluginId)
+    apply(plugin = libs.plugins.firebaseCrashlytics.get().pluginId)
 }
 
 val keystorePropertiesFile = rootProject.file("keystore.properties")

@@ -18,11 +18,15 @@ import com.merkost.metronome.platform.MotionPreferences
 import com.merkost.metronome.platform.IosAudioOutputStatus
 import com.merkost.metronome.platform.PlatformActions
 import com.merkost.metronome.platform.createDataStore
+import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.apps
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val iosModule = module {
-    single<ReleaseLogTreeProvider> { ReleaseLogTreeProvider { CrashlyticsTree() } }
+    single<ReleaseLogTreeProvider> {
+        ReleaseLogTreeProvider { if (Firebase.apps().isEmpty()) null else CrashlyticsTree() }
+    }
     single { createDataStore() }
     single<MetronomePlayer> { MetronomePlayerIos() }
     single<MetronomePlayer>(named("soundPreview")) { MetronomePlayerIos() }
