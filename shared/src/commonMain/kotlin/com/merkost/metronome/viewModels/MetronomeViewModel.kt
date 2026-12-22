@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.Flow
 import com.merkost.metronome.gig.GigSettings
 import com.merkost.metronome.engine.PracticeClock
+import com.merkost.metronome.engine.PlaybackFocusCoordinator
 import com.merkost.metronome.engine.PracticeTimer
 import com.merkost.metronome.engine.monotonicMillis
 import com.merkost.metronome.model.PracticeTimeRecorder
@@ -48,6 +49,7 @@ import com.merkost.metronome.practiceSets.PracticeSessionStartResult
 import com.merkost.metronome.practiceSets.PracticeSessionState
 import com.merkost.metronome.practiceSets.PracticeSet
 import com.merkost.metronome.practiceSets.PracticeSetRepository
+import com.merkost.metronome.practiceSets.StopReason
 import com.merkost.metronome.practiceSets.practiceAgainSet
 import com.merkost.metronome.practiceSets.recordPracticeCompletion
 import com.merkost.metronome.review.ReviewPromptCoordinator
@@ -323,9 +325,27 @@ class MetronomeViewModel(
     val isPlaying = _metronomeState.map { it.playing }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), false)
 
-    fun onStopClicked() {
+    @Volatile
+    internal var focusGain = 1f
+        private set
+
+    internal val playbackFocus = PlaybackFocusCoordinator(
+        isPlaying = { metronomeState.value.playing },
+        mayResume = { practiceSessionState.value.session?.gig != true },
+        stop = { pausePlayback(StopReason.Interruption) },
+        resume = { onPlayPauseClicked(false) },
+        setDuckGain = { focusGain = it },
+        nowMillis = nowMillis,
+    )
+
+    fun onStopClicked(reason: StopReason = StopReason.Player) {
+        playbackFocus.cancelResume()
+        pausePlayback(reason)
+    }
+
+    private fun pausePlayback(reason: StopReason) {
         if (practiceSessionState.value.session != null) {
-            viewModelScope.launch { practiceSessionController?.pause() }
+            viewModelScope.launch { practiceSessionController?.pause(reason) }
         } else {
             _metronomeState.update { it.copy(playing = false) }
         }
@@ -334,6 +354,7 @@ class MetronomeViewModel(
     suspend fun prepareForApplicationExit() {
         applicationExitMutex.withLock {
             applicationExitRequested = true
+            playbackFocus.cancelResume()
             allowPlaybackAfterOnboarding = false
             suppressReviewForCurrentPause = true
             pendingAfterSessionFinish = null
@@ -461,15 +482,18 @@ class MetronomeViewModel(
 
 
     fun onPlayPauseClicked(isPlaying: Boolean) {
+        val session = practiceSessionState.value
+        if (!isPlaying && session.isRecovered && session.session?.gig == true) return
         if (!acceptPlaybackRequest()) return
-        if (!isPlaying) _audioUnavailable.value = false
-        if (practiceSessionState.value.session != null) {
+        if (isPlaying) return onStopClicked()
+        _audioUnavailable.value = false
+        if (session.session != null) {
             viewModelScope.launch {
                 if (applicationExitRequested) return@launch
-                if (isPlaying) practiceSessionController?.pause() else practiceSessionController?.resume()
+                practiceSessionController?.resume()
             }
         } else {
-            _metronomeState.update { it.copy(playing = isPlaying.not()) }
+            _metronomeState.update { it.copy(playing = true) }
         }
     }
 
@@ -635,7 +659,7 @@ class MetronomeViewModel(
     fun onAudioUnavailable() {
         if (!_metronomeState.value.playing) return
         _audioUnavailable.value = true
-        onStopClicked()
+        onStopClicked(StopReason.Interruption)
     }
 
     fun dismissAudioUnavailable() {
@@ -963,6 +987,7 @@ class MetronomeViewModel(
 
     fun startPracticeSet(practiceSet: PracticeSet, gig: Boolean = false) {
         if (!acceptPlaybackRequest()) return
+        playbackFocus.cancelResume()
         val controller = practiceSessionController
         if (controller == null) {
             mutablePracticeSessionStartResults.tryEmit(PracticeSessionStartResult.PersistenceFailed)
@@ -1063,6 +1088,7 @@ class MetronomeViewModel(
     }
 
     fun finishPracticeSession() {
+        playbackFocus.cancelResume()
         activePresetTracker.discardPending()
         viewModelScope.launch {
             practiceSessionController?.finish(PracticeSessionFinishReason.Completed)

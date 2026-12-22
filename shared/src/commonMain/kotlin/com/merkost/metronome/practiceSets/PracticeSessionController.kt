@@ -21,6 +21,8 @@ sealed interface PracticeSessionCommand {
     ) : PracticeSessionCommand
 }
 
+enum class StopReason { Player, Interruption }
+
 enum class PracticeSessionFinishReason {
     Completed,
     Replaced,
@@ -171,13 +173,14 @@ class PracticeSessionController(
         updated?.let { persist(sessionId) }
     }
 
-    suspend fun pause() {
+    suspend fun pause(reason: StopReason = StopReason.Player) {
         val paused = transition { current, session ->
             if (session.playbackIntent == PracticePlaybackIntent.Paused) return
             current.copy(
                 session = session.copy(
                     playbackIntent = PracticePlaybackIntent.Paused,
-                    pendingStepIndex = session.cuedStepIndex ?: session.pendingStepIndex,
+                    pendingStepIndex = session.cuedStepIndex?.takeIf { reason == StopReason.Player }
+                        ?: session.pendingStepIndex,
                     cuedStepIndex = null,
                 ),
             )
@@ -189,6 +192,7 @@ class PracticeSessionController(
     suspend fun resume() {
         val now = nowMillis().coerceAtLeast(0L)
         val running = transition { current, session ->
+            if (session.gig && current.isRecovered) return
             if (session.playbackIntent == PracticePlaybackIntent.Running) return
             val setStarted = if (session.gig && session.setStartedAtEpochMillis == 0L) now else session.setStartedAtEpochMillis
             current.copy(

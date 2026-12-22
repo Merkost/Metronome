@@ -7,7 +7,7 @@ import metronome.shared.generated.resources.gig_options_title
 import metronome.shared.generated.resources.gig_options_open
 import com.merkost.metronome.ui.WholeWordAutoSize
 import com.merkost.metronome.ui.theme.AppColorScheme
-import com.merkost.metronome.model.flashEnabledFor
+import com.merkost.metronome.gig.strength
 import com.merkost.metronome.gig.StageFocus
 import com.merkost.metronome.gig.StageFlash
 import com.composables.icons.lucide.SlidersHorizontal
@@ -91,7 +91,6 @@ import com.merkost.metronome.components.AppIconButton
 import com.merkost.metronome.components.TimestampMillisecondsFormatter
 import com.merkost.metronome.components.beatLabel
 import com.merkost.metronome.gig.GigSettings
-import com.merkost.metronome.model.Beat
 import com.merkost.metronome.model.MetronomeState
 import com.merkost.metronome.model.Subdivision
 import com.merkost.metronome.model.asString
@@ -582,14 +581,8 @@ private fun StageTempo(state: GigStageState, modifier: Modifier = Modifier) {
     val reduced = isAppMotionReduced()
     val pulse = remember { Animatable(0f) }
     val flash = state.settings.flash
-    LaunchedEffect(index, flash) {
-        val beat = index?.let { model.beats.getOrNull(it) }
-        val strength = when {
-            index == null || beat == null || reduced || flash == StageFlash.Off -> 0f
-            beat == Beat.HIGH -> 1f
-            flash == StageFlash.Beat && beat != Beat.MUTE && flashEnabledFor(model.rhythm, index, model.beats.size) -> 0.6f
-            else -> null
-        }
+    LaunchedEffect(index, flash, reduced) {
+        val strength = flash.strength(model.beats, index, model.rhythm, reduced)
         if (strength == 0f) {
             pulse.snapTo(0f)
         } else if (strength != null) {

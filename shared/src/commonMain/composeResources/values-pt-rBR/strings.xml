@@ -158,7 +158,7 @@
     <string name="settings_keep_awake">Manter a tela ligada</string>
     <string name="settings_keep_awake_subtitle">Enquanto a batida toca</string>
     <string name="settings_background_playback">Reprodução em segundo plano</string>
-    <string name="settings_background_playback_subtitle">Tocar enquanto usa outros apps</string>
+    <string name="settings_background_playback_subtitle">Continue tocando ao usar outros apps. Sempre ativo no modo show.</string>
     <string name="settings_playback_desktop_note">A reprodução continua enquanto você usa outros apps. Feche o Metronome para parar.</string>
     <string name="settings_beat_display">Exibição da batida</string>
     <string name="settings_beat_display_description">Estilo visual e flash</string>
@@ -723,7 +723,7 @@
     <string name="gig_start">Iniciar</string>
     <string name="gig_stop">Parar</string>
     <string name="gig_go_now">Trocar agora</string>
-    <string name="gig_cued">Na fila · começa ao parar</string>
+    <string name="gig_cued">Na fila · pronta ao parar</string>
     <string name="gig_cancel_cue">Cancelar a fila</string>
     <string name="gig_count_in_label">Contagem de 1 compasso</string>
     <string name="gig_running_order">Ver a ordem das músicas</string>

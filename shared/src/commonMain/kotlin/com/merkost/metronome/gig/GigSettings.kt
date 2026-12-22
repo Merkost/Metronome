@@ -5,6 +5,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.merkost.metronome.model.Beat
+import com.merkost.metronome.model.flashEnabledFor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -13,6 +15,17 @@ enum class StageFocus { Tempo, Song }
 enum class StageBeats { Bars, Numbers }
 
 enum class StageFlash { Off, Accent, Beat }
+
+internal fun StageFlash.strength(beats: List<Beat>, index: Int?, bpm: Int, reducedMotion: Boolean): Float? {
+    val beat = index?.let(beats::getOrNull)
+    return when {
+        index == null || beat == null || reducedMotion || this == StageFlash.Off -> 0f
+        !flashEnabledFor(bpm, index, beats.size) -> null
+        beat == Beat.HIGH -> 1f
+        this == StageFlash.Beat && beat != Beat.MUTE -> 0.6f
+        else -> null
+    }
+}
 
 enum class StageLook { Theme, Dark, Contrast }
 

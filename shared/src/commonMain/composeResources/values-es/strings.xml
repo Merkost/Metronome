@@ -158,7 +158,7 @@
     <string name="settings_keep_awake">Mantener pantalla activa</string>
     <string name="settings_keep_awake_subtitle">Mientras suena el pulso</string>
     <string name="settings_background_playback">Reproducción en segundo plano</string>
-    <string name="settings_background_playback_subtitle">Sigue sonando al usar otras apps</string>
+    <string name="settings_background_playback_subtitle">Sigue sonando al usar otras apps. En modo concierto siempre está activo.</string>
     <string name="settings_playback_desktop_note">La reproducción continúa mientras usas otras apps. Cierra Metronome para detenerla.</string>
     <string name="settings_beat_display">Indicador de pulso</string>
     <string name="settings_beat_display_description">Estilo visual y destello</string>
@@ -723,7 +723,7 @@
     <string name="gig_start">Empezar</string>
     <string name="gig_stop">Parar</string>
     <string name="gig_go_now">Cambiar ya</string>
-    <string name="gig_cued">En cola · empieza al parar</string>
+    <string name="gig_cued">En cola · lista al parar</string>
     <string name="gig_cancel_cue">Cancelar la cola</string>
     <string name="gig_count_in_label">Cuenta de 1 compás</string>
     <string name="gig_running_order">Ver el orden del setlist</string>

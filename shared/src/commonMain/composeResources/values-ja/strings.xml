@@ -158,7 +158,7 @@
     <string name="settings_keep_awake">画面を常にオン</string>
     <string name="settings_keep_awake_subtitle">拍の再生中</string>
     <string name="settings_background_playback">バックグラウンド再生</string>
-    <string name="settings_background_playback_subtitle">他のアプリの使用中も再生</string>
+    <string name="settings_background_playback_subtitle">ほかのアプリの使用中も再生します。ライブモードでは常に有効です。</string>
     <string name="settings_playback_desktop_note">他のアプリを使用中も再生は続きます。再生を止めるには、Metronomeを終了してください。</string>
     <string name="settings_beat_display">拍の表示</string>
     <string name="settings_beat_display_description">表示スタイルとフラッシュ</string>
@@ -701,7 +701,7 @@
     <string name="gig_start">スタート</string>
     <string name="gig_stop">ストップ</string>
     <string name="gig_go_now">今すぐ切り替え</string>
-    <string name="gig_cued">次の曲を予約 · 停止すると切り替わります</string>
+    <string name="gig_cued">予約済み · 停止後に再生準備完了</string>
     <string name="gig_cancel_cue">予約を取り消す</string>
     <string name="gig_count_in_label">1小節のカウントイン</string>
     <string name="gig_running_order">曲順を表示</string>

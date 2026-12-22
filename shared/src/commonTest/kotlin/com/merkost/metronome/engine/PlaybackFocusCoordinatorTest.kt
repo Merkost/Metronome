@@ -8,15 +8,38 @@ import kotlin.test.assertTrue
 
 class PlaybackFocusCoordinatorTest {
     private class Harness(var playing: Boolean = true) {
+        var mayResume = true
         var now = 0L
         val log = mutableListOf<String>()
         val coordinator = PlaybackFocusCoordinator(
             isPlaying = { playing },
+            mayResume = { mayResume },
             stop = { playing = false; log += "stop" },
             resume = { playing = true; log += "resume" },
             setDuckGain = { log += "gain=$it" },
             nowMillis = { now },
         )
+    }
+
+    @Test
+    fun aGigDoesNotWaitForFocusOrResumeWhenItReturns() {
+        val h = Harness()
+        h.mayResume = false
+        h.coordinator.onEvent(AudioFocusEvent.LOSS_TRANSIENT)
+        assertFalse(h.coordinator.waitingToResume)
+        h.now = 1_000
+        h.coordinator.onEvent(AudioFocusEvent.GAIN)
+        assertEquals(listOf("stop"), h.log)
+    }
+
+    @Test
+    fun aGigSelectedWhilePausedCannotBeStartedByFocusGain() {
+        val h = Harness()
+        h.coordinator.onEvent(AudioFocusEvent.LOSS_TRANSIENT)
+        h.mayResume = false
+        h.coordinator.onEvent(AudioFocusEvent.GAIN)
+        assertEquals(listOf("stop"), h.log)
+        assertFalse(h.coordinator.waitingToResume)
     }
 
     @Test

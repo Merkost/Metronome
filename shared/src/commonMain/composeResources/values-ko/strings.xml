@@ -158,7 +158,7 @@
     <string name="settings_keep_awake">화면 켜 두기</string>
     <string name="settings_keep_awake_subtitle">박이 재생되는 동안</string>
     <string name="settings_background_playback">백그라운드 재생</string>
-    <string name="settings_background_playback_subtitle">다른 앱을 쓰는 동안에도 재생</string>
+    <string name="settings_background_playback_subtitle">다른 앱을 쓰는 동안에도 재생합니다. 공연 모드에서는 항상 켜집니다.</string>
     <string name="settings_playback_desktop_note">다른 앱을 사용하는 동안에도 재생이 이어져요. 재생을 멈추려면 Metronome을 종료하세요.</string>
     <string name="settings_beat_display">박 표시</string>
     <string name="settings_beat_display_description">표시 스타일 및 플래시</string>
@@ -701,7 +701,7 @@
     <string name="gig_start">시작</string>
     <string name="gig_stop">정지</string>
     <string name="gig_go_now">지금 전환</string>
-    <string name="gig_cued">대기 중 · 정지하면 시작</string>
+    <string name="gig_cued">대기 중 · 정지하면 재생 준비 완료</string>
     <string name="gig_cancel_cue">대기 취소</string>
     <string name="gig_count_in_label">1마디 카운트인</string>
     <string name="gig_running_order">곡 순서 보기</string>

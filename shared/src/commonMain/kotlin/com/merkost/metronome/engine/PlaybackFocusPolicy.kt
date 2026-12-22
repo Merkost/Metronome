@@ -2,6 +2,9 @@ package com.merkost.metronome.engine
 
 import com.merkost.metronome.platform.AudioFocusController
 import com.merkost.metronome.platform.AudioFocusEvent
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.Volatile
 
 internal inline fun requestPlaybackFocus(
@@ -18,27 +21,39 @@ internal const val FOCUS_RESUME_WINDOW_MS = 30_000L
 
 internal class PlaybackFocusCoordinator(
     private val isPlaying: () -> Boolean,
+    private val mayResume: () -> Boolean,
     private val stop: () -> Unit,
     private val resume: () -> Unit,
     private val setDuckGain: (Float) -> Unit,
     private val nowMillis: () -> Long,
 ) {
-    @Volatile private var pausedAtMillis: Long? = null
+    private val pausedAtMillis = MutableStateFlow<Long?>(null)
     @Volatile private var ducked = false
 
-    val waitingToResume: Boolean get() = pausedAtMillis != null
+    val waitingToResume: Boolean get() = pausedAtMillis.value != null
+
+    fun cancelResume() {
+        pausedAtMillis.value = null
+    }
+
+    suspend fun awaitResumeDecision() {
+        val pausedAt = pausedAtMillis.value ?: return
+        val remaining = FOCUS_RESUME_WINDOW_MS + 1 - (nowMillis() - pausedAt)
+        withTimeoutOrNull(remaining) { pausedAtMillis.first { it != pausedAt } }
+        pausedAtMillis.compareAndSet(pausedAt, null)
+    }
 
     fun onEvent(event: AudioFocusEvent) {
         when (event) {
             AudioFocusEvent.LOSS -> {
-                pausedAtMillis = null
+                cancelResume()
                 if (isPlaying()) stop()
                 restoreGain()
             }
             AudioFocusEvent.LOSS_TRANSIENT -> {
                 restoreGain()
                 if (isPlaying()) {
-                    pausedAtMillis = nowMillis()
+                    pausedAtMillis.value = if (mayResume()) nowMillis() else null
                     stop()
                 }
             }
@@ -50,15 +65,16 @@ internal class PlaybackFocusCoordinator(
             }
             AudioFocusEvent.GAIN -> {
                 restoreGain()
-                val pausedAt = pausedAtMillis ?: return
-                pausedAtMillis = null
-                if (nowMillis() - pausedAt <= FOCUS_RESUME_WINDOW_MS) resume()
+                val pausedAt = pausedAtMillis.value ?: return
+                if (pausedAtMillis.compareAndSet(pausedAt, null) && mayResume() &&
+                    nowMillis() - pausedAt in 0..FOCUS_RESUME_WINDOW_MS
+                ) resume()
             }
         }
     }
 
     fun onPlayingChanged(playing: Boolean) {
-        if (playing) pausedAtMillis = null
+        if (playing) cancelResume()
     }
 
     private fun restoreGain() {

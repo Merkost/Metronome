@@ -53,6 +53,46 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PracticeStepFlowTest {
+    private suspend fun TestScope.savedSession(gig: Boolean): ActivePracticeSession {
+        var saved: ActivePracticeSession? = null
+        withFixture { fixture ->
+            fixture.viewModel.startPracticeSet(twoStepSet(), gig = gig)
+            runCurrent()
+            saved = fixture.sessions.session.value
+        }
+        return requireNotNull(saved)
+    }
+
+    @Test
+    fun externalPlayWaitsForARecoveredGigDecision() = runTest {
+        withFixture(initialSession = savedSession(gig = true)) { fixture ->
+            val model = fixture.viewModel
+            assertTrue(model.practiceSessionState.value.isRecovered)
+            model.onPlayPauseClicked(false)
+            runCurrent()
+            assertFalse(model.metronomeState.value.playing)
+            assertTrue(model.practiceSessionState.value.isRecovered)
+            model.continueRecoveredSession()
+            runCurrent()
+            assertFalse(model.metronomeState.value.playing)
+            model.onPlayPauseClicked(false)
+            runCurrent()
+            assertTrue(model.metronomeState.value.playing)
+        }
+    }
+
+    @Test
+    fun externalPlayResumesARecoveredPracticeSet() = runTest {
+        withFixture(initialSession = savedSession(gig = false)) { fixture ->
+            val model = fixture.viewModel
+            assertTrue(model.practiceSessionState.value.isRecovered)
+            model.onPlayPauseClicked(false)
+            runCurrent()
+            assertTrue(model.metronomeState.value.playing)
+            assertFalse(model.practiceSessionState.value.isRecovered)
+        }
+    }
+
     @Test
     fun coldLaunchRestoresManualTempoAndPerMeterBeatsWithoutAutoplay() = runTest {
         val disk = InMemoryPreferencesDataStore()

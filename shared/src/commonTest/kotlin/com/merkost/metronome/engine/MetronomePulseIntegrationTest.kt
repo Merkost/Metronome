@@ -49,6 +49,121 @@ import kotlin.time.TimeSource
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MetronomePulseIntegrationTest {
+    private fun TestScope.cueSecondSong(model: MetronomeViewModel) {
+        model.startPracticeSet(routine(PracticeStepTarget.None, PracticeStepTarget.None), gig = true)
+        runCurrent()
+        model.onPlayPauseClicked(false)
+        runCurrent()
+        model.nextPracticeStep()
+        runCurrent()
+        assertEquals(1, model.practiceSessionState.value.session?.cuedStepIndex)
+    }
+
+    @Test
+    fun aShortInterruptionDuringAGigDropsTheCueAndWaitsForThePlayer() = runTest {
+        fixture { state ->
+            val model = state.viewModel
+            cueSecondSong(model)
+            val abandonedBefore = state.focus.abandoned
+            state.focus.fire(AudioFocusEvent.LOSS_TRANSIENT)
+            runCurrent()
+            assertEquals(false, model.metronomeState.value.playing)
+            assertEquals(0, model.practiceSessionState.value.session?.currentStepIndex)
+            assertNull(model.practiceSessionState.value.session?.cuedStepIndex)
+            assertEquals(120, model.metronomeState.value.rhythm)
+            assertEquals(abandonedBefore + 1, state.focus.abandoned)
+            step(state, 1_000)
+            state.focus.fire(AudioFocusEvent.GAIN)
+            runCurrent()
+            assertEquals(false, model.metronomeState.value.playing)
+            model.onPlayPauseClicked(false)
+            runCurrent()
+            assertEquals(true, model.metronomeState.value.playing)
+            assertEquals(120, model.metronomeState.value.rhythm)
+        }
+    }
+
+    @Test
+    fun anAudioFailureDropsTheCueWithoutChangingTheSong() = runTest {
+        fixture { state ->
+            val model = state.viewModel
+            cueSecondSong(model)
+            state.player.failureFlow.tryEmit(IllegalStateException("Audio unavailable"))
+            runCurrent()
+            assertTrue(model.audioUnavailable.value)
+            assertEquals(false, model.metronomeState.value.playing)
+            assertNull(model.practiceSessionState.value.session?.cuedStepIndex)
+            assertEquals(0, model.practiceSessionState.value.session?.currentStepIndex)
+            assertEquals(120, model.metronomeState.value.rhythm)
+        }
+    }
+
+    @Test
+    fun losingFocusAfterGoNowKeepsTheConfirmedChangeButStaysSilent() = runTest {
+        fixture { state ->
+            val model = state.viewModel
+            cueSecondSong(model)
+            model.goToCuedStep()
+            runCurrent()
+            state.focus.fire(AudioFocusEvent.LOSS)
+            runCurrent()
+            assertEquals(1, model.practiceSessionState.value.session?.currentStepIndex)
+            assertEquals(150, model.metronomeState.value.rhythm)
+            assertEquals(false, model.metronomeState.value.playing)
+        }
+    }
+
+    @Test
+    fun aPlayerStopLandsOnTheCuedSongInSilence() = runTest {
+        fixture { state ->
+            val model = state.viewModel
+            cueSecondSong(model)
+            model.onStopClicked()
+            runCurrent()
+            assertEquals(1, model.practiceSessionState.value.session?.currentStepIndex)
+            assertEquals(150, model.metronomeState.value.rhythm)
+            assertEquals(false, model.metronomeState.value.playing)
+        }
+    }
+
+    @Test
+    fun anExplicitStopWhileInterruptedCancelsTheAutomaticResume() = runTest {
+        fixture { state ->
+            state.viewModel.onPlayPauseClicked(false)
+            runCurrent()
+            val abandonedBefore = state.focus.abandoned
+            state.focus.fire(AudioFocusEvent.LOSS_TRANSIENT)
+            runCurrent()
+            state.viewModel.onStopClicked()
+            runCurrent()
+            assertEquals(abandonedBefore + 1, state.focus.abandoned)
+            state.focus.fire(AudioFocusEvent.GAIN)
+            runCurrent()
+            assertEquals(false, state.viewModel.metronomeState.value.playing)
+        }
+    }
+
+    @Test
+    fun aDeniedGigStartLeavesTheSongSilentUntilThePlayerRetries() = runTest {
+        fixture { state ->
+            val model = state.viewModel
+            model.startPracticeSet(routine(PracticeStepTarget.None, PracticeStepTarget.None), gig = true)
+            runCurrent()
+            state.focus.granted = false
+            model.onPlayPauseClicked(false)
+            runCurrent()
+            state.focus.granted = true
+            state.focus.fire(AudioFocusEvent.GAIN)
+            runCurrent()
+            assertEquals(false, model.metronomeState.value.playing)
+            assertEquals(PracticePlaybackIntent.Paused, model.practiceSessionState.value.session?.playbackIntent)
+            assertTrue(state.player.beats.isEmpty())
+            model.onPlayPauseClicked(false)
+            runCurrent()
+            assertEquals(1, state.player.beats.size)
+        }
+    }
+
     @Test
     fun automaticStepsChangeMeterOnTheFirstDownbeatAndPauseAtTheLastGoal() = runTest {
         fixture(warmUpLead = 200.milliseconds) { state ->
@@ -775,9 +890,11 @@ class MetronomePulseIntegrationTest {
         fixture { state ->
             state.viewModel.onPlayPauseClicked(false)
             runCurrent()
+            val abandonedBefore = state.focus.abandoned
             state.focus.fire(AudioFocusEvent.LOSS_TRANSIENT)
             runCurrent()
             step(state, 31_000)
+            assertEquals(abandonedBefore + 1, state.focus.abandoned)
             state.focus.fire(AudioFocusEvent.GAIN)
             runCurrent()
             assertEquals(false, state.viewModel.metronomeState.value.playing)
@@ -871,10 +988,11 @@ class MetronomePulseIntegrationTest {
 
     private class FakeFocus : AudioFocusController {
         private var listener: ((AudioFocusEvent) -> Unit)? = null
+        var granted = true
         var abandoned = 0
         override fun setOnFocusLost(onLost: () -> Unit) = Unit
         override fun setOnFocusEvent(listener: (AudioFocusEvent) -> Unit) { this.listener = listener }
-        override fun requestFocus() = true
+        override fun requestFocus() = granted
         override fun abandonFocus() { abandoned++ }
         fun fire(event: AudioFocusEvent) { listener?.invoke(event) }
     }

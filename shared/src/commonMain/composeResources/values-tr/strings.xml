@@ -158,7 +158,7 @@
     <string name="settings_keep_awake">Ekranı açık tut</string>
     <string name="settings_keep_awake_subtitle">Vuruş çalarken</string>
     <string name="settings_background_playback">Arka planda çalma</string>
-    <string name="settings_background_playback_subtitle">Başka uygulamalar kullanılırken çal</string>
+    <string name="settings_background_playback_subtitle">Başka uygulamaları kullanırken çal. Sahne modunda her zaman açık.</string>
     <string name="settings_playback_desktop_note">Başka uygulamaları kullanırken çalma devam eder. Çalmayı durdurmak için Metronome’dan çıkın.</string>
     <string name="settings_beat_display">Vuruş gösterimi</string>
     <string name="settings_beat_display_description">Görsel stil ve flaş</string>
@@ -723,7 +723,7 @@
     <string name="gig_start">Başlat</string>
     <string name="gig_stop">Durdur</string>
     <string name="gig_go_now">Şimdi geç</string>
-    <string name="gig_cued">Sırada · durunca başlar</string>
+    <string name="gig_cued">Sırada · durunca hazır</string>
     <string name="gig_cancel_cue">Sırayı iptal et</string>
     <string name="gig_count_in_label">1 ölçü ön sayım</string>
     <string name="gig_running_order">Şarkı sırasını göster</string>

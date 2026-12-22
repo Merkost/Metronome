@@ -158,7 +158,7 @@
     <string name="settings_keep_awake">Garder l’écran allumé</string>
     <string name="settings_keep_awake_subtitle">Pendant la lecture</string>
     <string name="settings_background_playback">Lecture en arrière-plan</string>
-    <string name="settings_background_playback_subtitle">Jouer pendant l’utilisation d’autres apps</string>
+    <string name="settings_background_playback_subtitle">Continuer la lecture dans les autres apps. Toujours actif en mode concert.</string>
     <string name="settings_playback_desktop_note">La lecture continue pendant l’utilisation d’autres apps. Quittez Metronome pour l’arrêter.</string>
     <string name="settings_beat_display">Affichage du temps</string>
     <string name="settings_beat_display_description">Style visuel et flash</string>
@@ -723,7 +723,7 @@
     <string name="gig_start">Démarrer</string>
     <string name="gig_stop">Arrêter</string>
     <string name="gig_go_now">Enchaîner</string>
-    <string name="gig_cued">En attente · démarre à l\'arrêt</string>
+    <string name="gig_cued">En attente · prêt à l’arrêt</string>
     <string name="gig_cancel_cue">Annuler l\'attente</string>
     <string name="gig_count_in_label">Décompte d\'1 mesure</string>
     <string name="gig_running_order">Voir l\'ordre des morceaux</string>

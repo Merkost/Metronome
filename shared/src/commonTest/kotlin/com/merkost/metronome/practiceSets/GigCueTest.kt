@@ -111,6 +111,30 @@ class GigCueTest {
     }
 
     @Test
+    fun anInterruptionDiscardsTheCueAndPersistsTheCurrentSong() = runTest {
+        play()
+        controller.select(2, isPlaying = true)
+        controller.pause(StopReason.Interruption)
+        assertEquals(0, session.currentStepIndex)
+        assertNull(session.cuedStepIndex)
+        assertNull(session.pendingStepIndex)
+        assertEquals(PracticePlaybackIntent.Paused, session.playbackIntent)
+        assertEquals(session, repository.value.value)
+        assertEquals<List<PracticeSessionCommand>>(listOf(PracticeSessionCommand.PausePlayback), drain())
+    }
+
+    @Test
+    fun anInterruptionPreservesAConfirmedChange() = runTest {
+        play()
+        controller.next(isPlaying = true)
+        controller.goNow(isPlaying = true)
+        controller.pause(StopReason.Interruption)
+        assertEquals(1, session.pendingStepIndex)
+        assertNull(session.cuedStepIndex)
+        assertEquals(PracticePlaybackIntent.Paused, session.playbackIntent)
+    }
+
+    @Test
     fun songsChangeAtOnceWhileStopped() = runTest {
         open()
 

@@ -158,7 +158,7 @@
     <string name="settings_keep_awake">Не гасить экран</string>
     <string name="settings_keep_awake_subtitle">Пока звучит доля</string>
     <string name="settings_background_playback">Фоновое воспроизведение</string>
-    <string name="settings_background_playback_subtitle">Играть при работе в других приложениях</string>
+    <string name="settings_background_playback_subtitle">Играть при работе в других приложениях. В режиме выступления всегда включено.</string>
     <string name="settings_playback_desktop_note">Воспроизведение продолжается, пока вы работаете в других приложениях. Чтобы остановить его, завершите Metronome.</string>
     <string name="settings_beat_display">Показ долей</string>
     <string name="settings_beat_display_description">Вид и вспышка</string>
@@ -767,7 +767,7 @@
     <string name="gig_start">Старт</string>
     <string name="gig_stop">Стоп</string>
     <string name="gig_go_now">Переключить</string>
-    <string name="gig_cued">В очереди · начнётся после остановки</string>
+    <string name="gig_cued">В очереди · готова после остановки</string>
     <string name="gig_cancel_cue">Убрать из очереди</string>
     <string name="gig_count_in_label">Отсчёт 1 такт</string>
     <string name="gig_running_order">Показать порядок песен</string>
