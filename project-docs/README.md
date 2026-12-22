@@ -1,6 +1,12 @@
 # Project documentation
 
-Internal documentation for Metronome: strategy, store work, design research, engineering audits, plans and release records. Nothing here is published. The public website lives in `docs/`, which is deployed to Cloudflare Pages as is, so keep internal writing out of it.
+Internal documentation for Metronome: strategy, store work, design research, engineering audits, plans and release records. These records are visible in the source repository. They are excluded from the marketing site. The public website lives in `docs/`, which is deployed to Cloudflare Pages as is, so keep internal writing out of it.
+
+## Current work
+
+- [Release sequence and decisions](strategy/2026-12-22-next-steps.md) for Gig mode, sharing, feedback, meters and hardware trials
+- [Gig mode release notes](releases/1.7.0/release-notes.md) for the next store submission
+- [Playback and interruption checks](specs/2026-12-22-gig-playback-fixes-design.md) for the current implementation
 
 ## Where things are
 

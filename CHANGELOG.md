@@ -11,10 +11,10 @@ to. Newest first.
 ---
 
 ## 1.7.0 — Gig mode
-_Prepared 2026-12-21 · version and build numbers are set at release_
+_Updated 22 December 2026 · store release pending_
 
-Play a whole setlist on stage: a full-screen view with a huge tempo, the song
-title, a note and a preview of what comes next.
+Gig mode shows the song title, tempo, note and next song on one screen.
+Try it in the [web app](https://metronome.merkost.dev/app/) before the store release.
 
 **Highlights**
 - **Gig mode.** Start any practice set on the stage from its menu, or pick one
@@ -29,8 +29,15 @@ title, a note and a preview of what comes next.
   theme, dark or high contrast, choose the count-in and show the set time.
 - **Nothing starts by itself.** Choosing a setlist opens the stage silent, ready
   for Start.
-- **Cue, then go.** Next while playing only cues the song. Stop lands on it, Go
-  now changes on the bar line, and the cue can be cancelled.
+- **Cue, then go.** Next cues the song. Stop leaves it ready to start.
+  Go now switches on the next bar. Cancel a cue to keep the current song.
+- **Keep your place.** Android keeps the gig playing when you switch apps.
+  An interruption pauses the current song and cancels its cue. Start it
+  again when you are ready.
+- **Paste a running order.** A heading before a numbered list names the set.
+  Song titles keep their brackets and the preview shows each detected meter.
+- **Protect saved practice.** Editing a setup preserves unreadable records.
+  Backups omit entries that cannot be restored and report how many were skipped.
 - **The running order.** Tap the set name to jump to any song or end the set.
   The header also shows how long the set has been running.
 - **Picking a set back up.** A set left open asks whether to continue, start from
@@ -48,8 +55,11 @@ title, a note and a preview of what comes next.
 - Gig mode is a presentation layer on Practice sets. A session carries a gig
   flag and each step a note, both stored as trailing codec fields so older
   records and backups still load.
-- Translations are machine-written and structurally checked, not yet reviewed
-  by native speakers.
+- Recovered sets require a choice before playback. The stage limits flashes
+  to three per second.
+- The website has a playable logo, a private suggestion link and public
+  GitHub forms. The [Apache 2.0 license](LICENSE) covers the source code.
+- Translation structure has been checked. Native speaker review is pending.
 
 The store messages are in `project-docs/releases/1.7.0/release-notes.md`.
 

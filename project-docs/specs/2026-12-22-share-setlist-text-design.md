@@ -207,9 +207,8 @@ Only a real device or browser can answer these. The design assumes each one work
 
 This is a small feature, estimated at about 200 lines of production Kotlin across 11 existing files, 5 strings in 11 string files, and tests. It adds no dependency, permission, stored field or Koin binding.
 
-When it ships, update `CHANGELOG.md` and the 1.7.0 release notes, which currently say setlist sharing is not included. Also split the setlist sharing and pedal row in section 9 of `project-docs/strategy/ROADMAP.md`.
+Document outbound sharing in the 1.7.1 notes. The 1.7.0 reader remains compatible with that format.
 
-## Open questions
+## Decisions
 
-- **Release.** The roadmap waits for stage-use reviews before scheduling sharing, while `project-docs/strategy/2026-12-22-next-steps.md` recommends it now. Recommendation: go ahead, and hold 1.7.0 only for slices 1 and 2.
-- **Notes.** Some bands may want the key or cue in the text. Recommendation: wait for requests. Adding notes later needs a new line type, which older versions would read as songs.
+Share the set name and ordered song titles, tempos and meters. Keep notes private. Adding notes later would need a format that older readers cannot mistake for extra songs.

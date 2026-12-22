@@ -1,4 +1,18 @@
-# Metronome Roadmap — September 2026 to September 2027
+# Metronome roadmap
+
+## Current plan · 22 December 2026
+
+The [December release sequence](2026-12-22-next-steps.md) takes precedence over the earlier version numbers and dates below. The issue IDs still identify the original research.
+
+| Release | Scope |
+| --- | --- |
+| Web and source | Playable logo, browser Gig mode, private suggestions, public issue forms and Apache 2.0 for code |
+| 1.7.0 | Gig mode, paste, interruption handling, recovery and safe writes for saved practice. Store submission is separate. |
+| 1.7.1 | Share and copy setlists without song notes. Add private feedback in Help and about. |
+| 1.8.0 | Check 20–300 BPM, then add 9/8 and 12/8 with explicit pulse choices. Keep 6/8 timing unchanged. |
+| Later | Verify physical remote controls. Revisit song sections and band sync when the demand and hardware checks in the December plan are met. |
+
+## Original plan · September 2026 to September 2027
 
 > Progress note, 2026-11-06: releases 1.4.0, 1.5.0 and 1.6.0 have shipped (see `CHANGELOG.md` and `project-docs/releases/`). The items below have not been re-scored against what actually shipped, and 1.6.0 added localisation and a Mac app that this plan did not schedule.
 > Status: adopted 2026-09-05. Supersedes the 2026-09-03 roadmap; that document's shipped history is preserved in Appendix C and every one of its open items is accounted for in Appendix B.
@@ -540,8 +554,9 @@ Each has a recommended default that the plan assumes. Deciding differently chang
 | Button family, app-bar, empty-state and dialog consolidation as a project | Handled through the hygiene track in files each release already touches | Never as release scope |
 | Composition scaling on expanded height; tablet and landscape layouts | DESIGN.md asks for evidence first; only the vertical centring ships | iPad or tablet share visible in the consoles |
 | Polyrhythm UI | Gated on the unified scheduler, which lands in 1.6.0 with no cycle left inside the year | First depth candidate for the next roadmap |
-| Program mode (meter and tempo changes inside a piece) | Gig mode shipped in 1.7.0 as a stage view over Practice Sets, one step per song; changes inside a single song are a different model | Reviews ask for changes within a song |
-| Setlist sharing and verified pedal support for Gig mode | Sharing needs the export file format settled; the stage handles Page Up, Page Down and Space, but no physical pedal has been tried | Stage-use reviews after 1.7.0 |
+| Program mode (meter and tempo changes inside a piece) | Gig mode uses one step per song. In-song changes need a separate model | Reviews ask for changes within a song |
+| Setlist sharing for Gig mode | Designed as plain text that Paste songs reads back, so it no longer waits for an export file format (`project-docs/specs/2026-12-22-share-setlist-text-design.md`) | Planned for 1.7.1 |
+| Verified pedal support for Gig mode | The stage handles Page Up, Page Down and Space, but no physical pedal has been tried (`project-docs/specs/2026-12-22-hands-free-control-design.md`) | A test with a real pedal |
 | Cloud sync, accounts, sharing links | PRODUCT.md non-goals; the account-free answer is the local export file | A specific user need and a written privacy contract |
 | Ableton Link, MIDI clock, pedal SDKs, proximity control | Only hardware keys and the free MediaSession controls ship | Stage-use reviews after 1.5.0 |
 | Monetisation of any kind | D12; free-with-everything is the only durable advantage | The D12 record, and only a tip jar |

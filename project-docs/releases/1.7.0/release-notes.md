@@ -1,8 +1,8 @@
 # 1.7.0 — Gig mode
 
-Status: prepared, not released. Version numbers and build numbers are set at release time.
+Prepared for a separate store release. Set the version and build numbers at submission time.
 
-Play a whole setlist on stage. Gig mode turns a practice set into a setlist: a full-screen stage with a huge tempo, the song title, a note and a preview of what comes next. This is the app's first feature aimed squarely at playing live.
+Play a whole setlist on stage. Gig mode shows the tempo, song title, a note and a preview of what comes next. This is the app's first feature aimed squarely at playing live.
 
 ## What's changed
 
@@ -17,6 +17,14 @@ Play a whole setlist on stage. Gig mode turns a practice set into a setlist: a f
 - **Settings for the stage.** A new Gig mode section holds the stage options, whether the screen stays awake (mobile), whether the stage shows the next song and the notes, and whether it opens locked.
 - **Picking a set back up.** A gig session is saved like any practice session. After a restart the stage asks whether to continue the set, start from song 1 or end it.
 
+## Playback and saved data
+
+- Gig mode keeps playing when Android switches apps. Background playback still controls ordinary practice.
+- Stop prepares the cued song and waits for Start. A system interruption cancels the cue and keeps the current song paused. A recovered gig needs an explicit choice before playback.
+- Stage flashes are limited to three per second. Confirm calls, focus changes and wired and Bluetooth disconnections on physical phones before store submission.
+- Paste songs recognises a heading before a numbered list, keeps punctuation in titles and previews detected meters.
+- Editing preserves unreadable presets and sets. Export omits entries that cannot be restored and reports skipped records. Unsupported setups and damaged backup files have distinct messages.
+
 ## Compatibility
 
 - Songs made in the setlist builder are saved as presets, so they appear in the preset library and in backups.
@@ -24,23 +32,23 @@ Play a whole setlist on stage. Gig mode turns a practice set into a setlist: a f
 
 ## How it fits the existing app
 
-Gig mode is a presentation layer on top of Practice sets, not a second list. The same library, editor, recovery and backup apply, and a set can be practised normally or played on stage. For a setlist, use one preset per song with no goal (target None) so a song plays until you move on.
+Gig mode presents the existing Practice sets on stage. The same library, editor, recovery and backup apply, and a set can be practised normally or played on stage. For a setlist, use one preset per song with no goal (target None) so a song plays until you move on.
 
 ## Marketing
 
-Positioning: the only free metronome that goes from practice to stage without an account, ads or a paywall. Paid specialists (Tempo, Tempo Advance, Beats Pro, Time Guru) put setlists behind a purchase.
+Positioning: a metronome that goes from practice to stage with no account, ads or paywall. Do not claim to be the only one; free rivals such as Clickset exist (see `project-docs/strategy/2026-12-22-next-steps.md`). Paid specialists (Tempo, Tempo Advance, Beats Pro, Time Guru) put setlists behind a purchase.
 
 - **Headline:** Take the whole setlist.
 - **Proof points:** a tempo you can read from the back of the stage; one note per song; lock the screen mid-song; free, no ads, no account.
 - **Screenshots to capture for the stores:** the stage mid-song in light and dark (Blue in Green, 66 BPM style data with a note and an Up next card), the Gig mode card in the Practice hub, the locked stage with Hold to unlock, and the song note in the set editor.
-- **Website:** the Take the whole setlist section in `docs/index.html` ships with the next merge to `main`. Merge it with the release so the site does not describe a feature the store builds lack.
+- The [website](https://metronome.merkost.dev/) presents Gig mode as a [web app](https://metronome.merkost.dev/app/) feature before store release. Update the availability copy on the homepage, support page and README when the installed apps ship.
 - **App Store metadata to review at release:**
   - Promotional text (170 max): `Take your setlist on stage with Gig mode: a huge tempo, song notes and your next song cued. Free, no ads, no account.`
   - Keyword field, 98 of 100 characters, swaps drums and streak for setlist, gig and live: `tempo,trainer,gap,tap,beat,click,subdivision,accent,count-in,setlist,gig,live,guitar,piano,offline`
   - Add a GIG MODE block to the description under the practice tools and do not change the approved name or subtitle in the same release.
 - **Claims to avoid:** the stage answers Page Up, Page Down and Space, the keys page-turner pedals send, but it has not been tried with a physical pedal, so do not claim pedal support yet. Setlist sharing, cloud sync, import from other metronome apps and per-song meter or tempo changes inside a song are not part of this release.
 
-Translations are machine-written and structurally checked; they have not been reviewed by native speakers.
+Translation structure has been checked. Native speaker review is still pending.
 
 ---
 

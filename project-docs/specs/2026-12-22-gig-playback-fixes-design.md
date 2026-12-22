@@ -133,7 +133,7 @@ Three other specs depend on this split: `2026-12-22-hands-free-control-design.md
 - **View model:** Play from outside the stage is ignored on a recovered gig and accepted on a recovered practice set.
 - **Flash:** for every meter and every BPM from 40 to 220 with all beats accented, no second holds more than three flashes.
 
-Emulator checks, on Android 8 and Android 17, with default settings:
+The Android 17 emulator verified an app switch with a song playing and another cued, a deliberate Stop, Go now and ordinary practice stopping on Home. See the [test record](../strategy/2026-12-22-next-steps.md#verification-on-22-december). The full matrix below remains a store check, including Android 8 and longer waits.
 
 | Check | Expected |
 | --- | --- |
