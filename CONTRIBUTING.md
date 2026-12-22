@@ -19,6 +19,18 @@ Start with the [English strings](shared/src/commonMain/composeResources/values/s
 3. Add tests for changed behavior and run the [checks](README.md#checks). If you touch playback, describe how you verified the beat. Include light and dark screenshots for visual changes.
 4. Open a pull request against `dev`. Summarize the user-visible change and say which targets you tested. Keep credentials, signing files, build logs and packaged releases out of the patch.
 
-To refresh the README artwork after changing the website screenshots, install Chrome, run `npm ci --prefix web/design-review`, then run `node tools/render-readme.mjs`.
+## Web checks
+
+Install Chrome and Node.js 22. Run each Gradle build separately. The web build uses Compose 1.13.0 so the browser can find the current controls after a dialog closes. Leave `-PwebBuild=true` off native builds.
+
+```bash
+npm ci --prefix web/design-review
+./gradlew -PwebBuild=true :shared:wasmJsBrowserDistribution
+node tools/check-web-app.mjs
+```
+
+The check runs the local bundle in a fresh Chrome session. It opens and closes Practice, pastes three songs, starts the set and checks that Stop leaves the next song ready. The deployment workflow runs it before publishing.
+
+To refresh the README artwork after changing the website screenshots, run `node tools/render-readme.mjs`.
 
 Source contributions use the [Apache License 2.0](LICENSE). Include the source and licensing terms for any new media.
