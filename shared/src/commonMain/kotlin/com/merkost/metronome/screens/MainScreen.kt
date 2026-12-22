@@ -105,6 +105,7 @@ import com.merkost.metronome.model.BeatDisplayStyle
 import com.merkost.metronome.model.MetronomeState
 import com.merkost.metronome.model.NoSoundHint
 import com.merkost.metronome.model.TempoStepMode
+import com.merkost.metronome.model.UiText
 import com.merkost.metronome.model.asString
 import com.merkost.metronome.model.beatFlashVisible
 import com.merkost.metronome.model.gapClickResting
@@ -136,6 +137,7 @@ import com.merkost.metronome.viewModels.PracticeCompletionEvent
 import com.merkost.metronome.viewModels.PracticePresetsViewModel
 import com.merkost.metronome.viewModels.PresetUiEvent
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import metronome.shared.generated.resources.Res
 import metronome.shared.generated.resources.applies_next_bar
@@ -198,7 +200,7 @@ private sealed interface InstrumentSheet {
     data object Rhythm : InstrumentSheet
     data object Phrase : InstrumentSheet
     data object Tempo : InstrumentSheet
-    data object Gig : InstrumentSheet
+    data class Gig(val confirmation: UiText? = null) : InstrumentSheet
     data object GigOptions : InstrumentSheet
     data class Tool(val tool: PracticeTool, val fromPractice: Boolean = false) : InstrumentSheet
 }
@@ -526,7 +528,7 @@ internal fun MainScreen(
                         onClose = {
                             setlistViewModel.cancelEditing()
                             buildingSetlist = false
-                            sheet = InstrumentSheet.Gig
+                            sheet = InstrumentSheet.Gig()
                         },
                     ),
                     modifier = Modifier.padding(it),
@@ -989,7 +991,7 @@ internal fun MainScreen(
             onDismiss = { action ->
                 sheet = (action as? PracticeTool)?.let { InstrumentSheet.Tool(it, fromPractice = true) }
                 when (action) {
-                    PracticeHubAction.Gig -> if (currentSession?.gig == true) stageHidden = false else sheet = InstrumentSheet.Gig
+                    PracticeHubAction.Gig -> if (currentSession?.gig == true) stageHidden = false else sheet = InstrumentSheet.Gig()
                     PracticeHubAction.MusicStand -> musicStand = true
                     PracticeHubAction.Presets -> onPresetsClicked(LibraryParent.Practice)
                     PracticeHubAction.Sets -> onPracticeSetsClicked()
@@ -1002,19 +1004,20 @@ internal fun MainScreen(
     }
 
     LaunchedEffect(Unit) {
-        setlistViewModel.events.collect { event ->
+        setlistViewModel.events.collectLatest { event ->
+            val message = gigSetlistMessage(event)
             if (event is PracticeSetUiEvent.Saved || event is PracticeSetUiEvent.Updated || event is PracticeSetUiEvent.Deleted) {
                 setlistViewModel.cancelEditing()
                 buildingSetlist = false
-                sheet = InstrumentSheet.Gig
+                sheet = InstrumentSheet.Gig(message)
+            } else {
+                snackbarHostState.showSnackbar(message.resolve())
             }
-            val message = gigSetlistMessage(event) ?: return@collect
-            launch { snackbarHostState.showSnackbar(message) }
         }
     }
 
     if (sheet == InstrumentSheet.GigOptions) {
-        AppBottomSheet(stringResource(Res.string.gig_options_title), onDismiss = { sheet = InstrumentSheet.Gig }) {
+        AppBottomSheet(stringResource(Res.string.gig_options_title), onDismiss = { sheet = InstrumentSheet.Gig() }) {
             GigStageOptionsContent(
                 settings = gigSettings ?: GigSettings(),
                 palette = palette,
@@ -1024,11 +1027,13 @@ internal fun MainScreen(
         }
     }
 
-    if (sheet == InstrumentSheet.Gig) {
+    val gigPicker = sheet as? InstrumentSheet.Gig
+    if (gigPicker != null) {
         val gigSets by viewModel.practiceSets.collectAsState()
         GigSetlistSheet(
             sets = gigSets,
             presets = presetsUiState.presets,
+            confirmation = gigPicker.confirmation,
             onDismiss = { action ->
                 sheet = null
                 when (action) {
@@ -1279,11 +1284,11 @@ internal fun MainScreen(
     }
 }
 
-private suspend fun gigSetlistMessage(event: PracticeSetUiEvent): String? = when (event) {
-    is PracticeSetUiEvent.Saved -> getString(Res.string.practice_set_saved, event.practiceSet.name)
-    is PracticeSetUiEvent.Updated -> getString(Res.string.practice_set_updated, event.practiceSet.name)
-    is PracticeSetUiEvent.Deleted -> getString(Res.string.practice_set_deleted, event.name)
-    is PracticeSetUiEvent.Invalid -> getString(
+private fun gigSetlistMessage(event: PracticeSetUiEvent): UiText = when (event) {
+    is PracticeSetUiEvent.Saved -> UiText.of(Res.string.practice_set_saved, event.practiceSet.name)
+    is PracticeSetUiEvent.Updated -> UiText.of(Res.string.practice_set_updated, event.practiceSet.name)
+    is PracticeSetUiEvent.Deleted -> UiText.of(Res.string.practice_set_deleted, event.name)
+    is PracticeSetUiEvent.Invalid -> UiText.of(
         when (event.error) {
             PracticeSetValidationError.EMPTY_NAME -> Res.string.gig_builder_name_required
             PracticeSetValidationError.EMPTY_STEPS -> Res.string.gig_builder_song_required
@@ -1291,9 +1296,9 @@ private suspend fun gigSetlistMessage(event: PracticeSetUiEvent): String? = when
             else -> Res.string.practice_set_storage_failed
         },
     )
-    PracticeSetUiEvent.ActiveSetLocked -> getString(Res.string.gig_builder_locked)
-    PracticeSetUiEvent.LimitReached -> getString(Res.string.practice_set_limit_reached)
-    PracticeSetUiEvent.PresetLimitReached -> getString(Res.string.preset_limit_reached)
-    PracticeSetUiEvent.Conflict -> getString(Res.string.practice_set_conflict)
-    PracticeSetUiEvent.StorageFailure -> getString(Res.string.practice_set_storage_failed)
+    PracticeSetUiEvent.ActiveSetLocked -> UiText.of(Res.string.gig_builder_locked)
+    PracticeSetUiEvent.LimitReached -> UiText.of(Res.string.practice_set_limit_reached)
+    PracticeSetUiEvent.PresetLimitReached -> UiText.of(Res.string.preset_limit_reached)
+    PracticeSetUiEvent.Conflict -> UiText.of(Res.string.practice_set_conflict)
+    PracticeSetUiEvent.StorageFailure -> UiText.of(Res.string.practice_set_storage_failed)
 }

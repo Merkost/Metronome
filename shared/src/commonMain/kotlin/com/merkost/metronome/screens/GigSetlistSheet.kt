@@ -28,7 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,6 +42,8 @@ import com.composables.icons.lucide.Play
 import com.composables.icons.lucide.Plus
 import com.merkost.metronome.components.AppBottomSheet
 import com.merkost.metronome.components.MySecondaryButton
+import com.merkost.metronome.model.UiText
+import com.merkost.metronome.model.asString
 import com.merkost.metronome.practiceSets.PracticeSet
 import com.merkost.metronome.presets.PracticePreset
 import com.merkost.metronome.ui.cornerRadiusLarge
@@ -72,6 +76,7 @@ internal sealed interface GigPickerAction {
 internal fun GigSetlistSheet(
     sets: List<PracticeSet>,
     presets: List<PracticePreset>,
+    confirmation: UiText?,
     onDismiss: (GigPickerAction?) -> Unit,
 ) {
     var destination by remember { mutableStateOf<GigPickerAction?>(null) }
@@ -82,7 +87,7 @@ internal fun GigSetlistSheet(
                 dismiss()
             }
         }
-        GigSetlistContent(sets, presets, choose)
+        GigSetlistContent(sets, presets, choose, confirmation)
     }
 }
 
@@ -91,9 +96,18 @@ internal fun GigSetlistContent(
     sets: List<PracticeSet>,
     presets: List<PracticePreset>,
     onChoose: (GigPickerAction) -> Unit,
+    confirmation: UiText? = null,
 ) {
     val known = presets.mapTo(mutableSetOf()) { it.id }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacingMedium)) {
+        if (confirmation != null || sets.isNotEmpty()) {
+            Text(
+                confirmation?.asString() ?: stringResource(Res.string.gig_picker_body),
+                modifier = if (confirmation != null) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
+                style = MaterialTheme.typography.bodyMedium.alignContentToStart(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (sets.isEmpty()) {
             Column(
                 Modifier.fillMaxWidth().padding(vertical = spacingMedium),
@@ -116,11 +130,6 @@ internal fun GigSetlistContent(
                 )
             }
         } else {
-            Text(
-                stringResource(Res.string.gig_picker_body),
-                style = MaterialTheme.typography.bodyMedium.alignContentToStart(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Column(verticalArrangement = Arrangement.spacedBy(spacingSmall)) {
                 sets.forEach { set ->
                     val missing = set.steps.indexOfFirst { it.presetId !in known }
