@@ -28,7 +28,8 @@ Try it in the [web app](https://metronome.merkost.dev/app/) before the store rel
   bars or numbers, flash on accents, every beat or not at all, use the app
   theme, dark or high contrast, choose the count-in and show the set time.
 - **Nothing starts by itself.** Choosing a setlist opens the stage silent, ready
-  for Start.
+  for Start. Save confirmations stay in the setlist picker so you can tap
+  Start as soon as the stage opens.
 - **Cue, then go.** Next cues the song. Stop leaves it ready to start.
   Go now switches on the next bar. Cancel a cue to keep the current song.
 - **Keep your place.** Android keeps the gig playing when you switch apps.

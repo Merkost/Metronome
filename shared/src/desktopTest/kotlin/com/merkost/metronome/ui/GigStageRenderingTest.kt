@@ -39,12 +39,17 @@ import com.merkost.metronome.gig.GigSettings
 import com.merkost.metronome.model.MetronomeState
 import com.merkost.metronome.model.Subdivision
 import com.merkost.metronome.model.TimeSignature
+import com.merkost.metronome.model.UiText
 import com.merkost.metronome.practiceSets.ActivePracticeSession
 import com.merkost.metronome.practiceSets.PracticePlaybackIntent
 import com.merkost.metronome.practiceSets.PracticeSessionState
+import com.merkost.metronome.practiceSets.PracticeSet
+import com.merkost.metronome.practiceSets.PracticeSetStep
 import com.merkost.metronome.practiceSets.PracticeStepTarget
 import com.merkost.metronome.practiceSets.ResolvedPracticeStep
 import com.merkost.metronome.presets.PracticePreset
+import com.merkost.metronome.screens.GigPickerAction
+import com.merkost.metronome.screens.GigSetlistContent
 import com.merkost.metronome.screens.GigStage
 import com.merkost.metronome.screens.GigStageActions
 import androidx.compose.ui.input.key.Key
@@ -55,6 +60,9 @@ import androidx.compose.ui.test.requestFocus
 import com.merkost.metronome.screens.GigStageState
 import com.merkost.metronome.ui.theme.AppColorScheme
 import com.merkost.metronome.ui.theme.Typography
+import metronome.shared.generated.resources.Res
+import metronome.shared.generated.resources.practice_set_deleted
+import metronome.shared.generated.resources.practice_set_saved
 import org.jetbrains.skia.Image
 import java.io.File
 import kotlin.test.Test
@@ -260,21 +268,69 @@ class GigStageRenderingTest {
     @Test
     fun pickerLight() = sheet("picker-light", false) {
         val sets = listOf(
-            com.merkost.metronome.practiceSets.PracticeSet("a", "Friday Night Set", 0, 0, null, null, 0, listOf(
-                com.merkost.metronome.practiceSets.PracticeSetStep("1", "midnight train", PracticeStepTarget.None),
-                com.merkost.metronome.practiceSets.PracticeSetStep("2", "blue in green", PracticeStepTarget.None),
+            PracticeSet("a", "Friday Night Set", 0, 0, null, null, 0, listOf(
+                PracticeSetStep("1", "midnight train", PracticeStepTarget.None),
+                PracticeSetStep("2", "blue in green", PracticeStepTarget.None),
             )),
-            com.merkost.metronome.practiceSets.PracticeSet("b", "Wedding Reception", 0, 0, null, null, 1, listOf(
-                com.merkost.metronome.practiceSets.PracticeSetStep("1", "gone", PracticeStepTarget.None),
+            PracticeSet("b", "Wedding Reception", 0, 0, null, null, 1, listOf(
+                PracticeSetStep("1", "gone", PracticeStepTarget.None),
             )),
         )
-        com.merkost.metronome.screens.GigSetlistContent(sets, listOf(preset("Midnight Train", 92), preset("Blue in Green", 66)), {})
+        GigSetlistContent(sets, listOf(preset("Midnight Train", 92), preset("Blue in Green", 66)), {})
     }
 
     @Test
     fun pickerEmptyDark() = sheet("picker-empty-dark", true) {
-        com.merkost.metronome.screens.GigSetlistContent(emptyList(), emptyList(), {})
+        GigSetlistContent(emptyList(), emptyList(), {})
     }
+
+    @Test
+    fun savedConfirmationStaysInThePickerAndTheSetIsImmediatelyPlayable() =
+        runDesktopComposeUiTest(width = 640, height = 1136, testTimeout = 30.seconds) {
+            val song = preset("Midnight Train", 92)
+            val step = PracticeSetStep("1", song.id, PracticeStepTarget.None)
+            val set = PracticeSet("a", "Friday Night Set", 0, 0, null, null, 0, listOf(step))
+            var action: GigPickerAction? by mutableStateOf(null)
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(2f, 2f)) {
+                    MaterialTheme(typography = Typography) {
+                        if (action == null) {
+                            GigSetlistContent(
+                                sets = listOf(set),
+                                presets = listOf(song),
+                                onChoose = { action = it },
+                                confirmation = UiText.of(Res.string.practice_set_saved, set.name),
+                            )
+                        }
+                    }
+                }
+            }
+            onNodeWithText("“Friday Night Set” saved").assertIsDisplayed()
+            onNodeWithText("Choose a setlist to play.").assertDoesNotExist()
+            onNodeWithContentDescription("Play Friday Night Set on stage").assertIsDisplayed().performClick()
+            onNodeWithText("“Friday Night Set” saved").assertDoesNotExist()
+            assertEquals(GigPickerAction.Start(set), action)
+        }
+
+    @Test
+    fun deletingTheLastSetShowsConfirmationWithTheEmptyPicker() =
+        runDesktopComposeUiTest(width = 640, height = 1136, testTimeout = 30.seconds) {
+            setContent {
+                CompositionLocalProvider(LocalDensity provides Density(2f, 1f)) {
+                    MaterialTheme(typography = Typography) {
+                        GigSetlistContent(
+                            sets = emptyList(),
+                            presets = emptyList(),
+                            onChoose = {},
+                            confirmation = UiText.of(Res.string.practice_set_deleted, "Friday Night Set"),
+                        )
+                    }
+                }
+            }
+            onNodeWithText("“Friday Night Set” deleted").assertIsDisplayed()
+            onNodeWithText("No setlists yet").assertIsDisplayed()
+            onNodeWithText("Create a setlist").assertIsDisplayed()
+        }
 
     @Test
     fun hubCard() = sheet("hub", false) {
@@ -575,8 +631,8 @@ class GigStageRenderingTest {
         val editor = com.merkost.metronome.viewModels.PracticeSetEditorState(
             "set", 0L, "Friday Night Set",
             listOf(
-                com.merkost.metronome.practiceSets.PracticeSetStep("1", "midnight train", PracticeStepTarget.None, "Count in with hi-hat"),
-                com.merkost.metronome.practiceSets.PracticeSetStep("2", "blue in green", PracticeStepTarget.None),
+                PracticeSetStep("1", "midnight train", PracticeStepTarget.None, "Count in with hi-hat"),
+                PracticeSetStep("2", "blue in green", PracticeStepTarget.None),
             ),
             songs = true,
         )
