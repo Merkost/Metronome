@@ -1,0 +1,21 @@
+name: Suggest an idea
+description: Something that would make practising or playing live easier.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: This post is public. To send an idea privately, use the email on the [support page](https://metronome.merkost.dev/support).
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Tell us what you play and what gets in the way today. Any language is fine.
+      placeholder: What would make practising or playing live easier?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version and device
+      description: Optional. Settings shows the version.
+      placeholder: Metronome 1.6.0, Android

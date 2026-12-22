@@ -1,0 +1,30 @@
+name: Report a problem
+description: Something is broken, late, silent or looks wrong.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: This post is public. To get help privately, use the email on the [support page](https://metronome.merkost.dev/support).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include what you expected instead. Screenshots and recordings help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      placeholder: |
+        1. Choose 3/4 at 140 BPM
+        2. Press Play
+        3. Lock the screen
+  - type: input
+    id: version
+    attributes:
+      label: App version and device
+      description: Settings shows the version. For sound problems, add your headphones or speaker.
+      placeholder: Metronome 1.6.0, Pixel 9, Android 16, wired headphones
+    validations:
+      required: true
