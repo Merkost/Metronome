@@ -248,7 +248,7 @@ class WhatsNewRenderingTest {
         "What's new",
         "Version 1.7.0",
         "Play the whole setlist on stage",
-        "A big tempo, the song title and what comes next. Change songs on the bar line, with no gaps.",
+        "Add your songs with their tempos, cue the next one as you play and set up the stage your way.",
         "A note for every song",
         "Add a cue, key or reminder to any step of a practice set. It shows on the stage beside the tempo.",
         "Stage-proof controls",
