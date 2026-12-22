@@ -13,3 +13,18 @@
 
 /app/webAudio.js
   Cache-Control: public, no-cache, max-age=0, must-revalidate
+
+/site.css
+  Cache-Control: public, no-cache, max-age=0, must-revalidate
+
+/site.js
+  Cache-Control: public, no-cache, max-age=0, must-revalidate
+
+/instrument.js
+  Cache-Control: public, no-cache, max-age=0, must-revalidate
+
+/click.js
+  Cache-Control: public, no-cache, max-age=0, must-revalidate
+
+/motion.js
+  Cache-Control: public, no-cache, max-age=0, must-revalidate

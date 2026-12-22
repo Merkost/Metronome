@@ -3,78 +3,58 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Metronome — Find your rhythm.</title>
-    <meta
-      name="description"
-      content="A free, ad-free metronome with tempo and gap trainers, practice sets and playful colour themes. Open the web app or get it for iPhone and Android."
-    />
+    <title>Metronome: precise timing, better practice</title>
+    <meta name="description" content="A free, open-source metronome for iPhone, Android, Mac and the web. Practise with tempo and gap trainers, or try Gig mode in your browser." />
     <link rel="canonical" href="https://metronome.merkost.dev/" />
     <meta name="color-scheme" content="light dark" />
-    <meta
-      name="theme-color"
-      content="#ffffff"
-      media="(prefers-color-scheme:light)"
-    />
-    <meta
-      name="theme-color"
-      content="#101010"
-      media="(prefers-color-scheme:dark)"
-    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Metronome" />
-    <meta property="og:title" content="Metronome — Find your rhythm." />
-    <meta
-      property="og:description"
-      content="A free, ad-free metronome with tempo and gap trainers, practice sets and playful colour themes. Open the web app or get it for iPhone and Android."
-    />
+    <meta property="og:title" content="Metronome: precise timing, better practice" />
+    <meta property="og:description" content="A free, open-source metronome for iPhone, Android, Mac and the web. Practise with tempo and gap trainers, or try Gig mode in your browser." />
     <meta property="og:url" content="https://metronome.merkost.dev/" />
-    <meta
-      property="og:image"
-      content="https://metronome.merkost.dev/screenshots/og-card.png"
-    />
+    <meta property="og:image" content="https://metronome.merkost.dev/screenshots/og-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:image"
-      content="https://metronome.merkost.dev/screenshots/og-card.png"
-    />
+    <meta name="twitter:image" content="https://metronome.merkost.dev/screenshots/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link
-      rel="preload"
-      href="/fonts/roboto-var.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/site.css" />
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "Metronome: Practice & Tempo",
-        "operatingSystem": "iOS, Android, Web",
-        "applicationCategory": "MusicApplication",
-        "softwareVersion": "1.3.0",
-        "description": "A free metronome with practice presets, tempo and gap trainers. Core practice works offline in the installed apps.",
-        "url": "https://metronome.merkost.dev/",
-        "author": {
-          "@type": "Person",
-          "name": "Merkost",
-          "url": "https://merkost.dev"
-        },
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "downloadUrl": [
-          "https://apps.apple.com/app/id6761737690",
-          "https://play.google.com/store/apps/details?id=com.merkost.metronome"
-        ]
-      }
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Metronome: Practice & Tempo",
+  "operatingSystem": "iOS, Android, macOS, Web",
+  "applicationCategory": "MusicApplication",
+  "description": "A free, open-source metronome for iPhone, Android, Mac and the web. Practise with tempo and gap trainers, or try Gig mode in your browser.",
+  "url": "https://metronome.merkost.dev/",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "sameAs": "https://github.com/Merkost/Metronome",
+  "isAccessibleForFree": true,
+  "author": {
+    "@type": "Person",
+    "name": "Merkost",
+    "url": "https://merkost.com"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "downloadUrl": [
+    "https://apps.apple.com/app/id6761737690",
+    "https://play.google.com/store/apps/details?id=com.merkost.metronome"
+  ]
+}
     </script>
     <script type="module" src="/site.js"></script>
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a
-    ><svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <a class="skip" href="#main">Skip to content</a>
+    <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <symbol id="i-arrow" viewBox="0 0 24 24">
         <path d="M7 17 17 7M7 7h10v10" />
       </symbol>
@@ -96,30 +76,11 @@
       <symbol id="i-moon" viewBox="0 0 24 24">
         <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
       </symbol>
-      <symbol id="i-check" viewBox="0 0 24 24">
-        <path d="m5 12 4 4L19 6" />
+      <symbol id="i-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
       </symbol>
       <symbol id="i-plus" viewBox="0 0 24 24">
         <path d="M12 5v14M5 12h14" />
-      </symbol>
-      <symbol id="i-wifi-off" viewBox="0 0 24 24">
-        <path
-          d="m2 2 20 20M8.5 16.5a5 5 0 0 1 7 0M12 20h.01M5 12.5a10 10 0 0 1 5-2.3M16 10.7a10 10 0 0 1 3 1.8M2 8.8a15 15 0 0 1 4-2.3M10 5.1a15 15 0 0 1 12 3.7"
-        />
-      </symbol>
-      <symbol id="i-user" viewBox="0 0 24 24">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
-      </symbol>
-      <symbol id="i-heart" viewBox="0 0 24 24">
-        <path
-          d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"
-        />
-      </symbol>
-      <symbol id="i-volume" viewBox="0 0 24 24">
-        <path
-          d="m11 5-6 4H2v6h3l6 4V5ZM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"
-        />
       </symbol>
       <symbol id="i-globe" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="10" />
@@ -129,653 +90,358 @@
         <rect x="6" y="2" width="12" height="20" rx="2" />
         <path d="M11 18h2" />
       </symbol>
+      <symbol id="i-github" viewBox="0 0 24 24">
+        <path
+          d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"
+        />
+        <path d="M9 18c-4.51 2-5-2-7-2" />
+      </symbol>
       <symbol id="i-mail" viewBox="0 0 24 24">
         <rect x="2" y="4" width="20" height="16" rx="2" />
         <path d="m2 6 10 7 10-7" />
       </symbol>
-      <symbol id="i-back" viewBox="0 0 24 24">
-        <path d="m12 5-7 7 7 7M5 12h14" />
+      <symbol id="i-laptop" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="12" rx="2" />
+        <path d="M2 20h20" />
       </symbol>
     </svg>
     <header class="site-header">
       <div class="header-inner wrap">
         <a class="brand" href="/" aria-label="Metronome home"
-          ><svg
-            class="brand-mark"
-            viewBox="1130 1100 5600 5400"
-            aria-hidden="true"
-          >
+          ><svg class="brand-mark" viewBox="1130 1100 5600 5400" aria-hidden="true">
             <path
               d="M5305.1,2767.8L6117,1414.7l-468.4,-281.6l-662.4,1104.4l-304.3,-507.5c-266.7,-443.9 -842.8,-587.4 -1286.6,-320.7c-131.5,79 -241.7,189.2 -320.7,320.7l-1770.4,2955c-317.5,529 -146.1,1215.2 382.8,1532.8c173.6,104.2 372.3,159.3 574.8,159.3h3232.9c616.6,-1 1116.1,-500.6 1117.1,-1117.1v-10.9c-0.2,-203 -55.6,-402 -160.4,-575.9L5305.1,2767.8zM3543.8,2014.2c111.4,-184.9 351.6,-244.6 536.5,-133.2c54.6,32.9 100.3,78.6 133.2,133.2l455.6,754.5L3595.7,4554.6H2019.4L3543.8,2014.2zM4987.1,3299l755.4,1255.6H4233.6L4987.1,3299zM6065.1,5259.9c0,315 -255.4,570.4 -570.4,570.4l0,0H2261.7c-314.5,0 -569.5,-255 -569.5,-569.5c0,-54 7.7,-107.7 22.8,-159.5h4330c13,47.8 19.8,97.1 20,146.7V5259.9z"
             /></svg
           ><span>Metronome</span></a
         >
         <nav class="nav" aria-label="Main navigation">
-          <a href="/#practice">Practice tools</a><a href="/#get">Get the app</a
-          ><a href="/support.html">Support</a>
+          <a href="/#gig">Gig mode</a><a href="/#practice">Practice</a
+          ><a href="/#open-source">Open source</a><a href="/support">Support</a>
         </nav>
         <div class="header-actions">
-          <button
-            class="icon-button theme-toggle"
-            aria-label="Change appearance"
-            aria-pressed="false"
-          >
-            <svg class="icon sun" aria-hidden="true"><use href="#i-sun" /></svg
-            ><svg class="icon moon" aria-hidden="true">
-              <use href="#i-moon" />
-            </svg></button
-          ><a class="button small" href="/app/"
-            >Open web app
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg
-          ></a>
+          <a
+            class="icon-button"
+            href="https://github.com/Merkost/Metronome"
+            aria-label="Metronome on GitHub"
+            ><svg class="icon" aria-hidden="true"><use href="#i-github" /></svg></a
+          ><button class="icon-button theme-toggle" aria-label="Change appearance">
+            <svg class="icon sun" aria-hidden="true"><use href="#i-sun" /></svg><svg class="icon moon" aria-hidden="true"><use href="#i-moon" /></svg></button
+          ><a class="button small" href="/#get">Get the app</a>
         </div>
       </div>
     </header>
     <main id="main">
       <section class="hero wrap" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow marker">A little focus. A lot of rhythm.</p>
-          <h1 id="hero-title">
-            Find your<br /><span class="highlight">rhythm.</span>
-          </h1>
+          <h1 id="hero-title">Precise timing. <span>Better practice.</span></h1>
           <p class="lede">
-            A precise beat. Playful practice tools.<br />Everything you need to
-            keep getting better.
+            <span>Set a tempo for each song.</span>
+            <span>Cue the next one while you play.</span>
           </p>
+        </div>
+        <div class="instrument" role="group" aria-label="Metronome you can play">
+          <div class="instrument-panel">
+            <svg class="instrument-body" viewBox="1130 640 5500 5760" aria-hidden="true">
+              <path class="case" fill-rule="evenodd" d="M4681.9,1730c-266.7,-443.9 -842.8,-587.4 -1286.6,-320.7c-131.5,79 -241.7,189.2 -320.7,320.7l-1770.4,2955c-317.5,529 -146.1,1215.2 382.8,1532.8c173.6,104.2 372.3,159.3 574.8,159.3h3232.9c616.6,-1 1116.1,-500.6 1117.1,-1117.1v-10.9c-0.2,-203 -55.6,-402 -160.4,-575.9zM3543.8,2014.2c111.4,-184.9 351.6,-244.6 536.5,-133.2c54.6,32.9 100.3,78.6 133.2,133.2L5742.5,4554.6H2019.4zM6065.1,5259.9c0,315 -255.4,570.4 -570.4,570.4H2261.7c-314.5,0 -569.5,-255 -569.5,-569.5c0,-54 7.7,-107.7 22.8,-159.5h4330c13,47.8 19.8,97.1 20,146.7z" />
+              <path
+                class="arm"
+                d="M3878,4700V718.7"
+                transform="rotate(30.96 3878 4615.7)"
+              />
+              <path class="case" d="M1900,4554.6H5850V5101.3H1900z" />
+            </svg>
+            <div class="lights" aria-hidden="true">
+              <i class="is-active"></i><i></i><i></i><i></i>
+            </div>
+            <div class="controls">
+              <p class="tempo" aria-live="polite" aria-atomic="true">
+                <span class="tempo-value">80</span> <span class="tempo-unit">BPM</span>
+              </p>
+              <button class="round" data-step="-1" aria-label="Slower"><svg class="icon" aria-hidden="true"><use href="#i-minus" /></svg></button
+              ><button class="round" data-step="1" aria-label="Faster"><svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></button
+              ><button class="round instrument-play" aria-label="Play the metronome">
+                <svg class="icon play-icon" aria-hidden="true"><use href="#i-play" /></svg><svg class="icon stop-icon" aria-hidden="true"><use href="#i-stop" /></svg><span>Play</span>
+              </button>
+            </div>
+          </div>
+          <p class="instrument-error" role="status" hidden>
+            The click couldn’t load. Check your connection and tap Play to retry.
+          </p>
+        </div>
+        <div class="hero-download">
           <div class="actions">
-            <a class="button" href="/app/"
-              >Open web app
-              <svg class="icon" aria-hidden="true">
-                <use href="#i-arrow" /></svg></a
-            ><a class="button secondary" href="#get"
-              >Get the app
-              <svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg
-            ></a>
+            <a class="button" href="#get">Get the app</a>
+            <a class="button secondary" href="/app/">Open web app</a>
           </div>
-          <p class="caption">Free to play. No ads. No account.</p>
-        </div>
-        <div class="beat-lab" aria-label="Interactive beat preview">
-          <div class="lab-top">
-            <span class="eyebrow">Meet your beat</span
-            ><span class="label-pill">4 / 4</span>
-          </div>
-          <div class="pulse-art" aria-hidden="true">
-            <span class="pulse-note">Go on, give it a play.</span
-            ><span class="pulse-dot is-accent"></span><span class="pulse-dot"></span
-            ><span class="pulse-dot"></span><span class="pulse-dot"></span>
-          </div>
-          <div class="tempo-line">
-            <div
-              class="tempo-readout"
-              aria-label="80 beats per minute"
-              role="img"
-            >
-              <span class="digit" aria-hidden="true"><span> </span></span
-              ><span class="digit" aria-hidden="true"><span>8</span></span
-              ><span class="digit" aria-hidden="true"><span>0</span></span>
-            </div>
-            <span class="tempo-unit">BPM</span>
-          </div>
-          <p class="tempo-marking">Andante</p>
-          <div class="slider">
-            <span class="slider-rail" aria-hidden="true"
-              ><span class="slider-fill" style="display: block"></span></span
-            ><span class="slider-thumb" aria-hidden="true"></span
-            ><input
-              type="range"
-              min="40"
-              max="220"
-              value="80"
-              step="1"
-              aria-label="Preview tempo in beats per minute"
-            />
-          </div>
-          <div class="slider-labels" aria-hidden="true">
-            <span>40</span><span>220</span>
-          </div>
-          <div class="demo-actions">
-            <button class="button brand-button demo-play" aria-pressed="false">
-              <svg class="icon play-icon" aria-hidden="true">
-                <use href="#i-play" /></svg
-              ><svg class="icon stop-icon" aria-hidden="true">
-                <use href="#i-stop" /></svg
-              ><span class="play-label">Play a beat</span>
-            </button>
-          </div>
-          <div class="sound-choices" role="group" aria-label="Preview sound">
-            <button class="sound-choice" data-sound="wood" aria-pressed="true">
-              Wood</button
-            ><button
-              class="sound-choice"
-              data-sound="click"
-              aria-pressed="false"
-            >
-              Click</button
-            ><button
-              class="sound-choice"
-              data-sound="classic"
-              aria-pressed="false"
-            >
-              Classic
-            </button>
-          </div>
-          <p class="preview-error" role="status" hidden></p>
-          <p class="lab-foot">
-            <svg class="icon" aria-hidden="true"><use href="#i-volume" /></svg>A
-            small taste. The full instrument is one tap away.
-          </p>
+          <p class="proof">Free. No ads. No account.</p>
         </div>
       </section>
-      <div class="promise-strip wrap" aria-label="App benefits">
-        <span class="promise"
-          ><svg class="icon" aria-hidden="true"><use href="#i-heart" /></svg
-          >Free, without ads</span
-        ><span class="promise"
-          ><svg class="icon" aria-hidden="true"><use href="#i-user" /></svg>No
-          account needed</span
-        ><span class="promise"
-          ><svg class="icon" aria-hidden="true"><use href="#i-wifi-off" /></svg
-          >Offline on iOS &amp; Android</span
-        ><span class="promise"
-          ><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
-          >40–220 BPM</span
-        >
-      </div>
-      <section class="section wrap" id="practice">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">More than a steady click</p>
-            <h2>Make every<br />practice count.</h2>
-          </div>
-          <p>
-            Build speed. Hold the pulse. Give your next session a little more
-            direction.
-          </p>
-        </div>
-        <div class="tool-tabs" role="tablist" aria-label="Practice tools">
-          <span class="tab-indicator" aria-hidden="true"></span
-          ><button
-            class="tool-tab"
-            id="tab-tempo"
-            role="tab"
-            aria-selected="true"
-            tabindex="0"
-            aria-controls="panel-tempo"
-          >
-            Build speed</button
-          ><button
-            class="tool-tab"
-            id="tab-gap"
-            role="tab"
-            aria-selected="false"
-            tabindex="-1"
-            aria-controls="panel-gap"
-          >
-            Find your pulse</button
-          ><button
-            class="tool-tab"
-            id="tab-sets"
-            role="tab"
-            aria-selected="false"
-            tabindex="-1"
-            aria-controls="panel-sets"
-          >
-            Plan a session
-          </button>
-        </div>
-        <div
-          class="tool-panel"
-          id="panel-tempo"
-          role="tabpanel"
-          aria-labelledby="tab-tempo"
-          tabindex="0"
-        >
-          <div class="tool-copy">
-            <h3>Small steps.<br />Stronger playing.</h3>
-            <p>
-              Pick a start, a target, and a step. The Tempo Trainer changes the
-              BPM as you play, so you can focus on the passage.
-            </p>
-            <a class="text-link" href="/app/"
-              >Try Tempo Trainer
-              <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg
-            ></a>
-          </div>
-          <div class="tool-art">
-            <span class="tool-art-label">An example climb</span>
-            <div
-              class="climb"
-              aria-label="Tempo increasing from 80 to 86 BPM in steps of two"
-            >
-              <span class="climb-step">80</span
-              ><span class="climb-step">82</span
-              ><span class="climb-step">84</span
-              ><span class="climb-step">86</span>
-            </div>
-            <span class="climb-caption">+2 BPM · every 4 bars</span>
-          </div>
-        </div>
-        <div
-          class="tool-panel"
-          id="panel-gap"
-          role="tabpanel"
-          aria-labelledby="tab-gap"
-          tabindex="0"
-          hidden
-        >
-          <div class="tool-copy">
-            <h3>Keep the beat.<br />Even in the quiet.</h3>
-            <p>
-              Play a few bars. Then let the click fall silent. The Gap Trainer
-              keeps time underneath while you build your internal pulse.
-            </p>
-            <a class="text-link" href="/app/"
-              >Try Gap Trainer
-              <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg
-            ></a>
-          </div>
-          <div class="tool-art mint">
-            <span class="tool-art-label">An example gap cycle</span>
-            <div
-              class="gap-pattern"
-              aria-label="Four audible bars followed by two silent bars"
-            >
-              <span class="gap-beat">1</span><span class="gap-beat">2</span
-              ><span class="gap-beat">3</span><span class="gap-beat">4</span
-              ><span class="gap-beat silent">5</span
-              ><span class="gap-beat silent">6</span>
-            </div>
-            <span class="climb-caption">4 bars on · 2 bars quiet</span>
-          </div>
-        </div>
-        <div
-          class="tool-panel"
-          id="panel-sets"
-          role="tabpanel"
-          aria-labelledby="tab-sets"
-          tabindex="0"
-          hidden
-        >
-          <div class="tool-copy">
-            <h3>A plan you’ll<br />want to play.</h3>
-            <p>
-              Save your favourite setups as presets. Arrange them into a
-              practice set with time or bar goals. Move on when you’re ready.
-            </p>
-            <a class="text-link" href="/app/"
-              >Explore practice sets
-              <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg
-            ></a>
-          </div>
-          <div class="tool-art pink">
-            <span class="tool-art-label">Your next session, for example</span>
-            <div class="set-example">
-              <div class="mini-step">
-                <span class="step-number">1</span><span>Warm-up</span
-                ><small>80 BPM</small>
-              </div>
-              <div class="mini-step current">
-                <span class="step-number">2</span><span>Scales</span
-                ><small>100 BPM</small>
-              </div>
-              <div class="mini-step">
-                <span class="step-number">3</span><span>That tricky bit</span
-                ><small>120 BPM</small>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="feature-line">
-          <span
-            ><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
-            >Tap tempo</span
-          ><span
-            ><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
-            >Subdivisions &amp; accents</span
-          ><span
-            ><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
-            >Count-in &amp; timer</span
-          ><span
-            ><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
-            >Practice stats on your device</span
-          >
-        </div>
-      </section>
-      <section class="section gig-section wrap" id="gig" aria-labelledby="gig-title">
-        <div class="gig-copy">
-          <p class="eyebrow">Built for the stage</p>
-          <h2 id="gig-title">Take the<br />whole setlist.</h2>
-          <p>
-            Build a setlist song by song. Each one gets a big tempo, a note and
-            a preview of what comes next. Cue the next song while you play, then
-            jump on the bar line or stop and start it.
-          </p>
-          <ul class="gig-points">
+
+      <section class="tile stage wrap" id="gig" aria-labelledby="gig-title">
+        <div class="stage-copy">
+          <h2 id="gig-title">
+            Gig mode. <span>Your whole set, ready to play.</span>
+          </h2>
+          <ul class="points">
             <li>
-              <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
-              >A huge tempo you can read from the back of the stage
+              <h3>Paste your setlist</h3>
+              <p>One song per line, with its tempo. Check it, then save it.</p>
             </li>
             <li>
-              <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
-              >A note for every song: a cue, a key, a reminder
+              <h3>Cue the next song</h3>
+              <p>
+                Tap Next while you play. Stop leaves the next song ready to
+                start. Go now switches on the next bar.
+              </p>
             </li>
             <li>
-              <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
-              >Lock the screen so nothing gets tapped mid-song
-            </li>
-            <li>
-              <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg
-              >Title or tempo first, dark or high contrast, your count-in
+              <h3>Lock stage controls</h3>
+              <p>Keep the tempo in view without changing songs by accident.</p>
             </li>
           </ul>
-          <a class="text-link" href="/app/"
-            >Try it in the web app
-            <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg
-          ></a>
+          <div class="stage-cta">
+            <a class="text-link" href="/app/">Try Gig mode on the web <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg></a>
+            <p>Coming to the installed apps in 1.7.0.</p>
+          </div>
         </div>
-        <div class="gig-art" aria-hidden="true">
-          <div class="gig-stage">
-            <div class="gig-top">
-              <span>Friday Night Set</span><small>Song 2 of 4</small>
+        <div class="stage-gallery" data-view="stage">
+          <div class="view-picker" role="group" aria-label="Gig mode preview">
+            <button data-screen="order" aria-pressed="false" aria-controls="gig-order">Running order</button>
+            <button data-screen="stage" aria-pressed="true" aria-controls="gig-stage">On stage</button>
+          </div>
+          <div class="stage-phones">
+            <div class="phone" id="gig-order">
+              <span class="phone-status" aria-hidden="true"
+                ><span>09:41</span
+                ><svg viewBox="0 0 66 12">
+                  <rect x="0" y="8" width="3" height="4" rx="1" />
+                  <rect x="4.7" y="5.5" width="3" height="6.5" rx="1" />
+                  <rect x="9.4" y="3" width="3" height="9" rx="1" />
+                  <rect x="14.1" y="0" width="3" height="12" rx="1" />
+                  <path
+                    d="M31 2.2c2.3 0 4.4.9 6 2.4l1.2-1.2A10.4 10.4 0 0 0 31 .5a10.4 10.4 0 0 0-7.2 2.9L25 4.6a8.7 8.7 0 0 1 6-2.4Zm0 3.9c1.3 0 2.4.5 3.3 1.3l1.2-1.2A6.5 6.5 0 0 0 31 4.4a6.5 6.5 0 0 0-4.5 1.8l1.2 1.2c.9-.8 2-1.3 3.3-1.3Zm0 3.9-2-1.3a2.8 2.8 0 0 1 4 0L31 11Z"
+                  />
+                  <rect x="44" y=".5" width="19" height="11" rx="3" class="battery" />
+                  <rect x="45.5" y="2" width="16" height="8" rx="1.7" />
+                </svg></span
+              ><img src="/screenshots/gig-order.webp" alt="Running order with Blue in Green at 66 BPM and Chasing Light at 128 BPM" width="720" height="1559" loading="lazy" />
             </div>
-            <div class="gig-track">
-              <i></i><i class="now"></i><i></i><i></i>
-            </div>
-            <p class="gig-title">Blue in Green</p>
-            <p class="gig-note">Count in with hi-hat. Key of A.</p>
-            <div class="gig-tempo"><strong>66</strong><span>BPM · 3/4</span></div>
-            <div class="gig-next">
-              <small>Up next · 128 BPM · 4/4</small><b>Chasing Light</b>
+            <div class="phone" id="gig-stage">
+              <span class="phone-status" aria-hidden="true"
+                ><span>09:41</span
+                ><svg viewBox="0 0 66 12">
+                  <rect x="0" y="8" width="3" height="4" rx="1" />
+                  <rect x="4.7" y="5.5" width="3" height="6.5" rx="1" />
+                  <rect x="9.4" y="3" width="3" height="9" rx="1" />
+                  <rect x="14.1" y="0" width="3" height="12" rx="1" />
+                  <path
+                    d="M31 2.2c2.3 0 4.4.9 6 2.4l1.2-1.2A10.4 10.4 0 0 0 31 .5a10.4 10.4 0 0 0-7.2 2.9L25 4.6a8.7 8.7 0 0 1 6-2.4Zm0 3.9c1.3 0 2.4.5 3.3 1.3l1.2-1.2A6.5 6.5 0 0 0 31 4.4a6.5 6.5 0 0 0-4.5 1.8l1.2 1.2c.9-.8 2-1.3 3.3-1.3Zm0 3.9-2-1.3a2.8 2.8 0 0 1 4 0L31 11Z"
+                  />
+                  <rect x="44" y=".5" width="19" height="11" rx="3" class="battery" />
+                  <rect x="45.5" y="2" width="16" height="8" rx="1.7" />
+                </svg></span
+              ><img src="/screenshots/gig-cued.webp" alt="Blue in Green playing at 66 BPM in 3/4 with Chasing Light cued for the next start" width="720" height="1559" loading="lazy" />
             </div>
           </div>
         </div>
       </section>
-      <section class="section theme-section wrap" aria-labelledby="theme-title">
-        <div class="theme-copy">
-          <p class="eyebrow">A beat with personality</p>
-          <h2 id="theme-title">Your practice.<br />Your colour.</h2>
+
+      <section class="section wrap" id="practice" aria-labelledby="practice-title">
+        <h2 id="practice-title">
+          Practice with a plan.
+          <span>Three tools that give every session a goal.</span>
+        </h2>
+        <div class="tools">
+          <article class="tile tool">
+            <div class="figure ramp" aria-hidden="true">
+              <div class="ramp-bars"><i style="--h:34"></i><i style="--h:43"></i><i style="--h:53"></i><i style="--h:62"></i><i style="--h:72"></i><i style="--h:81"></i><i style="--h:91"></i><i style="--h:100"></i></div>
+              <p><span>80 BPM</span><span>120 BPM</span></p>
+            </div>
+            <h3>Tempo Trainer</h3>
+            <p>Set a start, a target and a step. The tempo moves as you play.</p>
+          </article>
+          <article class="tile tool">
+            <div class="figure gaps" aria-hidden="true">
+              <div class="gaps-dots"><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i></div>
+              <p><span>4 bars on</span><span>2 bars silent</span></p>
+            </div>
+            <h3>Gap Trainer</h3>
+            <p>
+              The click drops out for a few bars, then returns. You hear whether
+              you held the tempo.
+            </p>
+          </article>
+          <article class="tile tool">
+            <div class="figure plan" aria-hidden="true">
+              <span>Warm-up<small>5 min</small></span
+              ><span class="now">Scales<small>12 of 32 bars</small></span
+              ><span>Solo<small>10 min</small></span>
+            </div>
+            <h3>Practice Sets</h3>
+            <p>
+              Save setups as presets and run them in order, each with a time or
+              bar goal.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap details" aria-labelledby="details-title">
+        <h2 id="details-title" class="visually-hidden">What’s included</h2>
+        <p>
+          <b>40 to 220 BPM</b> by slider, typing or tapping.
+          <b>Six meters</b> from 2/4 to 7/8, with accents and mutes.
+          <b>Eighths, triplets and sixteenths.</b> <b>Seven sounds</b> with
+          volume and pan. <b>A timer</b> with a one-bar count-in.
+          <b>A click that keeps going</b> when your phone locks.
+          <b>Five colour schemes,</b> light and dark. <b>Eleven languages.</b>
+          <b>No sign-in.</b> Your practice lives on your device.
+        </p>
+      </section>
+
+      <section class="tile showcase wrap" aria-labelledby="one-title">
+        <h2 id="one-title">
+          One familiar screen.
+          <span>On your phone, Mac and the web.</span>
+        </h2>
+        <div class="devices">
+          <div class="mac">
+            <span class="mac-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+            <img class="on-light" src="/screenshots/mac-light.webp" alt="Metronome on a Mac at 80 BPM in 4/4" width="1920" height="1234" loading="lazy" /><img class="on-dark" src="/screenshots/mac-dark.webp" alt="Metronome on a Mac at 80 BPM in 4/4" width="1920" height="1234" loading="lazy" />
+          </div>
+          <div class="phone">
+              <span class="phone-status" aria-hidden="true"
+                ><span>09:41</span
+                ><svg viewBox="0 0 66 12">
+                  <rect x="0" y="8" width="3" height="4" rx="1" />
+                  <rect x="4.7" y="5.5" width="3" height="6.5" rx="1" />
+                  <rect x="9.4" y="3" width="3" height="9" rx="1" />
+                  <rect x="14.1" y="0" width="3" height="12" rx="1" />
+                  <path
+                    d="M31 2.2c2.3 0 4.4.9 6 2.4l1.2-1.2A10.4 10.4 0 0 0 31 .5a10.4 10.4 0 0 0-7.2 2.9L25 4.6a8.7 8.7 0 0 1 6-2.4Zm0 3.9c1.3 0 2.4.5 3.3 1.3l1.2-1.2A6.5 6.5 0 0 0 31 4.4a6.5 6.5 0 0 0-4.5 1.8l1.2 1.2c.9-.8 2-1.3 3.3-1.3Zm0 3.9-2-1.3a2.8 2.8 0 0 1 4 0L31 11Z"
+                  />
+                  <rect x="44" y=".5" width="19" height="11" rx="3" class="battery" />
+                  <rect x="45.5" y="2" width="16" height="8" rx="1.7" />
+                </svg></span
+              ><img class="on-light" src="/screenshots/phone-light.webp" alt="Metronome on a phone at 80 BPM in 4/4" width="720" height="1558" loading="lazy" /><img class="on-dark" src="/screenshots/phone-dark.webp" alt="Metronome on a phone at 80 BPM in 4/4" width="720" height="1558" loading="lazy" />
+            </div>
+        </div>
+      </section>
+
+      <section class="pair wrap" id="open-source">
+        <div class="tile">
+          <h2>Open source.</h2>
           <p>
-            Light or dark. Quiet monochrome or a little colour. Make your
-            instrument feel like you.
+            Explore the timing engine, run the app or improve a translation.
+            The source code is on GitHub under Apache 2.0.
           </p>
-          <div class="swatches" role="group" aria-label="Colour preview">
-            <button
-              class="swatch"
-              style="--swatch: #dedede"
-              data-name="Monochrome"
-              aria-label="Preview Monochrome"
-              aria-pressed="false"
-            >
-              <svg class="icon" aria-hidden="true">
-                <use href="#i-check" />
-              </svg></button
-            ><button
-              class="swatch"
-              style="--swatch: var(--violet)"
-              data-name="Violet"
-              aria-label="Preview Violet"
-              aria-pressed="true"
-            >
-              <svg class="icon" aria-hidden="true">
-                <use href="#i-check" />
-              </svg></button
-            ><button
-              class="swatch"
-              style="--swatch: var(--blue)"
-              data-name="Blue"
-              aria-label="Preview Blue"
-              aria-pressed="false"
-            >
-              <svg class="icon" aria-hidden="true">
-                <use href="#i-check" />
-              </svg></button
-            ><button
-              class="swatch"
-              style="--swatch: var(--mint)"
-              data-name="Mint"
-              aria-label="Preview Mint"
-              aria-pressed="false"
-            >
-              <svg class="icon" aria-hidden="true">
-                <use href="#i-check" />
-              </svg></button
-            ><button
-              class="swatch"
-              style="--swatch: var(--pink)"
-              data-name="Pink"
-              aria-label="Preview Pink"
-              aria-pressed="false"
-            >
-              <svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>
-            </button>
+          <div class="actions">
+            <a class="button" href="https://github.com/Merkost/Metronome"><svg class="icon" aria-hidden="true"><use href="#i-github" /></svg>View on GitHub</a>
           </div>
-          <p class="theme-name" id="theme-name" aria-live="polite">
-            Violet · preview
-          </p>
         </div>
-        <div class="theme-card" aria-label="Appearance preview">
-          <div class="theme-card-top">
-            <span class="theme-card-name">Violet</span
-            ><button
-              class="icon-button theme-toggle"
-              aria-label="Change appearance"
-              aria-pressed="false"
-            >
-              <svg class="icon sun" aria-hidden="true">
-                <use href="#i-sun" /></svg
-              ><svg class="icon moon" aria-hidden="true">
-                <use href="#i-moon" />
-              </svg>
-            </button>
-          </div>
-          <div class="colour-preview" aria-hidden="true">
-            <span></span><span></span><span></span><span></span><span></span>
-          </div>
-          <div class="theme-card-bottom">
-            <span>Less noise. More you.</span><span>5 colour schemes</span>
+        <div class="tile">
+          <h2>Have an idea?</h2>
+          <p>
+            What would make your next rehearsal easier? Send a private email
+            or <a href="https://github.com/Merkost/Metronome/issues/new?template=suggestion.yml">post publicly on GitHub</a>.
+          </p>
+          <div class="actions">
+            <a class="button" href="mailto:merkostdev%2Bmetronome@gmail.com?subject=Idea%20for%20Metronome"><svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg>Email an idea</a>
           </div>
         </div>
       </section>
-      <section class="section get-section wrap" id="get">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Wherever you practise</p>
-            <h2>Pick your stage.</h2>
-          </div>
-          <p>Jump in on the web. Keep your practice with you on your phone.</p>
-        </div>
-        <div class="get-grid">
-          <article class="web-card">
-            <svg class="icon platform-icon" aria-hidden="true">
-              <use href="#i-globe" />
-            </svg>
-            <h3>Right here. Right now.</h3>
-            <p>
-              Open the full metronome in your browser. Try the trainers and find
-              your rhythm before you install.
-            </p>
-            <div class="actions">
-              <a class="button" href="/app/"
-                >Open web app
-                <svg class="icon" aria-hidden="true">
-                  <use href="#i-arrow" /></svg
-              ></a>
-            </div>
-            <p class="caption">
-              Browser settings and presets reset when you reload. For saved
-              practice, use the installed app.
-            </p>
-            <p class="browser-note">
-              Safari 18.2+, Chrome 119+, or Firefox 120+.
-            </p>
-          </article>
-          <article class="mobile-card">
-            <svg class="icon platform-icon" aria-hidden="true">
-              <use href="#i-phone" />
-            </svg>
-            <h3>A little practice, anywhere.</h3>
-            <p>
-              Keep your presets, practice sets and stats on your device.
-              Practise offline, with background playback and beat haptics.
-            </p>
-            <div class="actions">
-              <a
-                class="button brand-button"
-                href="https://apps.apple.com/app/id6761737690"
-                >iPhone &amp; iPad
-                <svg class="icon" aria-hidden="true">
-                  <use href="#i-arrow" /></svg></a
-              ><a
-                class="button secondary"
-                href="https://play.google.com/store/apps/details?id=com.merkost.metronome"
-                >Android
-                <svg class="icon" aria-hidden="true">
-                  <use href="#i-arrow" /></svg
-              ></a>
-            </div>
-            <p class="caption">
-              On Android, enable Background Play in Settings.<br />Live
-              Activities on supported iPhones.
-            </p>
-          </article>
-        </div>
-      </section>
-      <section class="section questions wrap" id="questions">
-        <div class="question-intro">
-          <p class="eyebrow">Good questions</p>
-          <h2>A few things<br />to know.</h2>
-          <p>Something else on your mind?</p>
-          <a class="text-link" href="/support.html"
-            >We’re here to help
-            <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg
-          ></a>
+
+      <section class="section wrap questions" id="questions" aria-labelledby="questions-title">
+        <div>
+          <h2 id="questions-title">Questions.</h2>
+          <a class="text-link" href="/support">More help <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg></a>
         </div>
         <div class="faq">
           <details class="faq-item">
-            <summary>
-              Is it really free?<svg class="icon" aria-hidden="true">
-                <use href="#i-plus" />
-              </svg>
-            </summary>
+            <summary>Is it really free?<svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></summary>
             <div class="faq-answer">
-              <p>
-                Yes. All the practice features are free. No advertisements, no
-                subscription, and no account to create.
-              </p>
+              <p>Yes. There are no ads, subscriptions or accounts. The web app also lets you try Gig mode before it reaches the stores.</p>
             </div>
           </details>
           <details class="faq-item">
-            <summary>
-              Can I practise offline?<svg class="icon" aria-hidden="true">
-                <use href="#i-plus" />
-              </svg>
-            </summary>
+            <summary>Does it keep playing with the screen off?<svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></summary>
             <div class="faq-answer">
-              <p>
-                Yes, with the installed iOS and Android apps. Core practice
-                works without a network connection, and your settings and
-                practice activity are stored on your device. The browser version
-                needs a connection to load.
-              </p>
+              <p>Yes, on iPhone and Android. For practice on Android, turn on Background playback in Settings to keep the click going while you use another app. In a browser, keep the tab in front.</p>
             </div>
           </details>
           <details class="faq-item">
-            <summary>
-              Will it play with my screen off?<svg
-                class="icon"
-                aria-hidden="true"
-              >
-                <use href="#i-plus" />
-              </svg>
-            </summary>
+            <summary>Does it work offline?<svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></summary>
             <div class="faq-answer">
-              <p>
-                On iPhone, playback continues with the screen off or another app
-                open. On Android, first enable Background Play in Settings and
-                allow its notification permission.
-              </p>
+              <p>Yes, once installed. The web app needs a connection to load.</p>
             </div>
           </details>
           <details class="faq-item">
-            <summary>
-              Does the web app remember my practice?<svg
-                class="icon"
-                aria-hidden="true"
-              >
-                <use href="#i-plus" />
-              </svg>
-            </summary>
+            <summary>Does the web app save my work?<svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></summary>
             <div class="faq-answer">
-              <p>
-                The browser version currently resets settings, presets and
-                practice sets when you reload. Install the mobile app to keep
-                them between sessions and use background playback and haptics.
-              </p>
+              <p>Reloading the web app clears its settings, presets and setlists. Keep a copy of your setlist. The installed apps save your practice on your device.</p>
             </div>
           </details>
           <details class="faq-item">
-            <summary>
-              Can I change the meter and sound?<svg
-                class="icon"
-                aria-hidden="true"
-              >
-                <use href="#i-plus" />
-              </svg>
-            </summary>
+            <summary>What does the licence allow?<svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg></summary>
             <div class="faq-answer">
-              <p>
-                Absolutely. Choose from 2/4, 3/4, 4/4, 5/4, 6/8 and 7/8, add
-                subdivisions, and accent or mute individual beats. Wood, Click
-                and Classic sounds are available in Settings.
-              </p>
+              <p>You can build, change and share the source code under <a href="https://github.com/Merkost/Metronome/blob/main/LICENSE">Apache 2.0</a>. The code licence excludes the name, logo, store artwork and sound recordings.</p>
             </div>
           </details>
         </div>
       </section>
+
+      <section class="tile closing wrap" id="get" aria-labelledby="get-title">
+        <div class="closing-copy">
+          <h2 id="get-title">
+            Get Metronome. <span>Free on every device.</span>
+          </h2>
+          <div class="stores">
+            <a class="store" href="https://apps.apple.com/app/id6761737690">
+              <svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg><span
+                ><strong>iPhone and iPad</strong><small>iOS 16 or later</small></span
+              ><svg class="icon go" aria-hidden="true"><use href="#i-arrow" /></svg></a
+            >
+            <a class="store" href="https://play.google.com/store/apps/details?id=com.merkost.metronome">
+              <svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg><span
+                ><strong>Android</strong><small>Android 8 or later</small></span
+              ><svg class="icon go" aria-hidden="true"><use href="#i-arrow" /></svg></a
+            >
+            <a class="store" href="https://apps.apple.com/app/id6761737690">
+              <svg class="icon" aria-hidden="true"><use href="#i-laptop" /></svg><span
+                ><strong>Mac</strong><small>macOS 13+, Apple silicon</small></span
+              ><svg class="icon go" aria-hidden="true"><use href="#i-arrow" /></svg></a
+            >
+            <a class="store" href="/app/">
+              <svg class="icon" aria-hidden="true"><use href="#i-globe" /></svg><span
+                ><strong>Web</strong><small>Setlists reset on reload</small></span
+              ><svg class="icon go" aria-hidden="true"><use href="#i-arrow" /></svg></a
+            >
+          </div>
+        </div>
+        <svg class="closing-mark" viewBox="1130 1100 5600 5400" aria-hidden="true">
+          <path
+              d="M5305.1,2767.8L6117,1414.7l-468.4,-281.6l-662.4,1104.4l-304.3,-507.5c-266.7,-443.9 -842.8,-587.4 -1286.6,-320.7c-131.5,79 -241.7,189.2 -320.7,320.7l-1770.4,2955c-317.5,529 -146.1,1215.2 382.8,1532.8c173.6,104.2 372.3,159.3 574.8,159.3h3232.9c616.6,-1 1116.1,-500.6 1117.1,-1117.1v-10.9c-0.2,-203 -55.6,-402 -160.4,-575.9L5305.1,2767.8zM3543.8,2014.2c111.4,-184.9 351.6,-244.6 536.5,-133.2c54.6,32.9 100.3,78.6 133.2,133.2l455.6,754.5L3595.7,4554.6H2019.4L3543.8,2014.2zM4987.1,3299l755.4,1255.6H4233.6L4987.1,3299zM6065.1,5259.9c0,315 -255.4,570.4 -570.4,570.4l0,0H2261.7c-314.5,0 -569.5,-255 -569.5,-569.5c0,-54 7.7,-107.7 22.8,-159.5h4330c13,47.8 19.8,97.1 20,146.7V5259.9z"
+            />
+        </svg>
+      </section>
     </main>
     <footer class="footer">
-      <div class="wrap">
-        <div class="footer-top">
-          <div>
-            <a class="brand" href="/" aria-label="Metronome home"
-              ><svg
-                class="brand-mark"
-                viewBox="1130 1100 5600 5400"
-                aria-hidden="true"
-              >
-                <path
-                  d="M5305.1,2767.8L6117,1414.7l-468.4,-281.6l-662.4,1104.4l-304.3,-507.5c-266.7,-443.9 -842.8,-587.4 -1286.6,-320.7c-131.5,79 -241.7,189.2 -320.7,320.7l-1770.4,2955c-317.5,529 -146.1,1215.2 382.8,1532.8c173.6,104.2 372.3,159.3 574.8,159.3h3232.9c616.6,-1 1116.1,-500.6 1117.1,-1117.1v-10.9c-0.2,-203 -55.6,-402 -160.4,-575.9L5305.1,2767.8zM3543.8,2014.2c111.4,-184.9 351.6,-244.6 536.5,-133.2c54.6,32.9 100.3,78.6 133.2,133.2l455.6,754.5L3595.7,4554.6H2019.4L3543.8,2014.2zM4987.1,3299l755.4,1255.6H4233.6L4987.1,3299zM6065.1,5259.9c0,315 -255.4,570.4 -570.4,570.4l0,0H2261.7c-314.5,0 -569.5,-255 -569.5,-569.5c0,-54 7.7,-107.7 22.8,-159.5h4330c13,47.8 19.8,97.1 20,146.7V5259.9z"
-                /></svg
-              ><span>Metronome</span></a
-            >
-            <p class="footer-tagline">Precise timing. Better practice.</p>
-          </div>
-          <a
-            class="studio-card"
-            href="https://subyapp.com/"
-            aria-label="Explore Suby, a subscription manager by Merkost"
-            ><img
-              src="/images/suby-icon.png"
-              alt=""
-              width="52"
-              height="52"
-              loading="lazy" /><span class="studio-copy"
-              ><small>More by Merkost</small><strong>Suby</strong
-              ><span>Subscriptions, a little more sorted.</span></span
-            ><svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg
-          ></a>
-        </div>
-        <div class="footer-bottom">
-          <nav class="footer-links" aria-label="Footer">
-            <a href="/support.html">Support</a
-            ><a href="/privacy.html">Privacy</a><a href="/app/">Web app</a
-            ><a href="https://merkost.dev"
-              >Made by Merkost
-              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg
-            ></a>
-          </nav>
+      <div class="footer-inner wrap">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="Metronome home"
+          ><svg class="brand-mark" viewBox="1130 1100 5600 5400" aria-hidden="true">
+            <path
+              d="M5305.1,2767.8L6117,1414.7l-468.4,-281.6l-662.4,1104.4l-304.3,-507.5c-266.7,-443.9 -842.8,-587.4 -1286.6,-320.7c-131.5,79 -241.7,189.2 -320.7,320.7l-1770.4,2955c-317.5,529 -146.1,1215.2 382.8,1532.8c173.6,104.2 372.3,159.3 574.8,159.3h3232.9c616.6,-1 1116.1,-500.6 1117.1,-1117.1v-10.9c-0.2,-203 -55.6,-402 -160.4,-575.9L5305.1,2767.8zM3543.8,2014.2c111.4,-184.9 351.6,-244.6 536.5,-133.2c54.6,32.9 100.3,78.6 133.2,133.2l455.6,754.5L3595.7,4554.6H2019.4L3543.8,2014.2zM4987.1,3299l755.4,1255.6H4233.6L4987.1,3299zM6065.1,5259.9c0,315 -255.4,570.4 -570.4,570.4l0,0H2261.7c-314.5,0 -569.5,-255 -569.5,-569.5c0,-54 7.7,-107.7 22.8,-159.5h4330c13,47.8 19.8,97.1 20,146.7V5259.9z"
+            /></svg
+          ><span>Metronome</span></a
+        >
           <p>© 2026 Merkost</p>
         </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="/app/">Web app</a><a href="/support">Support</a
+          ><a href="/privacy">Privacy</a><a href="https://github.com/Merkost/Metronome">GitHub</a
+          ><a href="https://merkost.com">Merkost</a>
+        </nav>
       </div>
     </footer>
   </body>
