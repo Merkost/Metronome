@@ -74,14 +74,17 @@ class PracticeStarterRepository(
         pendingPresets: List<PracticePreset>,
         sourceId: String? = null,
         expectedUpdatedAtEpochMillis: Long? = null,
+        songs: Boolean = false,
     ): PracticeStarterResult {
         val normalized = draft.normalized()
         normalized.validationError?.let { return PracticeStarterResult.Invalid(it) }
         var result: PracticeStarterResult = PracticeStarterResult.StorageFailure
         return try {
             dataStore.edit { preferences ->
-                val currentPresets = PracticePresetCodec.decode(preferences[starterPresetsKey])
-                val currentSets = PracticeSetCodec.decode(preferences[starterSetsKey])
+                val storedPresets = PracticePresetCodec.read(preferences[starterPresetsKey])
+                val storedSets = PracticeSetCodec.read(preferences[starterSetsKey])
+                val currentPresets = storedPresets.readable
+                val currentSets = storedSets.readable
                 val source = currentSets.firstOrNull { it.id == sourceId }
                 if (sourceId != null && (source == null || source.updatedAtEpochMillis != expectedUpdatedAtEpochMillis)) {
                     result = PracticeStarterResult.Conflict
@@ -91,25 +94,29 @@ class PracticeStarterRepository(
                     result = PracticeStarterResult.SetLimitReached
                     return@edit
                 }
-                val used = (currentPresets.map { it.id } + currentSets.map { it.id }).toMutableSet()
+                val used = (storedPresets.ids + storedSets.ids).toMutableSet()
                 val additions = mutableListOf<PracticePreset>()
                 val usedNames = currentPresets.mapTo(mutableSetOf()) { it.name }
                 val mappings = mutableMapOf<String, String>()
                 val now = nowMillis()
                 val needed = normalized.steps.mapTo(mutableSetOf()) { it.presetId }
-                pendingPresets.filter { it.id in needed }.forEach { pending ->
+                val replaced = if (songs) pendingPresets.filter { pending -> currentPresets.any { it.id == pending.id } } else emptyList()
+                pendingPresets.filter { it.id in needed && it !in replaced }.forEach { pending ->
                     if (pending.toDraft().validationError != null) {
                         result = PracticeStarterResult.StorageFailure
                         return@edit
                     }
                     val setup = pending.toDraft()
-                    val existing = (currentPresets + additions).firstOrNull { it.matchesSetup(setup) }
+                    val existing = (currentPresets + additions).firstOrNull {
+                        it.matchesSetup(setup) && (!songs || it.name == setup.normalizedName)
+                    }
                     if (existing != null) {
                         mappings[pending.id] = existing.id
                     } else {
                         val id = if (pending.id.isNotBlank() && used.add(pending.id)) pending.id else uniqueId(used)
                         mappings[pending.id] = id
-                        additions += pending.copy(id = id, name = uniqueName(pending.name, usedNames), createdAtEpochMillis = now, sortPosition = currentPresets.size + additions.size)
+                        val name = if (songs) pending.name else uniqueName(pending.name, usedNames)
+                        additions += pending.copy(id = id, name = name, createdAtEpochMillis = now, sortPosition = currentPresets.size + additions.size)
                     }
                 }
                 if (currentPresets.size + additions.size > PracticePreset.MAX_PRESETS) {
@@ -136,13 +143,14 @@ class PracticeStarterRepository(
                     sortPosition = currentSets.size,
                     steps = steps,
                 )
-                val encodedPresets = PracticePresetCodec.encode(currentPresets + additions)
+                val updatedPresets = currentPresets.map { current -> replaced.firstOrNull { it.id == current.id } ?: current }
+                val encodedPresets = PracticePresetCodec.encode(updatedPresets + additions)
                 val updatedSets = if (source == null) currentSets + saved else currentSets.map {
                     if (it.id == source.id) saved else it
                 }
                 val encodedSets = PracticeSetCodec.encode(updatedSets)
-                preferences[starterPresetsKey] = encodedPresets
-                preferences[starterSetsKey] = encodedSets
+                preferences[starterPresetsKey] = storedPresets.preserveUnreadable(encodedPresets)
+                preferences[starterSetsKey] = storedSets.preserveUnreadable(encodedSets)
                 result = PracticeStarterResult.Saved(saved)
             }
             result

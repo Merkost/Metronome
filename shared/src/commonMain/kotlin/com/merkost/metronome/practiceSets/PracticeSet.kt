@@ -10,6 +10,7 @@ data class PracticeSetStep(
     val id: String,
     val presetId: String,
     val target: PracticeStepTarget,
+    val note: String = "",
 )
 
 data class PracticeSet(
@@ -28,6 +29,7 @@ data class PracticeSet(
         const val MAX_SETS = 30
         const val MAX_STEPS = 20
         const val MAX_NAME_LENGTH = 80
+        const val MAX_NOTE_LENGTH = 120
         const val MAX_DURATION_MINUTES = 120
         const val MAX_BARS = 999
     }
@@ -67,12 +69,13 @@ data class PracticeSetDraft(
             steps.map { it.id }.distinct().size != steps.size -> PracticeSetValidationError.DUPLICATE_STEP_ID
             steps.any { it.presetId.isBlank() } -> PracticeSetValidationError.EMPTY_PRESET_ID
             steps.any { !it.target.isValid() } -> PracticeSetValidationError.INVALID_TARGET
+            steps.any { it.note.trim().length > PracticeSet.MAX_NOTE_LENGTH } -> PracticeSetValidationError.NOTE_TOO_LONG
             else -> null
         }
 
     fun normalized(): PracticeSetDraft = copy(
         name = normalizedName,
-        steps = steps.toList(),
+        steps = steps.map { it.copy(note = it.note.trim()) },
     )
 }
 
@@ -85,6 +88,7 @@ enum class PracticeSetValidationError {
     DUPLICATE_STEP_ID,
     EMPTY_PRESET_ID,
     INVALID_TARGET,
+    NOTE_TOO_LONG,
 }
 
 internal fun PracticeStepTarget.isValid(): Boolean = when (this) {

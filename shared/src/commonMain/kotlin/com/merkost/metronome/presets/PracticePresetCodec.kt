@@ -1,8 +1,11 @@
 package com.merkost.metronome.presets
 
 import com.merkost.metronome.model.Beat
+import com.merkost.metronome.model.MAX_BPM
+import com.merkost.metronome.model.MIN_BPM
 import com.merkost.metronome.model.Subdivision
 import com.merkost.metronome.model.TimeSignature
+import com.merkost.metronome.model.readStoredRecords
 
 object PracticePresetCodec {
     private const val VERSION = "v1"
@@ -25,11 +28,25 @@ object PracticePresetCodec {
         ).joinToString("\t")
     }
 
-    fun decode(raw: String?): List<PracticePreset> = raw
-        .orEmpty()
-        .lineSequence()
-        .mapNotNull(::decodeRecord)
-        .toList()
+    fun decode(raw: String?): List<PracticePreset> = read(raw).readable
+
+    internal fun read(raw: String?) = readStoredRecords(raw, ::decodeRecord, ::unescape)
+
+    internal fun hasUnsupportedRhythm(record: String): Boolean {
+        val fields = record.split('\t')
+        if (fields.size < FIELD_COUNT || fields[0] != VERSION || unescape(fields[1]).isBlank()) return false
+        if (unescape(fields[2]).trim().length !in 1..PracticePreset.MAX_NAME_LENGTH) return false
+        if (fields[3].toLongOrNull() == null || fields[6].toIntOrNull() == null) return false
+        if (fields[4].isNotEmpty() && fields[4].toLongOrNull() == null) return false
+        val bpm = fields[7].toIntOrNull() ?: return false
+        val beats = fields[10].split(',')
+        if (fields[8].isBlank() || fields[9].isBlank() || beats.any { it.isBlank() }) return false
+        val meter = TimeSignature.entries.find { it.name == fields[8] }
+        if (meter != null && beats.size != meter.defaultBeats.size) return false
+        return bpm !in MIN_BPM..MAX_BPM || meter == null ||
+            Subdivision.entries.none { it.name == fields[9] } ||
+            beats.any { name -> Beat.entries.none { it.name == name } }
+    }
 
     private fun decodeRecord(record: String): PracticePreset? {
         val fields = record.split('\t')

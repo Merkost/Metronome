@@ -23,12 +23,18 @@ import com.merkost.metronome.platform.createDataStore
 import com.merkost.metronome.review.AndroidInAppReviewRequester
 import com.merkost.metronome.review.CurrentActivityProvider
 import com.merkost.metronome.review.InAppReviewRequester
+import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.apps
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val androidModule = module {
-    single<ReleaseLogTreeProvider> { ReleaseLogTreeProvider { CrashlyticsTree() } }
+    single<ReleaseLogTreeProvider> {
+        ReleaseLogTreeProvider {
+            if (Firebase.apps(androidContext()).isEmpty()) null else CrashlyticsTree()
+        }
+    }
     single { createDataStore(androidContext()) }
     single<MetronomePlayer> { MetronomePlayerAndroid(androidContext()) }
     single<MetronomePlayer>(named("soundPreview")) { MetronomePlayerAndroid(androidContext()) }

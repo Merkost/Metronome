@@ -5,6 +5,7 @@ import com.merkost.metronome.model.BeatPulse
 import com.merkost.metronome.model.phraseBeat
 import com.merkost.metronome.platform.AudioFocusController
 import com.merkost.metronome.platform.HapticProvider
+import com.merkost.metronome.practiceSets.StopReason
 import com.merkost.metronome.viewModels.MetronomeViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,7 +19,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.concurrent.Volatile
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -41,16 +41,7 @@ class MetronomeEngine(
     private var beatCount = 0
     private var barNumber = 0
 
-    @Volatile
-    private var focusGain = 1f
-    private val clockOrigin = timeSource.markNow()
-    private val focusCoordinator = PlaybackFocusCoordinator(
-        isPlaying = { viewModel.metronomeState.value.playing },
-        stop = viewModel::onStopClicked,
-        resume = { viewModel.onPlayPauseClicked(false) },
-        setDuckGain = { focusGain = it },
-        nowMillis = { clockOrigin.elapsedNow().inWholeMilliseconds },
-    )
+    private val focusCoordinator = viewModel.playbackFocus
 
     fun start() {
         val initialSound = viewModel.selectedSound.value
@@ -69,7 +60,7 @@ class MetronomeEngine(
                 focusCoordinator.onPlayingChanged(playing)
                 if (playing) {
                     withContext(Dispatchers.Main.immediate) { soundPreview?.stop() }
-                    if (!requestPlaybackFocus(audioFocus, viewModel::onStopClicked)) {
+                    if (!requestPlaybackFocus(audioFocus) { viewModel.onStopClicked(StopReason.Interruption) }) {
                         return@collectLatest
                     }
                     var isRestart = false
@@ -107,7 +98,7 @@ class MetronomeEngine(
                                     delayUntil(timeline.deadline)
                                     viewModel.onCountInTick(remaining)
                                     val stereo = viewModel.currentStereo.value
-                                    val volume = viewModel.clickVolume.value * focusGain
+                                    val volume = viewModel.clickVolume.value * viewModel.focusGain
                                     val interval = viewModel.metronomeState.value.beatDuration
                                     val ordinal = pulseOrdinal++
                                     player.play(Beat.HIGH, stereo.first * volume, stereo.second * volume) {
@@ -133,7 +124,7 @@ class MetronomeEngine(
                                 if (!state.playing || state.beats.size != beatsCount) break
                                 val beat = phraseBeat(state.beats[index], index, barNumber, viewModel.phraseLength.value)
                                 val stereo = viewModel.currentStereo.value
-                                val volume = viewModel.clickVolume.value * focusGain
+                                val volume = viewModel.clickVolume.value * viewModel.focusGain
                                 if (index == 0) viewModel.onBarStarted(barNumber)
                                 val muted = viewModel.isGapBarMuted(barNumber)
                                 val interval = state.beatDuration
@@ -191,11 +182,12 @@ class MetronomeEngine(
                             }
                         }
                 } else {
-                    if (!focusCoordinator.waitingToResume) audioFocus.abandonFocus()
                     player.stop()
                     viewModel.beginBeatSession()
                     viewModel.index.update { -1 }
                     viewModel.onCountInTick(0)
+                    focusCoordinator.awaitResumeDecision()
+                    if (!viewModel.metronomeState.value.playing) audioFocus.abandonFocus()
                 }
             }
         }

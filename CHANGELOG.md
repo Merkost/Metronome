@@ -10,6 +10,61 @@ to. Newest first.
 
 ---
 
+## 1.7.0 — Gig mode
+_Updated 22 December 2026 · store release pending_
+
+Gig mode shows the song title, tempo, note and next song on one screen.
+Try it in the [web app](https://metronome.merkost.dev/app/) before the store release.
+
+**Highlights**
+- **Gig mode.** Start any practice set on the stage from its menu, or pick one
+  from the Gig mode card in the Practice hub. Each step is a song, with a huge
+  tempo, the meter, the setlist progress and an Up next card.
+- **Build a setlist song by song.** A title, a tempo (typed or tapped), meter,
+  subdivision, count-in and a note, without making presets first. Or paste a
+  list, one song per line with its tempo at the end, and check it before it is
+  added.
+- **Make the stage yours.** Put the tempo or the song title first, show beats as
+  bars or numbers, flash on accents, every beat or not at all, use the app
+  theme, dark or high contrast, choose the count-in and show the set time.
+- **Nothing starts by itself.** Choosing a setlist opens the stage silent, ready
+  for Start.
+- **Cue, then go.** Next cues the song. Stop leaves it ready to start.
+  Go now switches on the next bar. Cancel a cue to keep the current song.
+- **Keep your place.** Android keeps the gig playing when you switch apps.
+  An interruption pauses the current song and cancels its cue. Start it
+  again when you are ready.
+- **Paste a running order.** A heading before a numbered list names the set.
+  Song titles keep their brackets and the preview shows each detected meter.
+- **Protect saved practice.** Editing a setup preserves unreadable records.
+  Backups omit entries that cannot be restored and report how many were skipped.
+- **The running order.** Tap the set name to jump to any song or end the set.
+  The header also shows how long the set has been running.
+- **Picking a set back up.** A set left open asks whether to continue, start from
+  song 1 or end.
+- **A note for every song.** Practice set steps carry a note of up to 120
+  characters, shown on the stage, in the editor and in backups.
+- **Lock the screen.** The lock stops song changes and leaving the stage, never
+  Start and Stop. Hold to unlock, by touch or keyboard.
+- **Settings for the stage.** Keep the screen awake, show the next song, show
+  notes and open locked. The same options open from the stage before the first
+  song, the running order and the setlist picker.
+- **More room for songs.** The preset library holds 200 presets instead of 50.
+
+**Under the hood**
+- Gig mode is a presentation layer on Practice sets. A session carries a gig
+  flag and each step a note, both stored as trailing codec fields so older
+  records and backups still load.
+- Recovered sets require a choice before playback. The stage limits flashes
+  to three per second.
+- The website has a playable logo, a private suggestion link and public
+  GitHub forms. The [Apache 2.0 license](LICENSE) covers the source code.
+- Translation structure has been checked. Native speaker review is pending.
+
+The store messages are in `project-docs/releases/1.7.0/release-notes.md`.
+
+---
+
 ## 1.6.0 — Speaks your language
 _2026-11-05 · Android versionCode 13 · iOS build 5 · macOS build 2_
 

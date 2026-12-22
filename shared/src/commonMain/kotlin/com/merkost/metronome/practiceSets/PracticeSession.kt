@@ -11,6 +11,7 @@ data class ResolvedPracticeStep(
     val stepId: String,
     val preset: PracticePreset,
     val target: PracticeStepTarget,
+    val note: String = "",
 )
 
 data class ActivePracticeSession(
@@ -27,7 +28,13 @@ data class ActivePracticeSession(
     val currentStepEdited: Boolean,
     val startedAtEpochMillis: Long,
     val lastCheckpointAtEpochMillis: Long,
+    val gig: Boolean = false,
+    val cuedStepIndex: Int? = null,
+    val setStartedAtEpochMillis: Long = 0L,
 ) {
+    val targetStepIndex: Int
+        get() = cuedStepIndex ?: currentStepIndex
+
     val currentStep: ResolvedPracticeStep
         get() = steps[currentStepIndex]
 
@@ -43,6 +50,8 @@ data class ActivePracticeSession(
             steps.map { it.stepId }.distinct().size == steps.size &&
             currentStepIndex in steps.indices &&
             pendingStepIndex?.let { it in steps.indices } != false &&
+            cuedStepIndex?.let { it in steps.indices } != false &&
+            setStartedAtEpochMillis >= 0L &&
             elapsedMillis >= 0L &&
             completedBars >= 0 &&
             startedAtEpochMillis >= 0L &&
@@ -63,6 +72,7 @@ internal fun ActivePracticeSession.progress(deltaMillis: Long, completedBar: Boo
 internal fun ActivePracticeSession.atStep(index: Int) = copy(
     currentStepIndex = index,
     pendingStepIndex = null,
+    cuedStepIndex = null,
     elapsedMillis = 0L,
     completedBars = 0,
     targetReached = false,

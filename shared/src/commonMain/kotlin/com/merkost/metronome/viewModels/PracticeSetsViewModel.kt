@@ -36,6 +36,7 @@ data class PracticeSetEditorState(
     val pendingPresets: List<PracticePreset> = emptyList(),
     val isStarter: Boolean = false,
     val isSaving: Boolean = false,
+    val songs: Boolean = false,
 )
 
 data class PracticeSetsUiState(
@@ -93,7 +94,7 @@ class PracticeSetsViewModel(
         }
     }
 
-    fun beginCreate() {
+    fun beginCreate(songs: Boolean = false) {
         mutableUiState.update {
             it.copy(
                 editor = PracticeSetEditorState(
@@ -101,6 +102,7 @@ class PracticeSetsViewModel(
                     expectedUpdatedAtEpochMillis = null,
                     name = "",
                     steps = emptyList(),
+                    songs = songs,
                 ),
             )
         }
@@ -125,7 +127,7 @@ class PracticeSetsViewModel(
         }
     }
 
-    fun beginEdit(id: String) {
+    fun beginEdit(id: String, songs: Boolean = false) {
         if (id == uiState.value.activeSourceSetId) {
             emit(PracticeSetUiEvent.ActiveSetLocked)
             return
@@ -138,6 +140,7 @@ class PracticeSetsViewModel(
                     expectedUpdatedAtEpochMillis = practiceSet.updatedAtEpochMillis,
                     name = practiceSet.name,
                     steps = practiceSet.steps,
+                    songs = songs,
                 ),
             )
         }
@@ -169,6 +172,59 @@ class PracticeSetsViewModel(
         if (preset.bpm == bpm) return
         putSetup(preset.toDraft(name = name).copy(bpm = bpm), replacing = stepId)
     }
+
+    fun addSongs(drafts: List<PracticePresetDraft>, setlistName: String? = null) {
+        val initialSize = uiState.value.editor?.steps?.size ?: return
+        drafts.forEach { saveSong(null, it, "") }
+        if (setlistName.isNullOrBlank()) return
+        updateEditor { editor ->
+            if (editor.name.isBlank() && editor.steps.size > initialSize) {
+                editor.copy(name = setlistName.take(PracticeSet.MAX_NAME_LENGTH))
+            } else editor
+        }
+    }
+
+    fun saveSong(stepId: String?, draft: PracticePresetDraft, note: String) {
+        if (draft.validationError != null) return
+        val repository = starterRepository ?: return emit(PracticeSetUiEvent.StorageFailure)
+        mutableUiState.update { state ->
+            val editor = state.editor ?: return@update state
+            val step = editor.steps.firstOrNull { it.id == stepId }
+            if (editor.isSaving || (step == null && editor.steps.size >= PracticeSet.MAX_STEPS)) return@update state
+            val presets = songPresets(state.presets, editor)
+            val current = presets.firstOrNull { it.id == step?.presetId }
+            val normalized = draft.normalized()
+            val preset = current?.takeIf { it.toDraft() == normalized }
+                ?: presets.firstOrNull { it.toDraft() == normalized }
+                ?: current?.takeIf { isOnlyUsedBy(it, step, state, editor) }?.copy(
+                    name = normalized.name,
+                    bpm = normalized.bpm,
+                    timeSignature = normalized.timeSignature,
+                    subdivision = normalized.subdivision,
+                    beats = normalized.beats,
+                    countInEnabled = normalized.countInEnabled,
+                )
+                ?: repository.pendingPreset(normalized, presets)
+            val trimmed = note.take(PracticeSet.MAX_NOTE_LENGTH)
+            val steps = if (step != null) {
+                editor.steps.map { if (it.id == step.id) it.copy(presetId = preset.id, note = trimmed) else it }
+            } else {
+                editor.steps + PracticeSetStep(uniqueStepId(editor.steps), preset.id, PracticeStepTarget.None, trimmed)
+            }
+            val stored = state.presets.any { it == preset }
+            val others = editor.pendingPresets.filterNot { it.id == preset.id }
+            state.copy(editor = editor.withSteps(steps, if (stored) others else others + preset))
+        }
+    }
+
+    private fun isOnlyUsedBy(
+        preset: PracticePreset,
+        step: PracticeSetStep?,
+        state: PracticeSetsUiState,
+        editor: PracticeSetEditorState,
+    ): Boolean = !preset.isFavourite &&
+        editor.steps.none { it.id != step?.id && it.presetId == preset.id } &&
+        state.sets.none { set -> set.id != editor.sourceId && set.steps.any { it.presetId == preset.id } }
 
     private fun putSetup(draft: PracticePresetDraft, replacing: String?) {
         if (draft.validationError != null) return
@@ -230,6 +286,17 @@ class PracticeSetsViewModel(
         }
     }
 
+    fun setNote(stepId: String, note: String) {
+        updateEditor { editor ->
+            editor.copy(
+                steps = editor.steps.map { step ->
+                    if (step.id == stepId) step.copy(note = note.take(PracticeSet.MAX_NOTE_LENGTH)) else step
+                },
+                hasUnsavedChanges = true,
+            )
+        }
+    }
+
     fun setEditorReordering(isReordering: Boolean) {
         updateEditor { it.copy(isReordering = isReordering) }
     }
@@ -255,7 +322,7 @@ class PracticeSetsViewModel(
         workerScope.launch {
             if (editor.isStarter || editor.pendingPresets.isNotEmpty()) {
                 when (val result = starterRepository?.save(
-                    draft, editor.pendingPresets, editor.sourceId, editor.expectedUpdatedAtEpochMillis,
+                    draft, editor.pendingPresets, editor.sourceId, editor.expectedUpdatedAtEpochMillis, editor.songs,
                 )) {
                     is PracticeStarterResult.Saved -> {
                         mutableUiState.update { it.copy(editor = null) }
@@ -363,4 +430,9 @@ class PracticeSetsViewModel(
             },
         )
     }
+}
+
+fun songPresets(stored: List<PracticePreset>, editor: PracticeSetEditorState): List<PracticePreset> {
+    val pending = editor.pendingPresets.associateBy { it.id }
+    return stored.map { pending[it.id] ?: it } + editor.pendingPresets.filter { new -> stored.none { it.id == new.id } }
 }

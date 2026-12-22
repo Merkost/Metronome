@@ -48,12 +48,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun bindMetronomeService() {
-        this.bindService(
+        isServiceBound = bindService(
             Intent(this, MetronomeService::class.java),
             serviceConnection,
             Context.BIND_AUTO_CREATE
         )
-        isServiceBound = true
     }
 
     private val serviceConnection: ServiceConnection = object : ServiceConnection {
@@ -64,14 +63,18 @@ class MainActivity : ComponentActivity() {
 
         override fun onServiceDisconnected(className: ComponentName) {
             metronomeService = null
-            isServiceBound = false
         }
     }
 
     override fun onStop() {
-        if (!shouldWorkInBackground.value) {
-            metronomeService?.stopPlaying()
-        }
+        metronomeService?.onAppHidden(shouldWorkInBackground.value, isChangingConfigurations)
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (isServiceBound) unbindService(serviceConnection)
+        isServiceBound = false
+        metronomeService = null
+        super.onDestroy()
     }
 }

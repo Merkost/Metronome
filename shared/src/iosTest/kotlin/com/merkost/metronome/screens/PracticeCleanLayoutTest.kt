@@ -77,7 +77,7 @@ class PracticeCleanLayoutTest {
                             onBack = {},
                             onCreate = { creates++ },
                             onPreviewStarter = { previews++ },
-                            onStart = { starts++ },
+                            onStart = { _, _ -> starts++ },
                             onResume = {},
                             onRetryPersistence = {},
                             onEdit = {},

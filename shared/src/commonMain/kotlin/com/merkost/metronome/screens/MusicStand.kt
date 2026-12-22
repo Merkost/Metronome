@@ -202,25 +202,7 @@ private fun StandPulse(state: MusicStandState, modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacingSmall),
     ) {
-        Row(
-            Modifier.fillMaxWidth().height(spacingLarge),
-            horizontalArrangement = Arrangement.spacedBy(spacingSmall),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            model.beats.forEachIndexed { position, beat ->
-                val current = position == index
-                val height = when {
-                    current -> spacingLarge
-                    beat == Beat.HIGH -> spacingMedium
-                    else -> spacingSmall
-                }
-                val color = if (current) colors.primary else colors.onSurface.copy(alpha = if (beat == Beat.HIGH) 0.42f else 0.22f)
-                Spacer(Modifier.weight(1f).height(height).then(
-                    if (beat == Beat.MUTE) Modifier.border(2.dp, color, CircleShape)
-                    else Modifier.background(color, CircleShape)
-                ))
-            }
-        }
+        StageBeatBars(model.beats, index)
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             Text(
                 value,
@@ -245,6 +227,30 @@ private fun StandPulse(state: MusicStandState, modifier: Modifier = Modifier) {
             maxLines = 1,
             modifier = Modifier.heightIn(max = minimumTouchTargetSize),
         )
+    }
+}
+
+@Composable
+internal fun StageBeatBars(beats: List<Beat>, currentIndex: Int?, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().height(spacingLarge),
+        horizontalArrangement = Arrangement.spacedBy(spacingSmall),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        beats.forEachIndexed { position, beat ->
+            val current = position == currentIndex
+            val height = when {
+                current -> spacingLarge
+                beat == Beat.HIGH -> spacingMedium
+                else -> spacingSmall
+            }
+            val color = if (current) colors.primary else colors.onSurface.copy(alpha = if (beat == Beat.HIGH) 0.42f else 0.22f)
+            Spacer(Modifier.weight(1f).height(height).then(
+                if (beat == Beat.MUTE) Modifier.border(2.dp, color, CircleShape)
+                else Modifier.background(color, CircleShape)
+            ))
+        }
     }
 }
 
@@ -302,7 +308,7 @@ private fun StandControls(
                     if (rtl) Lucide.ArrowRight else Lucide.ArrowLeft,
                     stringResource(if (session != null) Res.string.practice_session_previous else Res.string.trainer_step_back),
                     size = minimumTouchTargetSize + spacingSmall,
-                    enabled = stepReady && (if (session != null) session.currentStepIndex > 0 else (trainer?.stepsTaken(bpm) ?: 0) > 0),
+                    enabled = stepReady && (if (session != null) session.targetStepIndex > 0 else (trainer?.stepsTaken(bpm) ?: 0) > 0),
                     onClick = onPrevious,
                 )
             }

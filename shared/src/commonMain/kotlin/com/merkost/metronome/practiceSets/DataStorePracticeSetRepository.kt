@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.merkost.metronome.model.StoredRecords
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -26,7 +27,7 @@ class DataStorePracticeSetRepository(
             }
             val now = nowMillis()
             val created = PracticeSet(
-                id = uniqueId(current.mapTo(mutableSetOf()) { it.id }),
+                id = uniqueId(ids.toMutableSet()),
                 name = normalized.name,
                 createdAtEpochMillis = now,
                 updatedAtEpochMillis = now,
@@ -101,14 +102,15 @@ class DataStorePracticeSetRepository(
         sets.first().filter { practiceSet -> practiceSet.steps.any { it.presetId == presetId } }
 
     private suspend fun mutate(
-        transform: (List<PracticeSet>) -> Pair<List<PracticeSet>, PracticeSetMutationResult>,
+        transform: StoredRecords<PracticeSet>.(List<PracticeSet>) -> Pair<List<PracticeSet>, PracticeSetMutationResult>,
     ): PracticeSetMutationResult {
         var result: PracticeSetMutationResult = PracticeSetMutationResult.StorageFailure("Mutation did not run")
         return try {
             dataStore.edit { preferences ->
-                val (updated, mutationResult) = transform(decode(preferences).ordered())
+                val stored = PracticeSetCodec.read(preferences[PRACTICE_SETS])
+                val (updated, mutationResult) = stored.transform(stored.readable.ordered())
                 if (mutationResult is PracticeSetMutationResult.Success) {
-                    preferences[PRACTICE_SETS] = PracticeSetCodec.encode(updated.normalizedOrder())
+                    preferences[PRACTICE_SETS] = stored.preserveUnreadable(PracticeSetCodec.encode(updated.normalizedOrder()))
                 }
                 result = mutationResult
             }

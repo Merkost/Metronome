@@ -114,6 +114,31 @@ class PracticeSessionControllerTest {
     }
 
     @Test
+    fun gigStartsCarryNotesAndTheGigFlagIntoTheSession() = runTest {
+        val controller = PracticeSessionController(FakeSessionRepository(), nextId = { "session-1" }, nowMillis = { 100L })
+        val noted = practiceSet(stepCount = 2).let { set ->
+            set.copy(steps = set.steps.mapIndexed { index, step -> step.copy(note = "Cue $index") })
+        }
+
+        assertIs<PracticeSessionStartResult.Started>(
+            controller.start(noted, listOf(preset(0), preset(1)), gig = true),
+        )
+
+        val session = controller.state.value.session!!
+        assertTrue(session.gig)
+        assertEquals(listOf("Cue 0", "Cue 1"), session.steps.map { it.note })
+    }
+
+    @Test
+    fun ordinaryStartsAreNotGigSessions() = runTest {
+        val controller = PracticeSessionController(FakeSessionRepository(), nextId = { "session-1" }, nowMillis = { 100L })
+
+        controller.start(practiceSet(stepCount = 1), listOf(preset(0)))
+
+        assertFalse(controller.state.value.session!!.gig)
+    }
+
+    @Test
     fun pauseResumeRestartAndManualEditsAreExplicit() = runTest {
         val controller = recoveredController(session())
 

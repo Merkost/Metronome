@@ -20,6 +20,7 @@ import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
 import com.merkost.metronome.engine.shouldStopWhenHidden
+import com.merkost.metronome.practiceSets.StopReason
 import com.merkost.metronome.viewModels.MetronomeViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,12 +47,13 @@ class MetronomeService : Service(), KoinComponent {
     private val binder = MetronomeBinder()
     private val viewModel: MetronomeViewModel = get()
 
-    private val coroutineScope = CoroutineScope(Dispatchers.Default)
+    private val coroutineScope = CoroutineScope(Dispatchers.Main.immediate)
     private var job: Job? = null
     private var mediaSession: MediaSession? = null
     private var noisyReceiverRegistered = false
     private var inForeground = false
-    @Volatile private var dismissed = false
+    private var dismissed = false
+    private var startedForPlayback = false
 
     private val wakeLock: PowerManager.WakeLock by lazy {
         (getSystemService(POWER_SERVICE) as PowerManager)
@@ -62,7 +64,7 @@ class MetronomeService : Service(), KoinComponent {
     private val noisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
-                viewModel.onStopClicked()
+                viewModel.onStopClicked(StopReason.Interruption)
             }
         }
     }
@@ -81,8 +83,14 @@ class MetronomeService : Service(), KoinComponent {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_PLAY -> requestPlay()
-            ACTION_PAUSE -> viewModel.onStopClicked()
+            ACTION_PLAY -> {
+                requestPlay()
+                if (!viewModel.metronomeState.value.playing) stopSelfResult(startId)
+            }
+            ACTION_PAUSE -> {
+                viewModel.onStopClicked()
+                if (!startedForPlayback) stopSelfResult(startId)
+            }
             ACTION_STOP -> {
                 dismissed = true
                 viewModel.onStopClicked()
@@ -92,10 +100,11 @@ class MetronomeService : Service(), KoinComponent {
                 stopSelf()
             }
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     override fun onCreate() {
+        super.onCreate()
         createChannel()
         mediaSession = MediaSession(this, "Metronome").apply {
             @Suppress("DEPRECATION")
@@ -171,11 +180,25 @@ class MetronomeService : Service(), KoinComponent {
         val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         if (playing) {
             dismissed = false
-        } else if (dismissed) {
-            if (inForeground) stopForeground(STOP_FOREGROUND_REMOVE)
-            inForeground = false
-            manager.cancel(NOTIFICATION_ID)
-            return
+            if (!startedForPlayback) {
+                startedForPlayback = true
+                try {
+                    startService(Intent(this, MetronomeService::class.java))
+                } catch (_: IllegalStateException) {
+                    Cedar.tag("SERVICE").w("Service start refused while the app was in the background")
+                }
+            }
+        } else {
+            if (startedForPlayback) {
+                startedForPlayback = false
+                stopSelf()
+            }
+            if (dismissed) {
+                if (inForeground) stopForeground(STOP_FOREGROUND_REMOVE)
+                inForeground = false
+                manager.cancel(NOTIFICATION_ID)
+                return
+            }
         }
         val notification = buildNotification(playing, bpm, meter, session)
         if (playing) {
@@ -259,7 +282,7 @@ class MetronomeService : Service(), KoinComponent {
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         dismissed = true
-        viewModel.onStopClicked()
+        viewModel.onStopClicked(StopReason.Interruption)
         stopForeground(STOP_FOREGROUND_REMOVE)
         inForeground = false
         (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIFICATION_ID)
@@ -273,17 +296,23 @@ class MetronomeService : Service(), KoinComponent {
         unregisterNoisyReceiver()
         mediaSession?.release()
         mediaSession = null
+        super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder {
         return binder
     }
 
-    fun stopPlaying() {
+    fun onAppHidden(backgroundPlay: Boolean, changingConfiguration: Boolean) {
         val powerManager = getSystemService(POWER_SERVICE) as PowerManager
-        if (shouldStopWhenHidden(backgroundPlay = false, screenInteractive = powerManager.isInteractive)) {
-            dismissed = true
-            viewModel.onStopClicked()
-        }
+        val stop = shouldStopWhenHidden(
+            backgroundPlay = backgroundPlay,
+            screenInteractive = powerManager.isInteractive,
+            gigSession = viewModel.practiceSessionState.value.session?.gig == true,
+            changingConfiguration = changingConfiguration,
+        )
+        if (!stop) return
+        dismissed = true
+        viewModel.onStopClicked(StopReason.Interruption)
     }
 }

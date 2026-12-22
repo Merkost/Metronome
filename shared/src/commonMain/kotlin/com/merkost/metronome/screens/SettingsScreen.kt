@@ -29,6 +29,7 @@ import com.composables.icons.lucide.BookOpen
 import com.composables.icons.lucide.ChartNoAxesColumn
 import com.composables.icons.lucide.CircleHelp
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.MicVocal
 import com.composables.icons.lucide.SlidersHorizontal
 import com.composables.icons.lucide.Sparkles
 import com.composables.icons.lucide.Timer
@@ -39,6 +40,7 @@ import com.merkost.metronome.components.PageScaffold
 import com.merkost.metronome.components.TimestampMillisecondsFormatter
 import com.merkost.metronome.components.pageContentWidth
 import com.merkost.metronome.engine.SoundPreviewController
+import com.merkost.metronome.gig.GigSettings
 import com.merkost.metronome.model.BeatDisplayStyle
 import com.merkost.metronome.model.ClickSound
 import com.merkost.metronome.model.DEFAULT_BPM
@@ -73,6 +75,8 @@ import metronome.shared.generated.resources.settings_beat_motion
 import metronome.shared.generated.resources.settings_beat_motion_desktop
 import metronome.shared.generated.resources.settings_count_in
 import metronome.shared.generated.resources.settings_count_in_subtitle
+import metronome.shared.generated.resources.settings_gig
+import metronome.shared.generated.resources.settings_gig_description
 import metronome.shared.generated.resources.settings_help
 import metronome.shared.generated.resources.settings_help_about
 import metronome.shared.generated.resources.settings_help_about_description
@@ -123,6 +127,7 @@ internal data class SettingsUiState(
     val version: String = "",
     val previewError: UiText? = null,
     val practiceSummary: String? = null,
+    val gig: GigSettings = GigSettings(),
 )
 
 internal data class SettingsActions(
@@ -135,6 +140,7 @@ internal data class SettingsActions(
     val onKeepScreenAwake: (Boolean) -> Unit = {},
     val onCountIn: (Boolean) -> Unit = {},
     val onLiveActivity: (Boolean) -> Unit = {},
+    val onGig: (GigSettings) -> Unit = {},
     val onBeatDisplay: (BeatDisplayStyle) -> Unit = {},
     val onStereo: (Float) -> Unit = {},
     val onVolume: (Float) -> Unit = {},
@@ -170,6 +176,7 @@ fun SettingsScreen(upPress: () -> Unit) {
     val countInEnabled by metronome.countInEnabled.collectAsState()
     val practiceSession by metronome.practiceSessionState.collectAsState()
     val liveActivityEnabled by viewModel.liveActivityEnabled.collectAsState()
+    val gigSettings by viewModel.gigSettings.collectAsState()
     val beatDisplayStyle by viewModel.beatDisplayStyle.collectAsState()
     val totalTime by viewModel.totalTime.collectAsState()
     val todayTime by viewModel.todayTime.collectAsState()
@@ -280,6 +287,7 @@ fun SettingsScreen(upPress: () -> Unit) {
             version = version,
             previewError = previewError,
             practiceSummary = practiceSummaryLine(totalTime, practiceStreak)?.asString(),
+            gig = gigSettings,
         ),
         actions = SettingsActions(
             onColorScheme = viewModel::onColorSchemeChanged,
@@ -294,6 +302,7 @@ fun SettingsScreen(upPress: () -> Unit) {
             onKeepScreenAwake = viewModel::onKeepScreenAwakeChanged,
             onCountIn = metronome::onCountInChanged,
             onLiveActivity = viewModel::onLiveActivityChanged,
+            onGig = viewModel::onGigSettingsChanged,
             onBeatDisplay = viewModel::onBeatDisplayStyleChanged,
             onStereo = viewModel::onStereoChanged,
             onVolume = viewModel::onClickVolumeChanged,
@@ -354,6 +363,13 @@ internal fun SettingsScreenContent(
                     } else {
                         Text(stringResource(Res.string.settings_playback_desktop_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                }
+                SettingsDisclosure(
+                    title = stringResource(Res.string.settings_gig),
+                    description = stringResource(Res.string.settings_gig_description),
+                    icon = Lucide.MicVocal,
+                ) {
+                    GigStageOptionsContent(state.gig, state.colorScheme, !desktop, actions.onGig)
                 }
                 SettingsAppearancePanel(state, actions)
                 SettingsDisclosure(

@@ -61,4 +61,5 @@ artifacts/**/*.xcarchive.zip
 artifacts/**/*.pkg
 artifacts/**/*.aab
 artifacts/**/*.ipa
+artifacts/**/*.log
 artifacts/*/raw/

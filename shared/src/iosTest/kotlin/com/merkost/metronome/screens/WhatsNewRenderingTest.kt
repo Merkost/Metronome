@@ -57,7 +57,7 @@ class WhatsNewRenderingTest {
             assertTextFits(text)
         }
         assertDoneIsUsable()
-        capture("whats-new-1.6.0-light")
+        capture("whats-new-1.7.0-light")
         dismissAndAssertRemoved(model)
     }
 
@@ -75,7 +75,7 @@ class WhatsNewRenderingTest {
             assertTextFits(text)
         }
         assertDoneIsUsable()
-        capture("whats-new-1.6.0-dark-rtl-2x-end")
+        capture("whats-new-1.7.0-dark-rtl-2x-end")
         dismissAndAssertRemoved(model)
     }
 
@@ -127,7 +127,7 @@ class WhatsNewRenderingTest {
             SemanticsMatcher.keyIsDefined(SemanticsProperties.Text),
             useUnmergedTree = true,
         ).fetchSemanticsNodes().flatMap { node -> node.config[SemanticsProperties.Text].map { it.text } }
-        assertEquals(releaseText.sorted(), actual.sorted(), "The 1.6.0 modal must contain exactly its three current benefits, version and dismissal action")
+        assertEquals(releaseText.sorted(), actual.sorted(), "The 1.7.0 modal must contain exactly its three current benefits, version and dismissal action")
     }
 
     private fun ComposeUiTest.assertDoneIsUsable() {
@@ -246,13 +246,13 @@ class WhatsNewRenderingTest {
 
     private val releaseText = listOf(
         "What's new",
-        "Version 1.6.0",
-        "Ten more languages",
-        "Spanish, French, German, Brazilian Portuguese, Italian, Japanese, Korean, Simplified Chinese, Russian and Turkish.",
-        "Find the downbeat",
-        "Follow the count-in on screen and accent the first bar of each phrase.",
-        "Finish on the beat",
-        "Set your timer to stop playback at the end of the bar.",
+        "Version 1.7.0",
+        "Play the whole setlist on stage",
+        "Add your songs with their tempos, cue the next one as you play and set up the stage your way.",
+        "A note for every song",
+        "Add a cue, key or reminder to any step of a practice set. It shows on the stage beside the tempo.",
+        "Stage-proof controls",
+        "Lock the screen so nothing gets tapped mid-song, keep it awake and choose what the stage shows in Settings.",
         "Got it",
     )
 }

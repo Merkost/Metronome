@@ -125,7 +125,7 @@ class ScreenHierarchyRenderingTest {
     @Test
     fun everyPracticeDestinationRemainsReachableAtDoubleSizeInRtl() = practiceDestinations(true)
 
-    private fun practiceDestinations(large: Boolean) = runDesktopComposeUiTest(width = if (large) 640 else 720, height = 1112) {
+    private fun practiceDestinations(large: Boolean) = runDesktopComposeUiTest(width = if (large) 640 else 720, height = 1200) {
         val actions = mutableListOf<PracticeHubAction>()
         setContent {
             CompositionLocalProvider(
@@ -145,6 +145,7 @@ class ScreenHierarchyRenderingTest {
             "Music stand" to PracticeHubAction.MusicStand,
             "Tempo trainer" to PracticeTool.TempoTrainer,
             "Gap trainer" to PracticeTool.GapTrainer,
+            "Gig mode" to PracticeHubAction.Gig,
             "Practice sets" to PracticeHubAction.Sets,
             "Presets" to PracticeHubAction.Presets,
             "Practice data" to PracticeTool.Data,

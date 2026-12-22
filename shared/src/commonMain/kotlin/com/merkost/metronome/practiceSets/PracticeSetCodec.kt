@@ -1,5 +1,7 @@
 package com.merkost.metronome.practiceSets
 
+import com.merkost.metronome.model.readStoredRecords
+
 object PracticeSetCodec {
     private const val VERSION = "v1"
     private const val FIELD_COUNT = 8
@@ -21,21 +23,20 @@ object PracticeSetCodec {
                 ).joinToString(":")
             },
             practiceSet.lastCompletedAtEpochMillis?.toString().orEmpty(),
+            practiceSet.steps.joinToString(",") { escape(it.note) },
         ).joinToString("\t")
     }
 
-    fun decode(raw: String?): List<PracticeSet> = raw
-        .orEmpty()
-        .lineSequence()
-        .mapNotNull(::decodeRecord)
-        .toList()
+    fun decode(raw: String?): List<PracticeSet> = read(raw).readable
+
+    internal fun read(raw: String?) = readStoredRecords(raw, ::decodeRecord, ::unescape)
 
     private fun decodeRecord(record: String): PracticeSet? {
         val fields = record.split('\t')
         if (fields.size < FIELD_COUNT || fields[0] != VERSION) return null
         return runCatching {
             val id = unescape(fields[1])
-            val steps = decodeSteps(fields[7]) ?: return null
+            val steps = decodeSteps(fields[7], fields.getOrNull(9)) ?: return null
             val draft = PracticeSetDraft(
                 name = unescape(fields[2]),
                 steps = steps,
@@ -57,17 +58,20 @@ object PracticeSetCodec {
         }.getOrNull()
     }
 
-    private fun decodeSteps(raw: String): List<PracticeSetStep>? = raw
-        .split(',')
-        .map { encodedStep ->
+    private fun decodeSteps(raw: String, rawNotes: String?): List<PracticeSetStep>? {
+        val encodedSteps = raw.split(',')
+        val notes = rawNotes?.split(',')?.takeIf { it.size == encodedSteps.size }
+        return encodedSteps.mapIndexed { index, encodedStep ->
             val fields = encodedStep.split(':')
             if (fields.size != 3) return null
             PracticeSetStep(
                 id = unescape(fields[0]),
                 presetId = unescape(fields[1]),
                 target = decodeTarget(unescape(fields[2])) ?: return null,
+                note = notes?.get(index)?.let(::unescape).orEmpty().take(PracticeSet.MAX_NOTE_LENGTH),
             )
         }
+    }
 
     private val PracticeStepTarget.token: String
         get() = when (this) {
