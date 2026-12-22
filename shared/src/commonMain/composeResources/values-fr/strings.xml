@@ -629,6 +629,7 @@
     <string name="backup_export_dialog_title">Exporter une sauvegarde Metronome</string>
     <string name="backup_import_dialog_title">Importer une sauvegarde Metronome</string>
     <string name="backup_exported">Sauvegarde exportée.</string>
+    <string name="backup_skipped">Éléments ignorés car cette version ne peut pas les restaurer : %1$s et %2$s.</string>
     <string name="backup_copied">Sauvegarde copiée. Collez-la dans un fichier texte pour en garder une copie.</string>
     <string name="backup_copy_failed">Impossible de copier la sauvegarde. Vérifiez l’autorisation du presse-papiers de votre navigateur.</string>
     <string name="backup_paste_first">Copiez d’abord une sauvegarde Metronome, puis collez-la ici.</string>
@@ -647,6 +648,7 @@
     <string name="backup_incomplete">La sauvegarde est incomplète.</string>
     <string name="backup_unexpected_contents">Le contenu de la sauvegarde est inattendu.</string>
     <string name="backup_invalid_setup">La sauvegarde contient une configuration non valide.</string>
+    <string name="backup_unsupported_setup">Cette sauvegarde utilise un tempo ou un rythme inconnu de cette version. Essayez une version plus récente de Metronome.</string>
     <string name="backup_too_many_setups">La sauvegarde contient trop de configurations.</string>
     <string name="backup_duplicate_setups">La sauvegarde contient des configurations en double.</string>
     <string name="backup_missing_preset">Il manque à la sauvegarde un préréglage utilisé par une séquence.</string>

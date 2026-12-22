@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.merkost.metronome.model.SavedTempo
+import com.merkost.metronome.model.StoredRecords
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -26,13 +27,14 @@ class DataStorePracticePresetRepository(
                     result = MigrationResult.AlreadyComplete
                     return@edit
                 }
-                val current = decode(preferences).ordered()
+                val stored = PracticePresetCodec.read(preferences[PRESETS])
+                val current = stored.readable.ordered()
                 val legacy = preferences[LEGACY_SAVED_TEMPOS]
                     .orEmpty()
                     .lineSequence()
                     .mapNotNull(SavedTempo::decode)
                     .toList()
-                val usedIds = current.mapTo(mutableSetOf()) { it.id }
+                val usedIds = stored.ids.toMutableSet()
                 val usedNames = current.mapTo(mutableSetOf()) { it.name }
                 val capacity = (PracticePreset.MAX_PRESETS - current.size).coerceAtLeast(0)
                 val created = legacy.take(capacity).mapIndexed { index, tempo ->
@@ -52,7 +54,7 @@ class DataStorePracticePresetRepository(
                         countInEnabled = countInEnabled,
                     )
                 }
-                preferences[PRESETS] = PracticePresetCodec.encode((current + created).normalizedOrder())
+                preferences[PRESETS] = stored.preserveUnreadable(PracticePresetCodec.encode((current + created).normalizedOrder()))
                 preferences[PRESETS_MIGRATED] = true
                 result = MigrationResult.Migrated(created.size)
             }
@@ -71,7 +73,7 @@ class DataStorePracticePresetRepository(
             }
             val createdAtEpochMillis = nowMillis()
             val preset = normalized.toPreset(
-                id = uniqueId(current.mapTo(mutableSetOf()) { it.id }),
+                id = uniqueId(ids.toMutableSet()),
                 createdAtEpochMillis = createdAtEpochMillis,
                 lastUsedAtEpochMillis = createdAtEpochMillis,
                 sortPosition = current.size,
@@ -109,7 +111,7 @@ class DataStorePracticePresetRepository(
             return@mutate current to PresetMutationResult.Invalid(it)
         }
         val duplicate = draft.toPreset(
-            id = uniqueId(current.mapTo(mutableSetOf()) { it.id }),
+            id = uniqueId(ids.toMutableSet()),
             createdAtEpochMillis = nowMillis(),
             sortPosition = source.sortPosition + 1,
         )
@@ -146,14 +148,15 @@ class DataStorePracticePresetRepository(
     }
 
     private suspend fun mutate(
-        transform: (List<PracticePreset>) -> Pair<List<PracticePreset>, PresetMutationResult>,
+        transform: StoredRecords<PracticePreset>.(List<PracticePreset>) -> Pair<List<PracticePreset>, PresetMutationResult>,
     ): PresetMutationResult {
         var result: PresetMutationResult = PresetMutationResult.StorageFailure("Mutation did not run")
         return try {
             dataStore.edit { preferences ->
-                val (updated, mutationResult) = transform(decode(preferences).ordered())
+                val stored = PracticePresetCodec.read(preferences[PRESETS])
+                val (updated, mutationResult) = stored.transform(stored.readable.ordered())
                 if (mutationResult is PresetMutationResult.Success) {
-                    preferences[PRESETS] = PracticePresetCodec.encode(updated.normalizedOrder())
+                    preferences[PRESETS] = stored.preserveUnreadable(PracticePresetCodec.encode(updated.normalizedOrder()))
                 }
                 result = mutationResult
             }

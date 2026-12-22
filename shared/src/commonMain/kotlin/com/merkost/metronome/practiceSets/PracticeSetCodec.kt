@@ -1,5 +1,7 @@
 package com.merkost.metronome.practiceSets
 
+import com.merkost.metronome.model.readStoredRecords
+
 object PracticeSetCodec {
     private const val VERSION = "v1"
     private const val FIELD_COUNT = 8
@@ -25,11 +27,9 @@ object PracticeSetCodec {
         ).joinToString("\t")
     }
 
-    fun decode(raw: String?): List<PracticeSet> = raw
-        .orEmpty()
-        .lineSequence()
-        .mapNotNull(::decodeRecord)
-        .toList()
+    fun decode(raw: String?): List<PracticeSet> = read(raw).readable
+
+    internal fun read(raw: String?) = readStoredRecords(raw, ::decodeRecord, ::unescape)
 
     private fun decodeRecord(record: String): PracticeSet? {
         val fields = record.split('\t')

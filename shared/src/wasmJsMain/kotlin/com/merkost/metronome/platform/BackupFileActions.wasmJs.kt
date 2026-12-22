@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
 import com.merkost.metronome.components.PracticeBackupActions
+import com.merkost.metronome.backup.BackupExport
 import com.merkost.metronome.model.UiText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -25,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @Suppress("DEPRECATION")
 @Composable
-actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onImport: (String) -> Unit, onMessage: (UiText) -> Unit) {
+actual fun BackupFileActions(enabled: Boolean, export: suspend () -> BackupExport, onImport: (String) -> Unit, onMessage: (UiText) -> Unit) {
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf(false) }
@@ -52,13 +53,13 @@ actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onI
     )
 }
 
-internal suspend fun copyWebBackup(export: suspend () -> String): UiText {
+internal suspend fun copyWebBackup(export: suspend () -> BackupExport): UiText {
     return try {
-        val text = export()
+        val backup = export()
         val copied = suspendCancellableCoroutine { continuation ->
-            writeToClipboard(text) { success -> continuation.resume(success) }
+            writeToClipboard(backup.contents) { success -> continuation.resume(success) }
         }
-        UiText.of(if (copied) Res.string.backup_copied else Res.string.backup_copy_failed)
+        if (copied) backup.successMessage(Res.string.backup_copied) else UiText.of(Res.string.backup_copy_failed)
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: Exception) {

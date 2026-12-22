@@ -12,6 +12,7 @@ import com.merkost.metronome.backup.MaximumBackupCharacters
 import com.merkost.metronome.backup.backupError
 import com.merkost.metronome.backup.backupText
 import com.merkost.metronome.backup.requireBackup
+import com.merkost.metronome.backup.BackupExport
 import com.merkost.metronome.model.UiText
 import com.merkost.metronome.components.PracticeBackupActions
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -51,7 +52,7 @@ import metronome.shared.generated.resources.backup_too_large
 
 @OptIn(ExperimentalForeignApi::class)
 @Composable
-actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onImport: (String) -> Unit, onMessage: (UiText) -> Unit) {
+actual fun BackupFileActions(enabled: Boolean, export: suspend () -> BackupExport, onImport: (String) -> Unit, onMessage: (UiText) -> Unit) {
     val scope = rememberCoroutineScope()
     val importAction by rememberUpdatedState(onImport)
     val messageAction by rememberUpdatedState(onMessage)
@@ -74,13 +75,13 @@ actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onI
             working = true
             scope.launch {
                 try {
-                    val raw = export()
+                    val backup = export()
                     val file = NSURL.fileURLWithPath(NSTemporaryDirectory() + "Metronome-backup.txt")
-                    require(NSString.create(string = raw).writeToURL(file, true, NSUTF8StringEncoding, null))
+                    require(NSString.create(string = backup.contents).writeToURL(file, true, NSUTF8StringEncoding, null))
                     val presenter = backupPresenter() ?: backupError(Res.string.backup_no_file_picker)
                     val controller = UIDocumentPickerViewController(forExportingURLs = listOf(file), asCopy = true)
                     controller.delegate = delegate
-                    delegate.importing = false
+                    delegate.exportMessage = backup.successMessage(Res.string.backup_exported)
                     picker = controller
                     presenter.presentViewController(controller, true, null)
                 } catch (cancelled: CancellationException) {
@@ -96,7 +97,7 @@ actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onI
             val presenter = backupPresenter()
             if (presenter == null) messageAction(UiText.of(Res.string.backup_no_file_picker)) else {
                 working = true
-                delegate.importing = true
+                delegate.exportMessage = null
                 val controller = UIDocumentPickerViewController(documentTypes = listOf("public.plain-text"), inMode = UIDocumentPickerMode.UIDocumentPickerModeImport)
                 controller.delegate = delegate
                 picker = controller
@@ -113,12 +114,13 @@ private class BackupDocumentDelegate(
     private val onMessage: (UiText) -> Unit,
     private val onFinished: () -> Unit,
 ) : NSObject(), UIDocumentPickerDelegateProtocol {
-    var importing = false
+    var exportMessage: UiText? = null
 
     override fun documentPicker(controller: UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) {
         scope.launch {
             try {
-                if (importing) {
+                val success = exportMessage
+                if (success == null) {
                     val url = didPickDocumentsAtURLs.firstOrNull() as? NSURL ?: backupError(Res.string.backup_none_selected)
                     val raw = withContext(Dispatchers.Default) {
                         val attributes = NSFileManager.defaultManager.attributesOfItemAtPath(url.path ?: backupError(Res.string.backup_open_failed), null)
@@ -130,7 +132,7 @@ private class BackupDocumentDelegate(
                         NSString.create(data = data, encoding = NSUTF8StringEncoding)?.toString() ?: backupError(Res.string.backup_choose_text)
                     }
                     onImport(raw)
-                } else onMessage(UiText.of(Res.string.backup_exported))
+                } else onMessage(success)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {

@@ -15,6 +15,47 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class DataStorePracticePresetRepositoryTest {
+    private val presetsKey = stringPreferencesKey("PRACTICE_PRESETS")
+    private val unreadable = listOf(
+        "v1\tfuture%09meter\tOne\t1\t\t0\t0\t80\tNINE_EIGHT\tQUARTER\tHIGH,LOW,LOW\t1",
+        "v1\tslow\tTwo\t2\t\t0\t1\t19\tFOUR_FOUR\tQUARTER\tHIGH,LOW,LOW,LOW\t1",
+        "v1\tfast\tThree\t3\t\t0\t2\t301\tFOUR_FOUR\tQUARTER\tHIGH,LOW,LOW,LOW\t1",
+        "v1\tbeat\tFour\t4\t\t0\t3\t70\tFOUR_FOUR\tQUARTER\tHIGH,SOFT,LOW,LOW\t1",
+        "v1\tsplit\tFive\t5\t\t0\t4\t70\tFOUR_FOUR\tSWING\tHIGH,LOW,LOW,LOW\t1",
+        "v2\tunknown\t  data %25  ",
+    )
+
+    @Test
+    fun editingKnownPresetsPreservesUnreadableLinesAndReservesTheirIds() = runTest {
+        val store = InMemoryPreferencesDataStore(preferencesOf(presetsKey to unreadable.joinToString("\n")))
+        val repository = repository(store, ids = listOf("future\tmeter", "one", "slow", "two"))
+        assertTrue(repository.presets.first().isEmpty())
+        assertIs<PresetMutationResult.Success>(repository.create(draft("One")))
+        assertEquals("one", repository.presets.first().single().id)
+        assertIs<PresetMutationResult.Success>(repository.duplicate("one", "Two"))
+        assertIs<PresetMutationResult.Success>(repository.markUsed("one"))
+        assertIs<PresetMutationResult.Success>(repository.update("two", draft("Two updated")))
+        assertIs<PresetMutationResult.Success>(repository.reorder(listOf("two", "one")))
+        assertIs<PresetMutationResult.Success>(repository.toggleFavourite("two"))
+        assertEquals(listOf("two", "one"), repository.presets.first().map { it.id })
+        assertIs<PresetMutationResult.Success>(repository.delete("one"))
+        assertIs<PresetMutationResult.Success>(repository.delete("two"))
+        assertEquals(unreadable, store.data.first()[presetsKey]?.lines())
+    }
+
+    @Test
+    fun legacyMigrationRetainsUnreadablePresetsWithoutCountingThemAgainstCapacity() = runTest {
+        val raw = (1..PracticePreset.MAX_PRESETS).map { "v2\treserved-$it\t$it" }
+        val store = InMemoryPreferencesDataStore(preferencesOf(
+            presetsKey to raw.joinToString("\n"),
+            stringPreferencesKey("SAVED_TEMPOS") to "120:FOUR_FOUR:QUARTER",
+        ))
+        val repository = repository(store, ids = listOf("reserved-1", "new"))
+        assertEquals(MigrationResult.Migrated(1), repository.migrateLegacy(false))
+        assertEquals("new", repository.presets.first().single().id)
+        assertEquals(raw, store.data.first()[presetsKey]?.lines()?.filter { it.startsWith("v2") })
+    }
+
     @Test
     fun migratesLegacyOnceWithoutDroppingSourceData() = runTest {
         val legacyKey = stringPreferencesKey("SAVED_TEMPOS")

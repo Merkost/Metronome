@@ -629,6 +629,7 @@
     <string name="backup_export_dialog_title">Exportar copia de seguridad de Metronome</string>
     <string name="backup_import_dialog_title">Importar copia de seguridad de Metronome</string>
     <string name="backup_exported">Copia exportada.</string>
+    <string name="backup_skipped">Se omitieron %1$s y %2$s que esta versión no puede restaurar.</string>
     <string name="backup_copied">Copia de seguridad copiada. Guárdala en un archivo de texto para conservarla.</string>
     <string name="backup_copy_failed">No se pudo copiar la copia de seguridad. Revisa el permiso del portapapeles en tu navegador.</string>
     <string name="backup_paste_first">Copia primero una copia de seguridad de Metronome y pégala aquí.</string>
@@ -647,6 +648,7 @@
     <string name="backup_incomplete">La copia está incompleta.</string>
     <string name="backup_unexpected_contents">La copia tiene un contenido inesperado.</string>
     <string name="backup_invalid_setup">La copia contiene una configuración no válida.</string>
+    <string name="backup_unsupported_setup">Esta copia usa un tempo o ritmo que esta versión no reconoce. Prueba una versión más reciente de Metronome.</string>
     <string name="backup_too_many_setups">La copia contiene demasiadas configuraciones.</string>
     <string name="backup_duplicate_setups">La copia contiene configuraciones duplicadas.</string>
     <string name="backup_missing_preset">A la copia le falta un preset que usa una serie.</string>

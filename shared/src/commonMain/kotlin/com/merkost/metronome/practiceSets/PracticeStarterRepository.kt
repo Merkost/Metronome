@@ -81,8 +81,10 @@ class PracticeStarterRepository(
         var result: PracticeStarterResult = PracticeStarterResult.StorageFailure
         return try {
             dataStore.edit { preferences ->
-                val currentPresets = PracticePresetCodec.decode(preferences[starterPresetsKey])
-                val currentSets = PracticeSetCodec.decode(preferences[starterSetsKey])
+                val storedPresets = PracticePresetCodec.read(preferences[starterPresetsKey])
+                val storedSets = PracticeSetCodec.read(preferences[starterSetsKey])
+                val currentPresets = storedPresets.readable
+                val currentSets = storedSets.readable
                 val source = currentSets.firstOrNull { it.id == sourceId }
                 if (sourceId != null && (source == null || source.updatedAtEpochMillis != expectedUpdatedAtEpochMillis)) {
                     result = PracticeStarterResult.Conflict
@@ -92,7 +94,7 @@ class PracticeStarterRepository(
                     result = PracticeStarterResult.SetLimitReached
                     return@edit
                 }
-                val used = (currentPresets.map { it.id } + currentSets.map { it.id }).toMutableSet()
+                val used = (storedPresets.ids + storedSets.ids).toMutableSet()
                 val additions = mutableListOf<PracticePreset>()
                 val usedNames = currentPresets.mapTo(mutableSetOf()) { it.name }
                 val mappings = mutableMapOf<String, String>()
@@ -147,8 +149,8 @@ class PracticeStarterRepository(
                     if (it.id == source.id) saved else it
                 }
                 val encodedSets = PracticeSetCodec.encode(updatedSets)
-                preferences[starterPresetsKey] = encodedPresets
-                preferences[starterSetsKey] = encodedSets
+                preferences[starterPresetsKey] = storedPresets.preserveUnreadable(encodedPresets)
+                preferences[starterSetsKey] = storedSets.preserveUnreadable(encodedSets)
                 result = PracticeStarterResult.Saved(saved)
             }
             result

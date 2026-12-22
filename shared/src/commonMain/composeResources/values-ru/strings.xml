@@ -673,6 +673,7 @@
     <string name="backup_export_dialog_title">Экспорт копии Metronome</string>
     <string name="backup_import_dialog_title">Импорт копии Metronome</string>
     <string name="backup_exported">Копия экспортирована.</string>
+    <string name="backup_skipped">Эта версия не может восстановить %1$s и %2$s, поэтому они пропущены.</string>
     <string name="backup_copied">Копия скопирована. Сохраните её в текстовый файл, чтобы не потерять.</string>
     <string name="backup_copy_failed">Не удалось скопировать копию. Проверьте разрешение на доступ к буферу обмена в браузере.</string>
     <string name="backup_paste_first">Сначала скопируйте резервную копию Metronome, затем вставьте её здесь.</string>
@@ -691,6 +692,7 @@
     <string name="backup_incomplete">Копия неполная.</string>
     <string name="backup_unexpected_contents">В копии неожиданное содержимое.</string>
     <string name="backup_invalid_setup">В копии есть недопустимая настройка.</string>
+    <string name="backup_unsupported_setup">В копии есть темп или ритм, который эта версия не поддерживает. Попробуйте более новую версию Metronome.</string>
     <string name="backup_too_many_setups">В копии слишком много настроек.</string>
     <string name="backup_duplicate_setups">В копии есть повторяющиеся настройки.</string>
     <string name="backup_missing_preset">В копии нет пресета, который используется в плане.</string>

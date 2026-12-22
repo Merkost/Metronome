@@ -629,6 +629,7 @@
     <string name="backup_export_dialog_title">Esporta backup di Metronome</string>
     <string name="backup_import_dialog_title">Importa backup di Metronome</string>
     <string name="backup_exported">Backup esportato.</string>
+    <string name="backup_skipped">Elementi esclusi perché questa versione non può ripristinarli: %1$s e %2$s.</string>
     <string name="backup_copied">Backup copiato. Salvalo in un file di testo per conservarne una copia.</string>
     <string name="backup_copy_failed">Non è stato possibile copiare il backup. Controlla l’autorizzazione agli appunti del browser.</string>
     <string name="backup_paste_first">Copia prima un backup di Metronome, poi incollalo qui.</string>
@@ -647,6 +648,7 @@
     <string name="backup_incomplete">Il backup è incompleto.</string>
     <string name="backup_unexpected_contents">Il backup ha un contenuto inatteso.</string>
     <string name="backup_invalid_setup">Il backup contiene un’impostazione non valida.</string>
+    <string name="backup_unsupported_setup">Il backup usa un tempo o un ritmo non supportato. Prova una versione più recente di Metronome.</string>
     <string name="backup_too_many_setups">Il backup contiene troppe impostazioni.</string>
     <string name="backup_duplicate_setups">Il backup contiene impostazioni duplicate.</string>
     <string name="backup_missing_preset">Nel backup manca un preset usato da un set.</string>

@@ -17,8 +17,15 @@ import com.merkost.metronome.presets.PracticePresetCodec
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import metronome.shared.generated.resources.Res
+import metronome.shared.generated.resources.backup_copied
+import metronome.shared.generated.resources.backup_exported
+import metronome.shared.generated.resources.backup_presets_count
+import metronome.shared.generated.resources.backup_sets_count
+import metronome.shared.generated.resources.backup_skipped
 import metronome.shared.generated.resources.backup_incomplete
 import metronome.shared.generated.resources.backup_invalid
+import metronome.shared.generated.resources.backup_invalid_setup
+import metronome.shared.generated.resources.backup_unsupported_setup
 import metronome.shared.generated.resources.backup_no_room_presets
 import metronome.shared.generated.resources.backup_unexpected_contents
 import kotlin.test.Test
@@ -28,6 +35,24 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PracticeBackupCodecTest {
+    @Test
+    fun unsupportedRhythmsAndTemposGiveADifferentReasonFromDamagedRecords() {
+        val valid = PracticePresetCodec.encode(listOf(preset("p")))
+        for (record in listOf(
+            valid.replace("FOUR_FOUR", "NINE_EIGHT"),
+            valid.replace("TRIPLET", "QUINTUPLET"),
+            valid.replace("HIGH,", "STRONG,"),
+            valid.replace("\t96\t", "\t260\t"),
+        )) {
+            val failure = assertFailsWith<BackupException> { PracticeBackupCodec.decode(frame(record, "")) }
+            assertEquals(UiText.of(Res.string.backup_unsupported_setup), failure.text)
+        }
+        for (record in listOf("broken", valid.replace("\t96\t", "\toops\t"), valid.replace("HIGH,LOW,MUTE,LOW", "HIGH"))) {
+            val failure = assertFailsWith<BackupException> { PracticeBackupCodec.decode(frame(record, "")) }
+            assertEquals(UiText.of(Res.string.backup_invalid_setup), failure.text)
+        }
+    }
+
     @Test
     fun roundTripsUnicodeDelimitersReferencesAndEveryField() {
         val id = "preset-🎸:%2C,\t\n"
@@ -141,13 +166,52 @@ class PracticeBackupRepositoryTest {
     private val backgroundKey = booleanPreferencesKey("BACKGROUND_PLAY")
 
     @Test
+    fun importKeepsUnreadableLocalPresetsAndRemapsTheIncomingSet() = runTest {
+        val unreadable = PracticePresetCodec.encode(listOf(preset("song").copy(bpm = 301)))
+        val store = InMemoryPreferencesDataStore(mutablePreferencesOf(presetsKey to unreadable))
+        val repository = PracticeBackupRepository(store)
+        val incoming = PracticeBackup(listOf(preset("song")), listOf(practiceSet("set", "song")))
+        assertEquals(BackupImportResult(1, 1), repository.import(PracticeBackupCodec.encode(incoming)))
+        val raw = store.data.first()[presetsKey]!!
+        assertTrue(unreadable in raw.lines())
+        val imported = PracticePresetCodec.decode(raw).single()
+        assertEquals("song-import-1", imported.id)
+        assertEquals(imported.id, PracticeSetCodec.decode(store.data.first()[setsKey]).single().steps.single().presetId)
+    }
+
+    @Test
+    fun exportedBackupsExcludeBrokenReferencesAndStillRestore() = runTest {
+        val readable = preset("good")
+        val goodSet = practiceSet("good-set", "good")
+        val store = store(PracticeBackup(
+            listOf(readable, preset("future").copy(bpm = 301)),
+            listOf(goodSet, practiceSet("needs-future", "future"), practiceSet("missing", "deleted")),
+        ))
+        val before = store.data.first()
+        val exported = PracticeBackupRepository(store).export()
+        assertEquals(PracticeBackup(listOf(readable), listOf(goodSet)), PracticeBackupCodec.decode(exported.contents))
+        assertEquals(BackupImportResult(1, 1), PracticeBackupRepository(InMemoryPreferencesDataStore()).import(exported.contents))
+        val warning = UiText.of(
+            Res.string.backup_skipped,
+            UiText.quantity(Res.plurals.backup_presets_count, 1),
+            UiText.quantity(Res.plurals.backup_sets_count, 2),
+        )
+        for (action in listOf(Res.string.backup_exported, Res.string.backup_copied)) {
+            assertEquals(UiText.Joined(listOf(UiText.of(action), warning), " "), exported.successMessage(action))
+        }
+        assertEquals(before, store.data.first())
+    }
+
+    @Test
     fun exportCapturesAllStoredSetupsWithoutChangingPreferences() = runTest {
         val backup = PracticeBackup(listOf(preset("p")), listOf(practiceSet("s", "p")))
         val store = store(backup)
         val before = store.data.first()
         val repository = PracticeBackupRepository(store)
 
-        assertEquals(backup, PracticeBackupCodec.decode(repository.export()))
+        val exported = repository.export()
+        assertEquals(backup, PracticeBackupCodec.decode(exported.contents))
+        assertEquals(UiText.of(Res.string.backup_exported), exported.successMessage(Res.string.backup_exported))
         assertEquals(before, store.data.first())
     }
 
@@ -168,7 +232,7 @@ class PracticeBackupRepositoryTest {
         val repository = PracticeBackupRepository(store)
 
         assertEquals(BackupImportResult(2, 1), repository.import(PracticeBackupCodec.encode(incoming)))
-        val restored = PracticeBackupCodec.decode(repository.export())
+        val restored = PracticeBackupCodec.decode(repository.export().contents)
 
         assertEquals(current.presets, restored.presets.take(2))
         assertEquals(current.sets, restored.sets.take(1))

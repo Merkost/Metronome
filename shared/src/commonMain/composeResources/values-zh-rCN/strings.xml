@@ -607,6 +607,7 @@
     <string name="backup_export_dialog_title">导出 Metronome 备份</string>
     <string name="backup_import_dialog_title">导入 Metronome 备份</string>
     <string name="backup_exported">备份已导出。</string>
+    <string name="backup_skipped">已跳过此版本无法恢复的%1$s和%2$s。</string>
     <string name="backup_copied">备份已复制。请存入文本文件以保留副本。</string>
     <string name="backup_copy_failed">无法复制备份。请检查浏览器的剪贴板权限。</string>
     <string name="backup_paste_first">请先复制 Metronome 备份，再粘贴到这里。</string>
@@ -625,6 +626,7 @@
     <string name="backup_incomplete">备份不完整。</string>
     <string name="backup_unexpected_contents">备份包含意外内容。</string>
     <string name="backup_invalid_setup">备份中包含无效的配置。</string>
+    <string name="backup_unsupported_setup">此备份包含当前版本不支持的速度或节奏。请尝试使用较新版本的 Metronome。</string>
     <string name="backup_too_many_setups">备份中的配置过多。</string>
     <string name="backup_duplicate_setups">备份中包含重复的配置。</string>
     <string name="backup_missing_preset">备份缺少某个组合所用的预设。</string>

@@ -12,6 +12,7 @@ import com.merkost.metronome.backup.BackupException
 import com.merkost.metronome.backup.MaximumBackupCharacters
 import com.merkost.metronome.backup.backupText
 import com.merkost.metronome.backup.requireBackup
+import com.merkost.metronome.backup.BackupExport
 import com.merkost.metronome.model.UiText
 import com.merkost.metronome.components.PracticeBackupActions
 import java.awt.Dialog
@@ -42,7 +43,7 @@ import metronome.shared.generated.resources.backup_too_large
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onImport: (String) -> Unit, onMessage: (UiText) -> Unit) {
+actual fun BackupFileActions(enabled: Boolean, export: suspend () -> BackupExport, onImport: (String) -> Unit, onMessage: (UiText) -> Unit) {
     val scope = rememberCoroutineScope()
     val exportAction by rememberUpdatedState(export)
     val importAction by rememberUpdatedState(onImport)
@@ -57,11 +58,11 @@ actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onI
                 working = true
                 scope.launch {
                     try {
-                        val raw = exportAction()
+                        val backup = exportAction()
                         val file = chooseBackupFile(FileDialog.SAVE, exportTitle)
                         if (file != null) {
-                            withContext(Dispatchers.IO) { DesktopBackupFiles.write(file, raw) }
-                            messageAction(UiText.of(Res.string.backup_exported))
+                            withContext(Dispatchers.IO) { DesktopBackupFiles.write(file, backup.contents) }
+                            messageAction(backup.successMessage(Res.string.backup_exported))
                         }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
@@ -139,5 +140,5 @@ internal object DesktopBackupFiles {
 @Preview
 @Composable
 private fun DesktopBackupFileActionsPreview() {
-    MaterialTheme { BackupFileActions(false, { "" }, {}, {}) }
+    MaterialTheme { BackupFileActions(false, { BackupExport("", 0, 0) }, {}, {}) }
 }

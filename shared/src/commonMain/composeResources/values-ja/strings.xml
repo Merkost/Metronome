@@ -607,6 +607,7 @@
     <string name="backup_export_dialog_title">Metronomeのバックアップを書き出す</string>
     <string name="backup_import_dialog_title">Metronomeのバックアップを読み込む</string>
     <string name="backup_exported">バックアップを書き出しました。</string>
+    <string name="backup_skipped">このバージョンで復元できない%1$sと%2$sを除外しました。</string>
     <string name="backup_copied">バックアップをコピーしました。テキストファイルに保存して控えを残してください。</string>
     <string name="backup_copy_failed">バックアップをコピーできませんでした。ブラウザのクリップボードの許可を確認してください。</string>
     <string name="backup_paste_first">先にMetronomeのバックアップをコピーしてから、ここに貼り付けてください。</string>
@@ -625,6 +626,7 @@
     <string name="backup_incomplete">バックアップが不完全です。</string>
     <string name="backup_unexpected_contents">バックアップに想定外の内容が含まれています。</string>
     <string name="backup_invalid_setup">バックアップに無効なセットアップが含まれています。</string>
+    <string name="backup_unsupported_setup">このバックアップには未対応のテンポまたはリズムが含まれています。新しいバージョンのMetronomeをお試しください。</string>
     <string name="backup_too_many_setups">バックアップに含まれるセットアップが多すぎます。</string>
     <string name="backup_duplicate_setups">バックアップに重複したセットアップが含まれています。</string>
     <string name="backup_missing_preset">セットで使われているプリセットが、バックアップに含まれていません。</string>

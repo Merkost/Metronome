@@ -1,5 +1,7 @@
 package com.merkost.metronome.practiceSets
 
+import androidx.datastore.preferences.core.preferencesOf
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.merkost.metronome.presets.InMemoryPreferencesDataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -11,6 +13,19 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class DataStorePracticeSetRepositoryTest {
+    @Test
+    fun savingANewSetKeepsUnknownSetsAndReservesTheirIds() = runTest {
+        val key = stringPreferencesKey("PRACTICE_SETS")
+        val record = "v2\tset%3A1\tUnknown\t newer data "
+        val store = InMemoryPreferencesDataStore(preferencesOf(key to record))
+        val repository = repository(store, ids = listOf("set:1", "set:2"))
+        val result = assertIs<PracticeSetMutationResult.Success>(repository.create(draft("Friday", "p")))
+        assertEquals("set:2", result.practiceSet?.id)
+        assertIs<PracticeSetMutationResult.Success>(repository.markStarted("set:2"))
+        assertTrue(record in store.data.first()[key]!!.lines())
+        assertEquals("Friday", repository.sets.first().single().name)
+    }
+
     @Test
     fun createsUpdatesReordersMarksStartedAndFindsPresetReferences() = runTest {
         var now = 100L

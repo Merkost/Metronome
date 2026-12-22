@@ -20,6 +20,20 @@ class PracticeStarterRepositoryTest {
     private val setsKey = stringPreferencesKey("PRACTICE_SETS")
 
     @Test
+    fun savingASongProtectsUnknownRecordsAndRemapsCollidingIds() = runTest {
+        val unreadable = PracticePresetCodec.encode(listOf(preset("song", 301)))
+        val store = InMemoryPreferencesDataStore(mutablePreferencesOf(presetsKey to unreadable))
+        val song = preset("song", 99)
+        val draft = PracticeSetDraft("Friday", listOf(PracticeSetStep("step", song.id, PracticeStepTarget.None)))
+        val saved = assertIs<PracticeStarterResult.Saved>(repository(store).save(draft, listOf(song), songs = true))
+        val raw = store.data.first()[presetsKey]!!
+        assertTrue(unreadable in raw.lines())
+        val added = PracticePresetCodec.decode(raw).single()
+        assertTrue(added.id != "song")
+        assertEquals(added.id, saved.practiceSet.steps.single().presetId)
+    }
+
+    @Test
     fun previewDoesNotWriteAndSaveCommitsPresetReferencesTogether() = runTest {
         val store = InMemoryPreferencesDataStore()
         val repository = repository(store)

@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.merkost.metronome.backup.MaximumBackupCharacters
 import com.merkost.metronome.backup.backupText
 import com.merkost.metronome.backup.requireBackup
+import com.merkost.metronome.backup.BackupExport
 import com.merkost.metronome.model.UiText
 import com.merkost.metronome.components.PracticeBackupActions
 import kotlinx.coroutines.CancellationException
@@ -27,13 +28,13 @@ import metronome.shared.generated.resources.backup_prepare_failed
 import metronome.shared.generated.resources.backup_too_large
 
 @Composable
-actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onImport: (String) -> Unit, onMessage: (UiText) -> Unit) {
+actual fun BackupFileActions(enabled: Boolean, export: suspend () -> BackupExport, onImport: (String) -> Unit, onMessage: (UiText) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val exportAction by rememberUpdatedState(export)
     val importAction by rememberUpdatedState(onImport)
     val messageAction by rememberUpdatedState(onMessage)
-    var contents by remember { mutableStateOf<String?>(null) }
+    var contents by remember { mutableStateOf<BackupExport?>(null) }
     var working by remember { mutableStateOf(false) }
     val writer = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
         val prepared = contents
@@ -41,11 +42,11 @@ actual fun BackupFileActions(enabled: Boolean, export: suspend () -> String, onI
         if (uri == null) working = false else scope.launch {
             working = true
             try {
-                val raw = prepared ?: exportAction()
+                val backup = prepared ?: exportAction()
                 withContext(Dispatchers.IO) {
-                    requireNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(raw) }
+                    requireNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(backup.contents) }
                 }
-                messageAction(UiText.of(Res.string.backup_exported))
+                messageAction(backup.successMessage(Res.string.backup_exported))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

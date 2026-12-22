@@ -629,6 +629,7 @@
     <string name="backup_export_dialog_title">Metronome yedeğini dışa aktar</string>
     <string name="backup_import_dialog_title">Metronome yedeğini içe aktar</string>
     <string name="backup_exported">Yedek dışa aktarıldı.</string>
+    <string name="backup_skipped">Bu sürümün geri yükleyemediği %1$s ve %2$s atlandı.</string>
     <string name="backup_copied">Yedek kopyalandı. Bir kopyasını saklamak için metin dosyasına kaydedin.</string>
     <string name="backup_copy_failed">Yedek kopyalanamadı. Tarayıcınızın pano iznini kontrol edin.</string>
     <string name="backup_paste_first">Önce bir Metronome yedeği kopyalayın, sonra buraya yapıştırın.</string>
@@ -647,6 +648,7 @@
     <string name="backup_incomplete">Yedek eksik.</string>
     <string name="backup_unexpected_contents">Yedeğin içeriği beklenmedik.</string>
     <string name="backup_invalid_setup">Yedekte geçersiz bir düzen var.</string>
+    <string name="backup_unsupported_setup">Bu yedekte bu sürümün okuyamadığı bir tempo veya ritim var. Metronome uygulamasının daha yeni bir sürümünü deneyin.</string>
     <string name="backup_too_many_setups">Yedekte çok fazla düzen var.</string>
     <string name="backup_duplicate_setups">Yedekte yinelenen düzenler var.</string>
     <string name="backup_missing_preset">Yedekte, bir setin kullandığı ön ayar eksik.</string>
